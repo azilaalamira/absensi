@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Kelas - EduPresensi</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/app.css"></head>
+<body><div id="page" data-title="Data Kelas" data-desc="Kelola kelas, tingkat, dan wali kelas."><div id="crud"></div></div>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="../assets/js/crud.js"></script>
+<script>createCrud({path:'kelas',title:'Kelas',
+ columns:[{key:'nama',label:'Nama Kelas'},{key:'tingkat',label:'Tingkat'},{label:'Wali Kelas',get:r=>r.waliGuru?.nama},{label:'Tahun Ajaran',get:r=>r.tahunAjaran&&r.tahunAjaran.nama+' '+cap(r.tahunAjaran.semester)}],
+ fields:[{key:'nama',label:'Nama Kelas'},{key:'tingkat',label:'Tingkat',options:['X','XI','XII']},
+  {key:'waliGuruId',label:'Wali Kelas',from:{path:'guru',label:g=>g.nama},optional:1},
+  {key:'tahunAjaranId',label:'Tahun Ajaran',from:{path:'tahun-ajaran',label:t=>t.nama+' '+cap(t.semester)}}]})</script></body></html>

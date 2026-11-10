@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tahun Ajaran - EduPresensi</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/app.css"></head>
+<body><div id="page" data-title="Tahun Ajaran" data-desc="Kelola tahun ajaran dan semester aktif."><div id="crud"></div></div>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="../assets/js/crud.js"></script>
+<script>createCrud({path:'tahun-ajaran',title:'Tahun Ajaran',
+ columns:[{key:'nama',label:'Tahun Ajaran'},{label:'Semester',get:r=>cap(r.semester)},{key:'mulai',label:'Mulai',date:1},{key:'selesai',label:'Selesai',date:1},{key:'aktif',label:'Status',bool:1}],
+ fields:[{key:'nama',label:'Tahun Ajaran'},{key:'semester',label:'Semester',options:[{value:'GANJIL',label:'Ganjil'},{value:'GENAP',label:'Genap'}]},
+  {key:'mulai',label:'Tanggal Mulai',type:'date'},{key:'selesai',label:'Tanggal Selesai',type:'date'},{key:'aktif',label:'Status',bool:1,def:false,options:AKTIF}]})</script></body></html>

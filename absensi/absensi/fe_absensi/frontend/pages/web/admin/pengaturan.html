@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pengaturan Kehadiran - EduPresensi</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/app.css"></head>
+<body><div id="page" data-title="Pengaturan Kehadiran" data-desc="Aturan absensi per mata pelajaran."><form id="fm" class="card p-6 grid gap-4" style="max-width:560px">
+<label class="text-sm font-semibold">Toleransi keterlambatan per sesi (menit)<input name="toleransiMenit" type="number" min="0" class="inp mt-1" required></label>
+<label class="text-sm font-semibold">Durasi sesi absensi dibuka (menit)<input name="durasiSesiMenit" type="number" min="1" class="inp mt-1" required></label>
+<label class="text-sm font-semibold">Lampiran wajib untuk pengajuan sakit<select name="lampiranSakitWajib" class="inp mt-1"><option value="true">Ya</option><option value="false">Tidak</option></select></label>
+<label class="text-sm font-semibold">Ambang peringatan kehadiran (%)<input name="ambangKehadiran" type="number" min="0" max="100" class="inp mt-1" required></label>
+<div><button class="btn btn-p">Simpan Pengaturan</button></div></form></div>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script>
+const fm = document.getElementById('fm'), KEYS = ['toleransiMenit', 'durasiSesiMenit', 'lampiranSakitWajib', 'ambangKehadiran'];
+(async () => { try { const v = await api('/pengaturan'); KEYS.forEach(k => fm.elements[k].value = String(v[k])); } catch (e) { toast(errText(e)); } })();
+fm.onsubmit = async e => {
+  e.preventDefault(); const d = new FormData(fm);
+  const body = { toleransiMenit: +d.get('toleransiMenit'), durasiSesiMenit: +d.get('durasiSesiMenit'), lampiranSakitWajib: d.get('lampiranSakitWajib') === 'true', ambangKehadiran: +d.get('ambangKehadiran') };
+  try { await api('/pengaturan', { method: 'PUT', body }); toast('Pengaturan disimpan'); } catch (x) { toast(errText(x)); }
+};
+</script></body></html>
