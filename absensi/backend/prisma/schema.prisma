@@ -1,0 +1,235 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  KEPSEK
+  GURU
+  SISWA
+}
+enum Gender {
+  L
+  P
+}
+enum Semester {
+  GANJIL
+  GENAP
+}
+enum Hari {
+  SENIN
+  SELASA
+  RABU
+  KAMIS
+  JUMAT
+  SABTU
+}
+enum StatusSesi {
+  DIJADWALKAN
+  DIBUKA
+  DITUTUP
+}
+enum StatusKehadiran {
+  HADIR
+  TERLAMBAT
+  IZIN
+  SAKIT
+  ALPA
+}
+enum SumberKehadiran {
+  QR
+  MANUAL
+  PENGAJUAN
+  SISTEM
+}
+enum JenisPengajuan {
+  IZIN
+  SAKIT
+}
+enum StatusPengajuan {
+  MENUNGGU
+  DISETUJUI
+  DITOLAK
+  DIBATALKAN
+}
+
+model User {
+  id                 Int      @id @default(autoincrement())
+  username           String   @unique
+  passwordHash       String
+  nama               String
+  role               Role
+  aktif              Boolean  @default(true)
+  mustChangePassword Boolean  @default(true)
+  tokenVersion       Int      @default(0)
+  createdAt          DateTime @default(now())
+  guru               Guru?
+  siswa              Siswa?
+  logs               LogAudit[]
+  pengajuanDiproses  Pengajuan[] @relation("Diproses")
+}
+
+model Guru {
+  id      Int     @id @default(autoincrement())
+  nip     String  @unique
+  nama    String
+  email   String?
+  aktif   Boolean @default(true)
+  userId  Int?    @unique
+  user    User?   @relation(fields: [userId], references: [id])
+  kelasWali Kelas[]
+  jadwal  Jadwal[]
+}
+
+model Siswa {
+  id     Int     @id @default(autoincrement())
+  nis    String  @unique
+  nama   String
+  jk     Gender
+  aktif  Boolean @default(true)
+  kelasId Int?
+  kelas  Kelas?  @relation(fields: [kelasId], references: [id])
+  userId Int?    @unique
+  user   User?   @relation(fields: [userId], references: [id])
+  kehadiran Kehadiran[]
+  pengajuan Pengajuan[]
+}
+
+model TahunAjaran {
+  id       Int      @id @default(autoincrement())
+  nama     String
+  semester Semester
+  mulai    DateTime @db.Date
+  selesai  DateTime @db.Date
+  aktif    Boolean  @default(false)
+  kelas    Kelas[]
+  @@unique([nama, semester])
+}
+
+model Kelas {
+  id            Int     @id @default(autoincrement())
+  nama          String
+  tingkat       String
+  waliGuruId    Int?
+  waliGuru      Guru?   @relation(fields: [waliGuruId], references: [id])
+  tahunAjaranId Int
+  tahunAjaran   TahunAjaran @relation(fields: [tahunAjaranId], references: [id])
+  siswa         Siswa[]
+  jadwal        Jadwal[]
+  @@unique([nama, tahunAjaranId])
+}
+
+model MataPelajaran {
+  id           Int    @id @default(autoincrement())
+  kode         String @unique
+  nama         String
+  jamPerMinggu Int
+  jadwal       Jadwal[]
+}
+
+model Jadwal {
+  id         Int    @id @default(autoincrement())
+  kelasId    Int
+  kelas      Kelas  @relation(fields: [kelasId], references: [id])
+  mapelId    Int
+  mapel      MataPelajaran @relation(fields: [mapelId], references: [id])
+  guruId     Int
+  guru       Guru   @relation(fields: [guruId], references: [id])
+  hari       Hari
+  jamMulai   String
+  jamSelesai String
+  ruang      String?
+  sesi       SesiAbsensi[]
+  @@index([kelasId, hari])
+}
+
+model HariLibur {
+  id         Int      @id @default(autoincrement())
+  tanggal    DateTime @unique @db.Date
+  keterangan String
+}
+
+model Pengaturan {
+  id                 Int     @id @default(1)
+  toleransiMenit     Int     @default(10)
+  durasiSesiMenit    Int     @default(15)
+  lampiranSakitWajib Boolean @default(true)
+  lampiranIzinWajib  Boolean @default(false)
+  batasHariMundur    Int     @default(7)
+  zonaWaktu          String  @default("Asia/Jakarta")
+  ambangKehadiran    Int     @default(75)
+  ambangTerlambat    Int     @default(3)
+  ambangAlpa         Int     @default(3)
+}
+
+// Satu sesi = satu pertemuan mapel pada satu tanggal. Absensi dicatat per sesi.
+model SesiAbsensi {
+  id          Int        @id @default(autoincrement())
+  jadwalId    Int
+  jadwal      Jadwal     @relation(fields: [jadwalId], references: [id])
+  tanggal     DateTime   @db.Date
+  status      StatusSesi @default(DIJADWALKAN)
+  dibukaPada  DateTime?
+  ditutupPada DateTime?
+  qrToken     String?    @unique
+  kehadiran   Kehadiran[]
+  @@unique([jadwalId, tanggal])
+}
+
+model Kehadiran {
+  id         Int             @id @default(autoincrement())
+  sesiId     Int
+  sesi       SesiAbsensi     @relation(fields: [sesiId], references: [id])
+  siswaId    Int
+  siswa      Siswa           @relation(fields: [siswaId], references: [id])
+  status     StatusKehadiran
+  waktuAbsen DateTime?
+  sumber     SumberKehadiran
+  catatan    String?         @db.Text
+  @@unique([sesiId, siswaId])
+  @@index([siswaId])
+}
+
+model Pengajuan {
+  id             Int             @id @default(autoincrement())
+  siswaId        Int
+  siswa          Siswa           @relation(fields: [siswaId], references: [id])
+  jenis          JenisPengajuan
+  tanggalMulai   DateTime        @db.Date
+  tanggalSelesai DateTime        @db.Date
+  alasan         String          @db.Text
+  status         StatusPengajuan @default(MENUNGGU)
+  diprosesOlehId Int?
+  diprosesOleh   User?           @relation("Diproses", fields: [diprosesOlehId], references: [id])
+  catatanProses  String?         @db.Text
+  diprosesPada   DateTime?
+  createdAt      DateTime        @default(now())
+  lampiran       Lampiran[]
+}
+
+model Lampiran {
+  id          Int       @id @default(autoincrement())
+  pengajuanId Int
+  pengajuan   Pengajuan @relation(fields: [pengajuanId], references: [id], onDelete: Cascade)
+  namaFile    String
+  tipe        String
+  ukuran      Int
+  path        String
+}
+
+model LogAudit {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id])
+  aksi      String
+  entitas   String
+  entitasId Int?
+  sebelum   String?  @db.LongText
+  sesudah   String?  @db.LongText
+  createdAt DateTime @default(now())
+}

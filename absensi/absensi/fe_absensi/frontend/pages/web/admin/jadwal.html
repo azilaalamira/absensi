@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jadwal Pelajaran - EduPresensi</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/app.css"></head>
+<body><div id="page" data-title="Jadwal Pelajaran" data-desc="Jadwal tiap sesi mapel. Absensi siswa dibuat per sesi sesuai jadwal ini."><div id="crud"></div></div>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="../assets/js/crud.js"></script>
+<script>createCrud({path:'jadwal',title:'Jadwal',
+ columns:[{label:'Hari',get:r=>cap(r.hari)},{key:'jamMulai',label:'Mulai'},{key:'jamSelesai',label:'Selesai'},{label:'Kelas',get:r=>r.kelas?.nama},{label:'Mata Pelajaran',get:r=>r.mapel?.nama},{label:'Guru',get:r=>r.guru?.nama},{key:'ruang',label:'Ruang'}],
+ fields:[{key:'hari',label:'Hari',options:['SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'].map(h=>({value:h,label:cap(h)}))},{key:'jamMulai',label:'Jam Mulai',type:'time'},{key:'jamSelesai',label:'Jam Selesai',type:'time'},
+  {key:'kelasId',label:'Kelas',from:{path:'kelas',label:k=>k.nama}},{key:'mapelId',label:'Mata Pelajaran',from:{path:'mapel',label:m=>m.kode+' - '+m.nama}},
+  {key:'guruId',label:'Guru Pengampu',from:{path:'guru',label:g=>g.nama}},{key:'ruang',label:'Ruang',optional:1}]})</script></body></html>
