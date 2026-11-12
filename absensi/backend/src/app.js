@@ -14,6 +14,8 @@ import { master } from './routes/master.js';
 import { notFound, errorHandler } from './middleware/error.js';
 
 export const app = express();
+// Di belakang reverse proxy (Nginx, Cloudflare) set TRUST_PROXY=1; tanpa ini semua pengguna terlihat berasal dari satu IP sehingga pembatas login memblokir satu sekolah sekaligus.
+if (process.env.TRUST_PROXY) app.set('trust proxy', /^\d+$/.test(process.env.TRUST_PROXY) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY);
 app.use(helmet());
 app.use(cors({ origin: (process.env.CORS_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean) }));
 app.use(express.json({ limit: '100kb' }));

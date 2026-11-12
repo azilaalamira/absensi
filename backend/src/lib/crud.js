@@ -42,9 +42,12 @@ export function crud({ model, spec, search = [], include, orderBy = { id: 'asc' 
   r.post('/', WRITE, wrap(async (req, res) => {
     const data = parse(spec, req.body); validate(data);
     // Dalam satu transaksi: jika pembuatan data gagal (mis. NIS duplikat), akun yang sempat dibuat ikut dibatalkan.
-    const row = await prisma.$transaction(async tx => tx[model].create({ data: { ...data, ...(await extra?.(data, tx)) }, include }));
-    await log(req, 'CREATE', row.id, null, row);
-    res.status(201).json(row);
+    const { row, passwordAwal } = await prisma.$transaction(async tx => {
+      const { passwordAwal, ...kolom } = (await extra?.(data, tx)) || {};
+      return { row: await tx[model].create({ data: { ...data, ...kolom }, include }), passwordAwal };
+    });
+    await log(req, 'CREATE', row.id, null, row); // password awal tidak pernah masuk log
+    res.status(201).json(passwordAwal ? { ...row, passwordAwal } : row);
   }));
 
   r.put('/:id', WRITE, wrap(async (req, res) => {

@@ -7,7 +7,7 @@ async function muatUser(req) {
   const h = req.headers.authorization || '';
   if (!h.startsWith('Bearer ')) throw new HttpError(401, 'Belum login');
   let p;
-  try { p = jwt.verify(h.slice(7), process.env.JWT_SECRET); }
+  try { p = jwt.verify(h.slice(7), process.env.JWT_SECRET, { algorithms: ['HS256'] }); }
   catch { throw new HttpError(401, 'Token tidak valid atau kedaluwarsa'); }
   const user = await prisma.user.findUnique({ where: { id: p.sub } });
   if (!user || !user.aktif || user.tokenVersion !== p.tv) throw new HttpError(401, 'Sesi berakhir, silakan login ulang');

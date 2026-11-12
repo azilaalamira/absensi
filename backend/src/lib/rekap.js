@@ -5,16 +5,18 @@ export const STATUS = ['HADIR', 'TERLAMBAT', 'IZIN', 'SAKIT', 'ALPA'];
 /** Persentase kehadiran hanya dinilai bila sudah ada cukup sesi, agar siswa baru dengan 1-2 catatan tidak langsung ditandai. */
 export const MIN_SESI_PERSEN = 5;
 
-/** Rumus persentase kehadiran: (HADIR + TERLAMBAT) / seluruh sesi yang sudah ditutup x 100. Izin & Sakit tetap dihitung sebagai tidak hadir. */
+/** Rumus persentase kehadiran: (HADIR + TERLAMBAT) / (HADIR + TERLAMBAT + ALPA) x 100.
+ *  Izin & Sakit bukan hadir, tetapi tidak ikut dihitung dalam persentase (hanya Alpa yang menurunkannya). `dinilai` = pembagi persentase. */
 export function hitung(c = {}) {
   const r = { hadir: c.HADIR || 0, terlambat: c.TERLAMBAT || 0, izin: c.IZIN || 0, sakit: c.SAKIT || 0, alpa: c.ALPA || 0 };
   r.total = r.hadir + r.terlambat + r.izin + r.sakit + r.alpa;
-  r.persen = r.total ? Math.round(((r.hadir + r.terlambat) / r.total) * 1000) / 10 : null;
+  r.dinilai = r.hadir + r.terlambat + r.alpa;
+  r.persen = r.dinilai ? Math.round(((r.hadir + r.terlambat) / r.dinilai) * 1000) / 10 : null;
   return r;
 }
 export function alasanPerhatian(r, peng) {
   const a = [];
-  if (r.total >= MIN_SESI_PERSEN && r.persen < peng.ambangKehadiran) a.push('PERSEN_RENDAH');
+  if (r.dinilai >= MIN_SESI_PERSEN && r.persen < peng.ambangKehadiran) a.push('PERSEN_RENDAH');
   if (r.terlambat >= peng.ambangTerlambat) a.push('SERING_TERLAMBAT');
   if (r.alpa >= peng.ambangAlpa) a.push('ALPA_BERULANG');
   return a;

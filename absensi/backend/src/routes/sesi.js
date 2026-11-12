@@ -101,8 +101,9 @@ sesi.get('/:id/qr', wrap(async (req, res) => {
   const peng = await ambilPengaturan();
   if (!sesiAktif(s, peng.durasiSesiMenit)) throw new HttpError(409, 'Sesi tidak sedang dibuka');
   const { kode, berlakuHingga, periodeDetik } = kodeSekarang(s.qrToken);
-  const base = (process.env.APP_URL || '').replace(/\/$/, '');
-  const url = `${base}/absen?sesi=${s.id}&kode=${kode}`; // halaman tujuan QR di frontend; siswa diarahkan login dulu bila belum
+  // Halaman tujuan QR di frontend (siswa diarahkan login dulu bila belum). ABSEN_URL = alamat lengkap halaman; bila kosong: APP_URL + /absen.
+  const halaman = process.env.ABSEN_URL || `${(process.env.APP_URL || '').replace(/\/$/, '')}/absen`;
+  const url = `${halaman}${halaman.includes('?') ? '&' : '?'}sesi=${s.id}&kode=${kode}`;
   res.json({ sesiId: s.id, kode, url, berlakuHingga, periodeDetik, png: await QRCode.toDataURL(url, { margin: 1, width: 480, errorCorrectionLevel: 'M' }) });
 }));
 

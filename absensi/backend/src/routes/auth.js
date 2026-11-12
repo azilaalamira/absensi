@@ -9,7 +9,7 @@ import { catat } from '../lib/audit.js';
 
 export const authRouter = Router();
 const DUMMY = bcrypt.hashSync('dummy', 10); // supaya waktu respons sama untuk username yang tidak ada
-const sign = u => jwt.sign({ sub: u.id, tv: u.tokenVersion, role: u.role }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES || '8h' });
+const sign = u => jwt.sign({ sub: u.id, tv: u.tokenVersion, role: u.role }, process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: process.env.JWT_EXPIRES || '8h' });
 const publik = u => ({ id: u.id, nama: u.nama, role: u.role, mustChangePassword: u.mustChangePassword });
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, skipSuccessfulRequests: true, standardHeaders: true, legacyHeaders: false, message: { message: 'Terlalu banyak percobaan login, coba lagi nanti' } });
 

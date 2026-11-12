@@ -16,7 +16,6 @@ import { periksa, simpanBerkas, hapusBerkas, lokasi, MAKS_UKURAN, MAKS_BERKAS } 
 export const pengajuan = Router();
 pengajuan.use(auth, roles('SISWA', 'GURU', 'ADMIN'));
 
-const MAKS_HARI = 31;
 const idOf = (req, k = 'id') => { const n = Number(req.params[k]); if (!Number.isInteger(n)) throw new HttpError(400, 'ID tidak valid'); return n; };
 const unggah = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAKS_UKURAN, files: MAKS_BERKAS, fields: 10, parts: 20 } });
 const batasKirim = rateLimit({ windowMs: 60 * 60 * 1000, limit: 20, keyGenerator: req => 'u' + req.user.id, standardHeaders: true, legacyHeaders: false, message: { message: 'Terlalu banyak pengajuan, coba lagi nanti' } });
@@ -44,24 +43,23 @@ async function muat(id, user) {
   return p;
 }
 const tgl = (v, nama) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '') || isNaN(tglDate(v))) throw new HttpError(400, 'Data tidak valid', { [nama]: 'format YYYY-MM-DD' }); return v; };
-const hari = s => Math.round((tglDate(s) - tglDate('1970-01-01')) / 86400000);
 
-// ---- Siswa mengajukan (multipart/form-data: jenis, tanggalMulai, tanggalSelesai, alasan, lampiran[] opsional/wajib sesuai pengaturan)
+// ---- Siswa mengajukan (multipart/form-data: jenis, alasan, lampiran[] opsional/wajib sesuai pengaturan; tanggal otomatis hari ini)
 pengajuan.post('/', roles('SISWA'), batasKirim, unggah.array('lampiran', MAKS_BERKAS), wrap(async (req, res) => {
   const siswa = await profilSiswa(req.user), peng = await ambilPengaturan();
   const d = parse({ jenis: 'e:IZIN|SAKIT', alasan: 's' }, req.body);
   if (d.alasan.length > 1000) throw new HttpError(400, 'Data tidak valid', { alasan: 'maksimal 1000 karakter' });
-  const mulai = tgl(req.body.tanggalMulai, 'tanggalMulai'), selesai = tgl(req.body.tanggalSelesai, 'tanggalSelesai');
-  if (selesai < mulai) throw new HttpError(400, 'Data tidak valid', { tanggalSelesai: 'tidak boleh sebelum tanggal mulai' });
-  if (hari(selesai) - hari(mulai) + 1 > MAKS_HARI) throw new HttpError(400, 'Data tidak valid', { tanggalSelesai: `rentang maksimal ${MAKS_HARI} hari` });
-  const hariIni = waktuSekolah(peng.zonaWaktu).tanggal;
-  if (hari(hariIni) - hari(mulai) > peng.batasHariMundur) throw new HttpError(400, `Pengajuan hanya boleh untuk maksimal ${peng.batasHariMundur} hari ke belakang`);
+  // Izin/sakit hanya untuk HARI INI (menurut zona waktu sekolah). Tanggal tidak perlu dikirim; bila dikirim harus hari ini.
+  const hariIni = waktuSekolah(peng.zonaWaktu).tanggal, mulai = hariIni, selesai = hariIni;
+  for (const k of ['tanggalMulai', 'tanggalSelesai']) {
+    if (req.body[k] != null && req.body[k] !== '' && tgl(req.body[k], k) !== hariIni) throw new HttpError(400, 'Pengajuan izin/sakit hanya dapat dibuat untuk hari ini', { [k]: `harus ${hariIni}` });
+  }
 
   const berkas = periksa(req.files);
   const wajibLampiran = d.jenis === 'SAKIT' ? peng.lampiranSakitWajib : peng.lampiranIzinWajib;
   if (wajibLampiran && !berkas.length) throw new HttpError(400, `Lampiran wajib untuk pengajuan ${d.jenis.toLowerCase()}`);
   const bentrok = await prisma.pengajuan.findFirst({ where: { siswaId: siswa.id, status: { in: ['MENUNGGU', 'DISETUJUI'] }, tanggalMulai: { lte: tglDate(selesai) }, tanggalSelesai: { gte: tglDate(mulai) } } });
-  if (bentrok) throw new HttpError(409, 'Sudah ada pengajuan (menunggu/disetujui) pada rentang tanggal tersebut');
+  if (bentrok) throw new HttpError(409, 'Anda sudah punya pengajuan (menunggu/disetujui) untuk hari ini');
 
   await simpanBerkas(berkas);
   let p;

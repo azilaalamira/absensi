@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import bcrypt from 'bcryptjs';
+import { hashAwal, hashBaru, sandiAcak } from '../lib/sandi.js';
 import { prisma } from '../db.js';
 import { HttpError, wrap, parse } from '../lib/http.js';
 import { auth, roles } from '../middleware/auth.js';
@@ -36,7 +36,7 @@ pengguna.get('/:id', wrap(async (req, res) => {
 pengguna.post('/', wrap(async (req, res) => {
   const d = parse({ username: 's', nama: 's', role: 'e:ADMIN|KEPSEK' }, req.body);
   const password = cekSandi(req.body.password);
-  const row = await prisma.user.create({ data: { ...d, passwordHash: await bcrypt.hash(password, 10), mustChangePassword: true } });
+  const row = await prisma.user.create({ data: { ...d, passwordHash: await hashBaru(password), mustChangePassword: true } });
   await catat(prisma, req.user.id, 'CREATE', 'User', row.id, null, tanpaSandi(row));
   res.status(201).json(tanpaSandi(row));
 }));
@@ -61,21 +61,22 @@ pengguna.put('/:id', wrap(async (req, res) => {
   res.json(tanpaSandi(row));
 }));
 
-// Reset password: akun siswa/guru kembali ke password awal (= NIS/NIP); admin/kepsek wajib mengisi passwordBaru.
+// Reset password: akun siswa/guru mendapat password awal acak baru (dikirim sekali di respons); admin/kepsek wajib mengisi passwordBaru.
 pengguna.post('/:id/reset-password', wrap(async (req, res) => {
   const id = idOf(req), u = await cariUser(id);
-  const baru = TERTAUT.includes(u.role) && req.body?.passwordBaru == null ? u.username : cekSandi(req.body?.passwordBaru);
-  await prisma.user.update({ where: { id }, data: { passwordHash: await bcrypt.hash(baru, 10), mustChangePassword: true, tokenVersion: { increment: 1 } } });
+  const awal = TERTAUT.includes(u.role) && req.body?.passwordBaru == null, baru = awal ? sandiAcak() : cekSandi(req.body?.passwordBaru);
+  await prisma.user.update({ where: { id }, data: { passwordHash: await (awal ? hashAwal : hashBaru)(baru), mustChangePassword: true, tokenVersion: { increment: 1 } } });
   await catat(prisma, req.user.id, 'RESET_PASSWORD', 'User', id);
-  res.json({ message: 'Password direset. Pengguna wajib menggantinya saat login berikutnya.' });
+  res.json({ message: 'Password direset. Pengguna wajib menggantinya saat login berikutnya.', ...(awal && { passwordAwal: baru }) });
 }));
 
 pengguna.delete('/:id', wrap(async (req, res) => {
   const id = idOf(req), before = await cariUser(id);
   if (id === req.user.id) throw new HttpError(400, 'Anda tidak dapat menghapus akun sendiri');
   if (TERTAUT.includes(before.role)) throw new HttpError(400, 'Hapus melalui menu Data Siswa atau Data Guru');
-  try { await prisma.user.delete({ where: { id } }); }
-  catch (e) { if (e.code === 'P2003') throw new HttpError(409, 'Akun sudah punya riwayat aktivitas, nonaktifkan saja'); throw e; }
+  // Akun yang pernah tercatat di log audit tidak dihapus agar nama pelaku tidak hilang dari log
+  if (await prisma.logAudit.count({ where: { userId: id } })) throw new HttpError(409, 'Akun sudah punya riwayat aktivitas, nonaktifkan saja');
+  await prisma.user.delete({ where: { id } });
   await catat(prisma, req.user.id, 'DELETE', 'User', id, tanpaSandi(before), null);
   res.status(204).end();
 }));

@@ -77,8 +77,24 @@ export async function buatTemplate() {
   ws.getColumn('nis').numFmt = '@'; // format teks agar angka 0 di depan tidak hilang
   ws.addRow({ nis: '2026001', nama: 'Contoh Siswa', jk: 'L', kelas: 'X-A' });
   const wsInfo = wb.addWorksheet('Petunjuk');
-  [['Isi satu siswa per baris pada sheet "Siswa". Jangan ubah judul kolom.'], ['NIS: 3-20 huruf/angka, unik. Password awal akun = NIS, wajib diganti saat login pertama.'],
+  [['Isi satu siswa per baris pada sheet "Siswa". Jangan ubah judul kolom.'], ['NIS: 3-20 huruf/angka, unik. Password awal dibuat acak oleh sistem (dibagikan admin), wajib diganti saat login pertama.'],
     ['JK: L atau P.'], ['Kelas: opsional, harus sama dengan nama kelas pada tahun ajaran aktif.'], [`Maksimal ${MAKS_BARIS} baris per berkas.`]].forEach(x => wsInfo.addRow(x));
   wsInfo.getColumn(1).width = 90;
+  return Buffer.from(await wb.xlsx.writeBuffer());
+}
+
+
+/** Daftar akun hasil impor (NIS + password awal) untuk dibagikan ke siswa/wali kelas. Berisi sheet "Gagal" bila ada baris yang ditolak. */
+export async function buatDaftarAkun(akun, gagal) {
+  const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Akun Baru');
+  ws.columns = [{ header: 'NIS (username)', key: 'nis', width: 18 }, { header: 'Nama', key: 'nama', width: 30 }, { header: 'Kelas', key: 'kelas', width: 14 }, { header: 'Password Awal', key: 'sandi', width: 18 }];
+  ws.getRow(1).font = { bold: true }; ws.getColumn('nis').numFmt = '@';
+  akun.forEach(a => ws.addRow({ nis: a.nis, nama: a.nama, kelas: a.kelas || '', sandi: a.passwordAwal }));
+  if (gagal.length) {
+    const wg = wb.addWorksheet('Gagal');
+    wg.columns = [{ header: 'Baris', key: 'baris', width: 8 }, { header: 'NIS', key: 'nis', width: 18 }, { header: 'Nama', key: 'nama', width: 30 }, { header: 'Alasan', key: 'galat', width: 60 }];
+    wg.getRow(1).font = { bold: true };
+    gagal.forEach(g => wg.addRow({ baris: g.baris, nis: g.nis, nama: g.nama, galat: (g.galat || []).join('; ') }));
+  }
   return Buffer.from(await wb.xlsx.writeBuffer());
 }

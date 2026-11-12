@@ -57,10 +57,10 @@ dashboard.get('/hari-ini', wrap(async (req, res) => {
         ...(s ? { hadir: r.hadir, terlambat: r.terlambat, izin: r.izin, sakit: r.sakit, alpa: r.alpa, belum } : { hadir: null, terlambat: null, izin: null, sakit: null, alpa: null, belum: null }) };
     });
     const total = jumlahkan(hitungKelas), ring = hitung(total); semua.push(total);
-    const penyebut = ring.total + belumKelas; // belum absen pada sesi yang sedang dibuka ikut sebagai pembagi
+    const penyebut = ring.dinilai + belumKelas; // belum absen pada sesi yang sedang dibuka ikut sebagai pembagi; Izin/Sakit tidak dihitung
     return { id: k.id, nama: k.nama, jumlahSiswa: n, ringkasan: { ...ring, belum: belumKelas, persen: penyebut ? Math.round(((ring.hadir + ring.terlambat) / penyebut) * 1000) / 10 : null }, sesi };
   });
-  const tot = hitung(jumlahkan(semua)), belumSemua = hasil.reduce((a, k) => a + k.ringkasan.belum, 0), penyebut = tot.total + belumSemua;
+  const tot = hitung(jumlahkan(semua)), belumSemua = hasil.reduce((a, k) => a + k.ringkasan.belum, 0), penyebut = tot.dinilai + belumSemua;
   res.json({ ...dasar, ringkasan: { ...tot, belum: belumSemua, persen: penyebut ? Math.round(((tot.hadir + tot.terlambat) / penyebut) * 1000) / 10 : null },
     sesiAktif: aktifN, sesiTidakDibuka: tidakDibukaN, pengajuanTertunda: tertunda, kelas: hasil });
 }));
