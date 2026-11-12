@@ -3,7 +3,9 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
 <title>SMK Negeri 7 Makassar - Sistem Informasi Kehadiran &amp; Monitoring Siswa</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com" rel="preconnect">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
@@ -62,6 +64,15 @@
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    .tanggal {
+      font-family: 'Poppins' , sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: #64748b;
+      letter-spacing: 0.3px;
+    }
+
     /* Status badges PRD style */
     .badge-hadir { background-color: #DCFCE7; color: #15803D; }
     .badge-terlambat { background-color: #FFEDD5; color: #C2410C; }
@@ -87,15 +98,10 @@
 <div class="flex items-center gap-2">
 <div class="flex items-center gap-1.5 font-bold text-[#1F2937]"><img alt="Logo SMKN 7" class="w-5 h-5 object-contain mr-1" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOSXFqjxT6hD8IN1X0AvL6cShtxTrQ6RZCr4GQ7Bl5qCg31GfoB4N8HY6MEBJaKnbclNuV1KUbPGtuby-7dggwD9QudA6o9BWaHd87BCIa3tLJkBKCULpUTIXLjaRsN9S-ZSiTWqMlRi5868lK7b_eEyKfZ2ZBGamaajSprQS3J13utcwdjkgU9gpRE9E-y7C8wczhzg88t5uLQ8FALHQQR2gXR51EFlOrt6S0VmUY2kic9Hf5pew1qe2NWQrl5UTuAA"><span class="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse"></span><span class="">SMK Negeri 7 Makassar</span></div>
 <span class="text-[#E2E8F0]">|</span>
-<span class="text-[#64748B]">Mode Simulasi PKL:</span>
+<span class="text-[#64748B]">Masuk sebagai:</span>
 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DCFCE7] text-[#15803D]" id="topRoleBadge">SISWA</span>
 </div>
 <div class="flex items-center gap-1 sm:gap-2">
-<span class="hidden md:inline text-[11px] text-[#64748B]">Pindah Cepat:</span>
-<button class="px-2.5 py-1 rounded-lg text-[11px] font-medium border border-[#E2E8F0] hover:bg-slate-50 transition" onclick="navigateView('view-dashboard-siswa')">Siswa</button>
-<button class="px-2.5 py-1 rounded-lg text-[11px] font-medium border border-[#E2E8F0] hover:bg-slate-50 transition" onclick="navigateView('view-dashboard-guru')">Guru/Wali</button>
-<button class="px-2.5 py-1 rounded-lg text-[11px] font-medium border border-[#E2E8F0] hover:bg-slate-50 transition" onclick="navigateView('view-dashboard-kepsek')">Kepala Sekolah</button>
-<button class="px-2.5 py-1 rounded-lg text-[11px] font-medium border border-[#E2E8F0] hover:bg-slate-50 transition" onclick="navigateView('view-dashboard-admin')">Admin</button>
 <button class="ml-1 sm:ml-2 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-50 text-red-600 hover:bg-red-100 transition flex items-center gap-1" onclick="navigateView('view-login')">
 <span class="material-symbols-outlined text-sm">logout</span>
 <span class="">Logout</span>
@@ -174,10 +180,6 @@ Platform kehadiran presisi dengan QR terenkripsi gerbang, sinkronisasi gateway, 
 <span class="material-symbols-outlined text-base sm:text-lg">login</span>
 <span class="">Buka Portal Login Terpadu</span>
 </button>
-<a class="w-full sm:w-auto px-5 sm:px-6 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-xs sm:text-sm backdrop-blur-sm transition flex items-center justify-center gap-2" href="#role-section">
-<span class="material-symbols-outlined text-base sm:text-lg text-slate-300">dashboard_customize</span>
-<span class="">Jelajahi 4 Hak Akses Civitas</span>
-</a>
 </div>
 <div class="pt-6 sm:pt-8 mt-4 sm:mt-6 border-t border-slate-700/60 grid grid-cols-3 gap-2 sm:gap-4 max-w-xl mx-auto text-center">
 <div class="p-1 sm:p-2">
@@ -219,12 +221,6 @@ Platform kehadiran presisi dengan QR terenkripsi gerbang, sinkronisasi gateway, 
 <h4 class="text-base font-extrabold text-[#1F2937]">Portal Siswa</h4>
 <p class="text-xs text-[#64748B] leading-relaxed">Absensi mandiri QR dinamis gerbang, unggah permohonan surat sakit/izin, &amp; cek riwayat kehadiran real-time.</p>
 </div>
-<div class="pt-5 sm:pt-6 mt-4 sm:mt-6 border-t border-[#E2E8F0]">
-<button class="w-full py-2.5 px-4 rounded-xl bg-green-50 hover:bg-green-100 text-[#15803D] text-xs font-bold transition flex items-center justify-center gap-1.5" onclick="directLogin('siswa')">
-<span class="">Masuk Portal Siswa</span>
-<span class="material-symbols-outlined text-sm">arrow_forward</span>
-</button>
-</div>
 </div>
 <!-- Kartu 2: Guru & Wali -->
 <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm flex flex-col justify-between hover:shadow-md transition">
@@ -238,12 +234,7 @@ Platform kehadiran presisi dengan QR terenkripsi gerbang, sinkronisasi gateway, 
 <h4 class="text-base font-extrabold text-[#1F2937]">Portal Guru &amp; Wali Kelas</h4>
 <p class="text-xs text-[#64748B] leading-relaxed">Monitoring presensi rombel kelas binaan, validasi &amp; approval surat dispensasi dokter, serta koreksi status manual.</p>
 </div>
-<div class="pt-5 sm:pt-6 mt-4 sm:mt-6 border-t border-[#E2E8F0]">
-<button class="w-full py-2.5 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-bold transition flex items-center justify-center gap-1.5" onclick="directLogin('guru')">
-<span class="">Masuk Portal Guru</span>
-<span class="material-symbols-outlined text-sm">arrow_forward</span>
-</button>
-</div>
+
 </div>
 <!-- Kartu 3: Pimpinan -->
 <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm flex flex-col justify-between hover:shadow-md transition">
@@ -256,12 +247,6 @@ Platform kehadiran presisi dengan QR terenkripsi gerbang, sinkronisasi gateway, 
 </div>
 <h4 class="text-base font-extrabold text-[#1F2937]">Portal Pimpinan</h4>
 <p class="text-xs text-[#64748B] leading-relaxed">Monitoring kehadiran civitas sekolah menyeluruh, Early Warning System (EWS), grafik perbandingan, dan export rekapitulasi.</p>
-</div>
-<div class="pt-5 sm:pt-6 mt-4 sm:mt-6 border-t border-[#E2E8F0]">
-<button class="w-full py-2.5 px-4 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#7E22CE] text-xs font-bold transition flex items-center justify-center gap-1.5" onclick="directLogin('kepsek')">
-<span class="">Masuk Portal Kepsek</span>
-<span class="material-symbols-outlined text-sm">arrow_forward</span>
-</button>
 </div>
 </div>
 <!-- Kartu 4: Admin -->
@@ -276,12 +261,6 @@ Platform kehadiran presisi dengan QR terenkripsi gerbang, sinkronisasi gateway, 
 <h4 class="text-base font-extrabold text-[#1F2937]">Portal Administrator</h4>
 <p class="text-xs text-[#64748B] leading-relaxed">Master data akun &amp; kelas, manajemen generator Dynamic QR Token, pengaturan jam toleransi &amp; hari libur, serta audit log sistem.</p>
 </div>
-<div class="pt-5 sm:pt-6 mt-4 sm:mt-6 border-t border-[#E2E8F0]">
-<button class="w-full py-2.5 px-4 rounded-xl bg-orange-50 hover:bg-orange-100 text-[#F97316] text-xs font-bold transition flex items-center justify-center gap-1.5" onclick="directLogin('admin')">
-<span class="">Masuk Portal Admin</span>
-<span class="material-symbols-outlined text-sm">arrow_forward</span>
-</button>
-</div>
 </div>
 </div>
 </section><section class="max-w-[1770px] mx-auto w-full px-4 sm:px-6 lg:px-8 2xl:px-12 py-12 sm:py-16 border-t border-[#E2E8F0]" id="dev-team">
@@ -293,35 +272,89 @@ Platform kehadiran presisi dengan QR terenkripsi gerbang, sinkronisasi gateway, 
 <h3 class="text-xl sm:text-2xl font-extrabold text-[#1F2937]">Tim Pengembang Sistem SMK Negeri 7 Makassar</h3>
 <p class="text-xs sm:text-sm text-[#64748B] mt-1.5">Sistem ini dirancang dan dikembangkan dengan standar PRD presensi modern oleh talenta SMK Negeri 7 Makassar.</p>
 </div>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 max-w-5xl mx-auto">
-<!-- Azila Al Amira -->
-<div class="bg-white rounded-2xl sm:rounded-3xl p-5 border border-[#E2E8F0] shadow-sm flex items-center gap-4 hover:shadow-md transition">
-<div class="w-12 h-12 rounded-2xl bg-[#DCFCE7] text-[#15803D] font-black text-sm flex items-center justify-center shrink-0 shadow-sm">AA</div>
-<div class="min-w-0 flex-1">
-<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-600 inline-block mb-1">Pengerjaan FrontEnd</span>
-<h4 class="text-sm font-extrabold text-[#1F2937] truncate">AZILA AL AMIRA</h4>
-<p class="text-[11px] text-[#64748B] truncate">UI Implementation &amp; SPA Engine</p>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 max-w-5xl mx-auto">
+
+    <!-- Azila Al Amira -->
+    <div class="group relative h-[340px] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm hover:shadow-xl transition-all duration-300">
+
+      <img src="../web/assets/images/azila.png"
+     alt="Azila Al Amira"
+     class="relative z-0 w-full h-full object-cover object-center transition-all duration-500 group-hover:scale-105 group-hover:blur-sm group-hover:brightness-75">
+
+<a href="https://www.instagram.com/USERNAME_AZILA/"
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="Instagram Azila Al Amira"
+   class="absolute z-20 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 text-white flex items-center justify-center opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 transition-all duration-300 shadow-lg">
+
+    <i class="fa-brands fa-instagram text-2xl"></i>
+</a>
+
+        <div class="absolute bottom-0 left-0 w-full p-5 bg-gradient-to-t from-slate-950/95 via-slate-900/60 to-transparent">
+            <span class="px-2 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">
+                Pengerjaan FrontEnd
+            </span>
+            <h4 class="text-sm font-extrabold text-white mt-2">AZILA AL AMIRA</h4>
+            <p class="text-[11px] text-slate-300">UI Implementation & SPA Engine</p>
+        </div>
+    </div>
+
+    <!-- Ahmad Fauzan Iswady -->
+    <div class="group relative h-[340px] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm hover:shadow-xl transition-all duration-300">
+
+<img src="../web/assets/images/azila.png"
+     alt="Ahmad Fauzan Iswady"
+     class="relative z-0 w-full h-full object-cover object-center transition-all duration-500 group-hover:scale-105 group-hover:blur-sm group-hover:brightness-75">
+
+<a href="https://www.instagram.com/USERNAME_FAUZAN/"
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="Instagram Ahmad Fauzan Iswady"
+   class="absolute z-20 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 text-white flex items-center justify-center opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 transition-all duration-300 shadow-lg">
+
+    <i class="fa-brands fa-instagram text-2xl"></i>
+</a>
+        </a>
+
+        <div class="absolute bottom-0 left-0 w-full p-5 bg-gradient-to-t from-slate-950/95 via-slate-900/60 to-transparent">
+            <span class="px-2 py-1 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700">
+                Pengerjaan BackEnd
+            </span>
+            <h4 class="text-sm font-extrabold text-white mt-2">AHMAD FAUZAN ISWADY</h4>
+            <p class="text-[11px] text-slate-300">Architecture, Logic & Security</p>
+        </div>
+    </div>
+
+    <!-- Fina Astuti Sara -->
+    <div class="group relative h-[340px] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm hover:shadow-xl transition-all duration-300">
+
+<img src="../web/assets/images/azila.png"
+     alt="Fina Astuti Sara"
+     class="relative z-0 w-full h-full object-cover object-center transition-all duration-500 group-hover:scale-105 group-hover:blur-sm group-hover:brightness-75">
+
+<a href="https://www.instagram.com/USERNAME_FINA/"
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="Instagram Fina Astuti Sara"
+   class="absolute z-20 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 text-white flex items-center justify-center opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 transition-all duration-300 shadow-lg">
+
+    <i class="fa-brands fa-instagram text-2xl"></i>
+</a>
+        </a>
+
+        <div class="absolute bottom-0 left-0 w-full p-5 bg-gradient-to-t from-slate-950/95 via-slate-900/60 to-transparent">
+            <span class="px-2 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">
+                Pengerjaan FrontEnd
+            </span>
+            <h4 class="text-sm font-extrabold text-white mt-2">FINA ASTUTI SARA</h4>
+            <p class="text-[11px] text-slate-300">Component & Responsive Design</p>
+        </div>
+    </div>
+
+
 </div>
-</div>
-<!-- Fina Astuti Sara -->
-<div class="bg-white rounded-2xl sm:rounded-3xl p-5 border border-[#E2E8F0] shadow-sm flex items-center gap-4 hover:shadow-md transition">
-<div class="w-12 h-12 rounded-2xl bg-blue-100 text-[#3B82F6] font-black text-sm flex items-center justify-center shrink-0 shadow-sm">FA</div>
-<div class="min-w-0 flex-1">
-<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-600 inline-block mb-1">Pengerjaan FrontEnd</span>
-<h4 class="text-sm font-extrabold text-[#1F2937] truncate">FINA ASTUTI SARA</h4>
-<p class="text-[11px] text-[#64748B] truncate">Component &amp; Responsive Design</p>
-</div>
-</div>
-<!-- Ahmad Fauzan Iswady -->
-<div class="bg-white rounded-2xl sm:rounded-3xl p-5 border border-[#E2E8F0] shadow-sm flex items-center gap-4 hover:shadow-md transition">
-<div class="w-12 h-12 rounded-2xl bg-purple-100 text-[#A855F7] font-black text-sm flex items-center justify-center shrink-0 shadow-sm">AF</div>
-<div class="min-w-0 flex-1">
-<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-[#7E22CE] inline-block mb-1">Pengerjaan BackEnd</span>
-<h4 class="text-sm font-extrabold text-[#1F2937] truncate">AHMAD FAUZAN ISWADY</h4>
-<p class="text-[11px] text-[#64748B] truncate">Architecture, Logic &amp; Security</p>
-</div>
-</div>
-</div>
+
 </section><footer class="bg-white border-t border-[#E2E8F0] py-6 px-4"><div class="max-w-[1770px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-12 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#64748B]">
 <p class="">© 2025 Presensi Digital SMK Negeri 7 Makassar • Berbasis Standar PRD SI-Presensi v2.4</p>
 <div class="flex items-center gap-4 flex-wrap justify-center">
@@ -411,40 +444,6 @@ Platform kehadiran presisi dengan QR terenkripsi gerbang, sinkronisasi gateway, 
 <span class="material-symbols-outlined text-base">arrow_forward</span>
 </button>
 </form>
-<!-- Quick 1-Click Fill Test Buttons for Examiners/Presenters -->
-<div class="mt-6 pt-5 border-t border-[#E2E8F0]">
-<p class="text-[10px] font-bold text-[#64748B] uppercase tracking-wider text-center mb-2.5">Akun Demo Pengujian Cepat:</p>
-<div class="grid grid-cols-2 gap-2 text-xs">
-<button class="py-2 px-2.5 rounded-xl border border-[#E2E8F0] hover:bg-slate-50 text-left flex items-center gap-2 transition" onclick="setLoginPreset('siswa')" type="button">
-<span class="w-6 h-6 rounded-lg bg-blue-100 text-[#3B82F6] flex items-center justify-center text-[10px] font-bold">SS</span>
-<div>
-<p class="text-[11px] font-bold text-[#1F2937]">Akun Siswa</p>
-<p class="text-[9px] text-[#64748B]">NISN: 0067829104</p>
-</div>
-</button>
-<button class="py-2 px-2.5 rounded-xl border border-[#E2E8F0] hover:bg-slate-50 text-left flex items-center gap-2 transition" onclick="setLoginPreset('guru')" type="button">
-<span class="w-6 h-6 rounded-lg bg-green-100 text-[#15803D] flex items-center justify-center text-[10px] font-bold">GW</span>
-<div>
-<p class="text-[11px] font-bold text-[#1F2937]">Akun Guru</p>
-<p class="text-[9px] text-[#64748B]">NIP: 198405122008...</p>
-</div>
-</button>
-<button class="py-2 px-2.5 rounded-xl border border-[#E2E8F0] hover:bg-slate-50 text-left flex items-center gap-2 transition" onclick="setLoginPreset('kepsek')" type="button">
-<span class="w-6 h-6 rounded-lg bg-amber-100 text-[#C2410C] flex items-center justify-center text-[10px] font-bold">KS</span>
-<div>
-<p class="text-[11px] font-bold text-[#1F2937]">Akun Kepsek</p>
-<p class="text-[9px] text-[#64748B]">NIP Pimpinan</p>
-</div>
-</button>
-<button class="py-2 px-2.5 rounded-xl border border-[#E2E8F0] hover:bg-slate-50 text-left flex items-center gap-2 transition" onclick="setLoginPreset('admin')" type="button">
-<span class="w-6 h-6 rounded-lg bg-purple-100 text-[#7E22CE] flex items-center justify-center text-[10px] font-bold">AD</span>
-<div>
-<p class="text-[11px] font-bold text-[#1F2937]">Akun Admin</p>
-<p class="text-[9px] text-[#64748B]">admin.utama</p>
-</div>
-</button>
-</div>
-</div>
 </div>
 </div>
 <!-- Small Footer Note -->
@@ -470,11 +469,7 @@ Platform kehadiran presisi dengan QR terenkripsi gerbang, sinkronisasi gateway, 
 </div>
 </div>
 <div class="flex items-center gap-2">
-<span class="hidden sm:inline-block text-xs font-medium text-[#64748B] mr-2">Senin, 14 Oktober 2024</span>
-<button class="px-3 py-1.5 rounded-xl border border-[#E2E8F0] hover:bg-slate-50 text-xs font-bold text-[#1F2937] transition flex items-center gap-1.5" onclick="navigateView('view-login')">
-<span class="material-symbols-outlined text-sm">swap_horiz</span>
-<span class="">Ganti Role</span>
-</button>
+<div id="tanggal" class="tanggal"></div>
 </div>
 </div>
 </header>
@@ -1405,4 +1400,22 @@ Platform kehadiran presisi dengan QR terenkripsi gerbang, sinkronisasi gateway, 
       if (icon) icon.innerText = 'menu';
     }
   }
-</script></body></html>
+
+  function tampilkanTanggal (){
+    const sekarang = new Date();
+
+    const opsi = {
+      weekday: 'long' ,
+      day: 'numeric' ,
+      month: 'long' ,
+      year: 'numeric'
+    };
+
+    const tanggal = sekarang.toLocaleDateString('id-ID' , opsi);
+
+    document.getElementById('tanggal').textContent = tanggal;
+  }
+
+  tampilkanTanggal();
+</script>
+</body></html>
