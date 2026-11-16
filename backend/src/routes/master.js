@@ -4,12 +4,15 @@ import { wrap, parse, HttpError } from '../lib/http.js';
 import { catat } from '../lib/audit.js';
 import { crud } from '../lib/crud.js';
 import { auth, roles } from '../middleware/auth.js';
-import { hashAwal } from '../lib/sandi.js';
+import { hashAwal, sandiAcak } from '../lib/sandi.js';
 import { lingkup } from '../lib/akses.js';
 
 export const master = Router();
 const HARI = 'e:SENIN|SELASA|RABU|KAMIS|JUMAT|SABTU';
-const akun = async (tx, username, nama, role) => ({ userId: (await tx.user.create({ data: { username, nama, role, passwordHash: await hashAwal(username), mustChangePassword: true } })).id });
+const akun = async (tx, username, nama, role) => {
+  const passwordAwal = sandiAcak();
+  return { userId: (await tx.user.create({ data: { username, nama, role, passwordHash: await hashAwal(passwordAwal), mustChangePassword: true } })).id, passwordAwal };
+};
 /** Hapus akun milik siswa/guru. Bila akun itu punya jejak di log audit, akun hanya dinonaktifkan (agar nama pelaku di log tidak hilang)
  *  dan username dilepas supaya NIS/NIP yang sama dapat didaftarkan lagi. */
 async function hapusAkun(row, tx) {
@@ -41,7 +44,7 @@ async function sinkronAkun(before, row, tx, { kunci, pindah }) {
 const cabutTokenGuru = (tx, ids) => ids.length
   ? tx.user.updateMany({ where: { guru: { is: { id: { in: ids } } } }, data: { tokenVersion: { increment: 1 } } }) : null;
 
-// Akun siswa/guru dibuat otomatis: username = NIS/NIP, password awal = sama, wajib diganti saat login pertama.
+// Akun siswa/guru dibuat otomatis: username = NIS/NIP, password awal ACAK (dikirim sekali di respons POST sebagai `passwordAwal`), wajib diganti saat login pertama.
 const resources = {
   siswa: { model: 'siswa', spec: { nis: 's', nama: 's', jk: 'e:L|P', kelasId: 'i?', aktif: 'b?' }, search: ['nis', 'nama'], include: { kelas: true },
     extra: (d, tx) => akun(tx, d.nis, d.nama, 'SISWA'), afterDelete: hapusAkun, lingkupBaca: siswaBolehDibaca,
@@ -61,8 +64,8 @@ const resources = {
 for (const [path, cfg] of Object.entries(resources)) master.use('/' + path, crud(cfg));
 
 // Pengaturan kehadiran: satu baris tunggal (id = 1)
-const PENG = { toleransiMenit: 'i', durasiSesiMenit: 'i', lampiranSakitWajib: 'b', lampiranIzinWajib: 'b', batasHariMundur: 'i', zonaWaktu: 'e:Asia/Jakarta|Asia/Makassar|Asia/Jayapura', ambangKehadiran: 'i', ambangTerlambat: 'i', ambangAlpa: 'i' };
-const RENTANG = { toleransiMenit: [0, 120], durasiSesiMenit: [1, 240], batasHariMundur: [0, 60], ambangKehadiran: [0, 100], ambangTerlambat: [1, 100], ambangAlpa: [1, 100] };
+const PENG = { toleransiMenit: 'i', durasiSesiMenit: 'i', lampiranSakitWajib: 'b', lampiranIzinWajib: 'b', zonaWaktu: 'e:Asia/Jakarta|Asia/Makassar|Asia/Jayapura', ambangKehadiran: 'i', ambangTerlambat: 'i', ambangAlpa: 'i' };
+const RENTANG = { toleransiMenit: [0, 120], durasiSesiMenit: [1, 240], ambangKehadiran: [0, 100], ambangTerlambat: [1, 100], ambangAlpa: [1, 100] };
 const ambil = () => prisma.pengaturan.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
 master.get('/pengaturan', auth, roles('ADMIN', 'KEPSEK', 'GURU'), wrap(async (req, res) => res.json(await ambil())));
 master.put('/pengaturan', auth, roles('ADMIN'), wrap(async (req, res) => {

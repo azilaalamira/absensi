@@ -1,3 +1,0 @@
--- AlterTable
-ALTER TABLE `Pengaturan` ADD COLUMN `ambangTerlambat` INTEGER NOT NULL DEFAULT 3,
-    ADD COLUMN `ambangAlpa` INTEGER NOT NULL DEFAULT 3;

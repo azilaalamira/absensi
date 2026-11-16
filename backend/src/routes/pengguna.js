@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { hashAwal, hashBaru } from '../lib/sandi.js';
+import { hashAwal, hashBaru, sandiAcak } from '../lib/sandi.js';
 import { prisma } from '../db.js';
 import { HttpError, wrap, parse } from '../lib/http.js';
 import { auth, roles } from '../middleware/auth.js';
@@ -61,13 +61,13 @@ pengguna.put('/:id', wrap(async (req, res) => {
   res.json(tanpaSandi(row));
 }));
 
-// Reset password: akun siswa/guru kembali ke password awal (= NIS/NIP); admin/kepsek wajib mengisi passwordBaru.
+// Reset password: akun siswa/guru mendapat password awal acak baru (dikirim sekali di respons); admin/kepsek wajib mengisi passwordBaru.
 pengguna.post('/:id/reset-password', wrap(async (req, res) => {
   const id = idOf(req), u = await cariUser(id);
-  const awal = TERTAUT.includes(u.role) && req.body?.passwordBaru == null, baru = awal ? u.username : cekSandi(req.body?.passwordBaru);
+  const awal = TERTAUT.includes(u.role) && req.body?.passwordBaru == null, baru = awal ? sandiAcak() : cekSandi(req.body?.passwordBaru);
   await prisma.user.update({ where: { id }, data: { passwordHash: await (awal ? hashAwal : hashBaru)(baru), mustChangePassword: true, tokenVersion: { increment: 1 } } });
   await catat(prisma, req.user.id, 'RESET_PASSWORD', 'User', id);
-  res.json({ message: 'Password direset. Pengguna wajib menggantinya saat login berikutnya.' });
+  res.json({ message: 'Password direset. Pengguna wajib menggantinya saat login berikutnya.', ...(awal && { passwordAwal: baru }) });
 }));
 
 pengguna.delete('/:id', wrap(async (req, res) => {
