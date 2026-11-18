@@ -6,7 +6,7 @@ Hari, jam, dan toleransi memakai **zona waktu sekolah** (`Pengaturan.zonaWaktu`)
 ## Alur
 1. Guru pengampu (atau admin) **membuka sesi** untuk jadwal hari ini → siswa dengan izin/sakit yang sudah disetujui langsung terisi.
 2. Guru menampilkan **QR dinamis** (`GET /sesi/:id/qr`), frontend memuat ulang sebelum `berlakuHingga` (default tiap 30 dtk; kode periode sebelumnya masih diterima).
-3. Siswa memindai QR → halaman `APP_URL/absen?sesi=ID&kode=KODE` (login dulu bila belum) → konfirmasi → `POST /api/absen`.
+3. Siswa memindai QR → halaman `APP_URL/siswa/absen.html?sesi=ID&kode=KODE` (login dulu bila belum) → konfirmasi → `POST /api/absen`.
 4. Sesi **ditutup** oleh guru, atau otomatis setelah `durasiSesiMenit` (server memeriksa tiap menit). Siswa yang belum tercatat → IZIN/SAKIT (bila ada pengajuan DISETUJUI) atau **ALPA**.
 5. Ganti mapel = sesi baru = siswa absen lagi.
 
