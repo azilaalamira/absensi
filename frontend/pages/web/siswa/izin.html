@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ajukan Izin atau Sakit - EduPresensi</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/app.css"><link rel="stylesheet" href="../assets/css/absensi.css"></head>
+<body><div id="page" data-roles="SISWA" data-title="Ajukan Izin atau Sakit" data-desc="Kirim pengajuan untuk hari ini. Wali kelas akan menyetujui atau menolaknya.">
+<div class="grid gap-6 lg:grid-cols-2 items-start">
+  <form id="fm" class="card p-5 grid gap-4" novalidate>
+    <h2 class="text-lg font-extrabold">Pengajuan baru</h2>
+    <fieldset class="grid gap-2"><legend class="text-sm font-semibold mb-1">Jenis</legend>
+      <div class="flex gap-2">
+        <label class="btn" style="cursor:pointer"><input type="radio" name="jenis" value="IZIN" checked> Izin</label>
+        <label class="btn" style="cursor:pointer"><input type="radio" name="jenis" value="SAKIT"> Sakit</label>
+      </div></fieldset>
+    <label class="text-sm font-semibold">Alasan
+      <textarea name="alasan" class="inp mt-1" rows="4" maxlength="1000" required placeholder="Jelaskan singkat, misalnya: demam sejak semalam dan disarankan istirahat."></textarea>
+      <span id="hit" class="block text-right text-xs font-normal text-gray-400">0 / 1000</span></label>
+    <div class="grid gap-2"><label class="text-sm font-semibold" for="lm">Lampiran <span class="font-normal text-gray-500">(surat dokter, surat orang tua, dan sejenisnya)</span></label>
+      <input id="lm" name="lampiran" type="file" multiple accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="inp">
+      <p class="text-xs text-gray-500">JPG, PNG, atau PDF. Maksimal 3 berkas, masing-masing 2 MB. Untuk pengajuan sakit, sekolah dapat mewajibkan lampiran.</p>
+      <div id="pil" class="grid gap-1 text-sm"></div></div>
+    <p class="text-sm bg-blue-50 border border-blue-200 text-blue-800 rounded-xl p-3">Pengajuan hanya berlaku untuk <b>hari ini</b>. Selama masih menunggu, Anda dapat membatalkannya.</p>
+    <p id="er" class="text-sm text-red-600 hidden" role="alert"></p>
+    <div class="flex justify-end"><button class="btn btn-p" id="kirim"><span class="ms">send</span>Kirim pengajuan</button></div>
+  </form>
+  <section>
+    <h2 class="text-lg font-extrabold mb-3">Pengajuan saya</h2>
+    <div id="ada" class="hidden card p-3 mb-3 bg-orange-50 border-orange-200 text-orange-800 text-sm"></div>
+    <div id="df" class="grid gap-3"><div class="text-center text-gray-400 py-10">Memuat...</div></div>
+    <div id="pg" class="flex items-center justify-between mt-3 text-sm text-gray-500"></div>
+  </section>
+</div></div>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/absensi.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="../assets/js/pengajuan.js"></script>
+<script>
+(async () => {
+  const user = getUser();
+  if (!user || user.role !== 'SISWA' || !localStorage.getItem('token')) return;
+  const $ = id => document.getElementById(id), LIMIT = 8, MAKS_BERKAS = 3, MAKS_BYTE = 2 * 1024 * 1024, EXT = /\.(jpe?g|png|pdf)$/i;
+  let rows = [], page = 1, tanda = '', sibuk = false;
+
+  const galat = t => { $('er').textContent = t; $('er').classList.toggle('hidden', !t); };
+  const hariIniLokal = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD menurut perangkat; hanya untuk pemberitahuan, server yang memutuskan
+
+  // ---- Form
+  const f = $('fm');
+  f.alasan.oninput = () => { $('hit').textContent = f.alasan.value.length + ' / 1000'; };
+  function periksaBerkas() {
+    const b = [...f.lampiran.files];
+    if (b.length > MAKS_BERKAS) return `Maksimal ${MAKS_BERKAS} lampiran.`;
+    for (const x of b) {
+      if (!EXT.test(x.name)) return `"${x.name}" bukan JPG, PNG, atau PDF.`;
+      if (x.size > MAKS_BYTE) return `"${x.name}" lebih dari 2 MB.`;
+    }
+    return '';
+  }
+  f.lampiran.onchange = () => {
+    const s = periksaBerkas(); galat(s);
+    $('pil').innerHTML = s ? '' : [...f.lampiran.files].map(x => `<p class="flex items-center gap-1"><span class="ms" style="font-size:18px">${/pdf$/i.test(x.name) ? 'picture_as_pdf' : 'image'}</span>${esc(x.name)} <span class="text-gray-400">(${ukuranTeks(x.size)})</span></p>`).join('');
+    if (s) f.lampiran.value = '';
+  };
+  f.onsubmit = async e => {
+    e.preventDefault(); if (sibuk) return; galat('');
+    const alasan = f.alasan.value.trim();
+    if (!alasan) { galat('Alasan wajib diisi.'); f.alasan.focus(); return; }
+    const s = periksaBerkas(); if (s) { galat(s); return; }
+    const fd = new FormData(); fd.append('jenis', f.jenis.value); fd.append('alasan', alasan);
+    [...f.lampiran.files].forEach(x => fd.append('lampiran', x));
+    sibuk = true; $('kirim').disabled = true;
+    try {
+      await api('/pengajuan', { method: 'POST', body: fd });
+      toast('Pengajuan terkirim. Menunggu persetujuan wali kelas.');
+      f.reset(); $('hit').textContent = '0 / 1000'; $('pil').innerHTML = '';
+      page = 1; tanda = ''; await muat();
+    } catch (x) { galat(errText(x)); }
+    finally { sibuk = false; $('kirim').disabled = false; }
+  };
+
+  // ---- Daftar pengajuan saya
+  function render(m) {
+    const hari = hariIniLokal(), aktif = rows.find(p => (p.status === 'MENUNGGU' || p.status === 'DISETUJUI') && String(p.tanggalMulai).slice(0, 10) === hari);
+    $('ada').classList.toggle('hidden', !aktif);
+    $('ada').innerHTML = aktif ? `Anda sudah punya pengajuan hari ini (<b>${esc(STATUS_PENG[aktif.status].toLowerCase())}</b>). Pengajuan baru untuk hari yang sama akan ditolak sistem.` : '';
+    $('df').innerHTML = rows.length ? rows.map(p => `<div class="card p-4 grid gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2"><span class="flex gap-2">${lencanaJenis(p.jenis)}${lencanaPeng(p.status)}</span><span class="text-sm text-gray-500">${fmtTanggal(p.tanggalMulai)}</span></div>
+      <p class="text-sm whitespace-pre-wrap break-words">${esc(p.alasan)}</p>
+      ${p.lampiran.length ? `<div class="flex flex-wrap gap-2">${tombolLampiran(p)}</div>` : ''}
+      ${p.status === 'MENUNGGU' ? `<div class="flex justify-end"><button type="button" class="btn btn-d" data-batal="${p.id}">Batalkan</button></div>` : ''}
+      ${p.status === 'DISETUJUI' || p.status === 'DITOLAK' ? `<div class="text-sm bg-gray-50 rounded-xl p-3">${p.status === 'DISETUJUI' ? 'Disetujui' : 'Ditolak'}${p.diprosesOleh ? ' oleh <b>' + esc(p.diprosesOleh) + '</b>' : ''}${p.catatanProses ? '<br>Catatan: ' + esc(p.catatanProses) : ''}</div>` : ''}
+    </div>`).join('') : '<div class="card text-center text-gray-400 py-10">Belum ada pengajuan.</div>';
+    const last = Math.max(1, m.totalPages);
+    $('pg').innerHTML = m.total > LIMIT ? `<span>${m.total} pengajuan &middot; halaman ${m.page} dari ${last}</span><span class="flex gap-2"><button type="button" class="btn" data-p="${page - 1}" ${page <= 1 ? 'disabled' : ''}>Sebelumnya</button><button type="button" class="btn" data-p="${page + 1}" ${page >= last ? 'disabled' : ''}>Berikutnya</button></span>` : '';
+  }
+  async function muat(diam) {
+    try {
+      const r = await api(`/pengajuan?page=${page}&limit=${LIMIT}`), t = JSON.stringify(r);
+      if (diam && t === tanda) return;
+      tanda = t; rows = r.data; render(r.meta);
+    } catch (e) { if (!diam) $('df').innerHTML = `<div class="card text-center text-red-600 py-10">${esc(errText(e))}</div>`; }
+  }
+  $('df').onclick = async e => {
+    if (klikLampiran(e, id => rows.find(x => x.id === id))) return;
+    const b = e.target.closest('button[data-batal]'); if (!b) return;
+    if (!confirm('Batalkan pengajuan ini?')) return;
+    b.disabled = true;
+    try { await api(`/pengajuan/${b.dataset.batal}/batal`, { method: 'POST' }); toast('Pengajuan dibatalkan'); }
+    catch (x) { toast(errText(x)); }
+    tanda = ''; muat();
+  };
+  $('pg').onclick = e => { const b = e.target.closest('button[data-p]'); if (b && !b.disabled) { page = +b.dataset.p; tanda = ''; muat(); } };
+
+  muat();
+  setInterval(() => { if (!document.hidden && !sibuk && !document.querySelector('dialog[open]')) muat(true); }, 20000); // status berubah saat wali kelas memproses
+})();
+</script></body></html>

@@ -624,3 +624,12 @@ persen = (hadir + terlambat) / (hadir + terlambat + alpa) × 100
 **Password awal:** untuk siswa/guru berbentuk acak `xxxxx-xxxxx`, hanya tampil sekali saat dibuat/direset, dan wajib diganti pada login pertama. Karena itu: tampilkan `passwordAwal` di antarmuka admin dengan jelas ("catat sekarang, tidak akan ditampilkan lagi").
 
 **Akun demo** (dari `npm run db:seed-demo`; password semua `Demo12345`): `demo-kepsek`, `demo-g1`…`demo-g6` (g1–g3 wali kelas; g4–g6 pengampu), siswa `demo-s101`, `demo-s201`, `demo-s301` (rajin), `demo-s107` (sering terlambat), `demo-s108` (sering alpa), `demo-baru` (belum ganti password, untuk menguji `GANTI_PASSWORD`). Admin dari `npm run db:seed` (`admin` + `SEED_ADMIN_PASSWORD`).
+
+1. Akun demo (dari seed-demo.js)
+
+Setelah menjalankan perintah ini di folder backend, semua akun demo terbuat:
+
+npm run db:seed-demo
+
+Password semua akun demo sama: Demo12345. Tabel lengkapnya juga tercetak di terminal setelah perintah selesai. Isinya:
+

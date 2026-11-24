@@ -13,11 +13,11 @@
         ['admin/siswa.html', 'Siswa', 'groups'], ['admin/guru.html', 'Guru', 'badge'], ['admin/kelas.html', 'Kelas', 'class'],
         ['admin/mapel.html', 'Mata Pelajaran', 'menu_book'], ['admin/jadwal.html', 'Jadwal Pelajaran', 'calendar_month'],
         ['admin/tahun-ajaran.html', 'Tahun Ajaran', 'event'], ['admin/hari-libur.html', 'Hari Libur', 'beach_access']]],
-      ['Absensi', [['admin/qr.html', 'QR Code & Sesi', 'qr_code_2']]],
+      ['Absensi', [['admin/qr.html', 'QR Code & Sesi', 'qr_code_2'], ['admin/pengajuan-siswa.html', 'Izin & Sakit', 'medical_services']]],
       ['Akun & Pengaturan', [['admin/pengguna.html', 'Pengguna', 'manage_accounts'], ['admin/pengaturan.html', 'Pengaturan Kehadiran', 'tune']]],
     ],
-    GURU: [['Absensi', [['guru/sesi.html', 'Sesi Absensi Mapel', 'qr_code_2']]]],
-    SISWA: [['Absensi', [['siswa/absen.html', 'Jadwal & Absen Mapel', 'how_to_reg'], ['siswa/riwayat.html', 'Riwayat', 'history']]]],
+    GURU: [['Absensi', [['guru/sesi.html', 'Sesi Absensi Mapel', 'qr_code_2'], ['guru/pengajuan.html', 'Izin & Sakit Siswa', 'medical_services']]]],
+    SISWA: [['Absensi', [['siswa/absen.html', 'Jadwal & Absen Mapel', 'how_to_reg'], ['siswa/izin.html', 'Ajukan Izin / Sakit', 'medical_services'], ['siswa/riwayat.html', 'Riwayat', 'history']]]],
   };
   const LABEL = { ADMIN: 'Panel Admin', GURU: 'Panel Guru', SISWA: 'Panel Siswa' };
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
