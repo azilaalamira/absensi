@@ -1,0 +1,163 @@
+/* Pengelola sesi absensi per mata pelajaran: daftar jadwal hari ini, buka/tutup sesi, QR dinamis, pantau siswa, koreksi manual.
+   Dipakai oleh guru/sesi.html dan admin/qr.html. Wadah: <div id="sesi">. Butuh api.js, ui.js, absensi.js, layout.js (dimuat lebih dulu). */
+async function mulaiSesi({ admin = false } = {}) {
+  const root = document.getElementById('sesi');
+  if (!root || !localStorage.getItem('token')) return;
+  let zona = 'Asia/Jakarta', jadwal = [], libur = null, tanggal = '', kelasFilter = '', saring = 'semua';
+  let sesiId = null, d = null, kodeKini = null, tPoll = null, tQr = null, sibuk = false;
+  const $ = s => root.querySelector(s);
+
+  root.innerHTML = `
+    <div id="bar" class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div><p id="tgl" class="font-bold"></p><p class="text-sm text-gray-500">Pilih jadwal lalu buka sesi. QR berganti otomatis tiap 30 detik.</p></div>
+      <div class="flex flex-wrap gap-2">${admin ? '<select id="kf" class="inp" style="max-width:220px"><option value="">Semua kelas</option></select>' : ''}
+        <button id="rf" class="btn"><span class="ms">refresh</span>Muat ulang</button></div>
+    </div>
+    <div id="libur" class="hidden card p-4 mb-4 bg-yellow-50 border-yellow-200 text-yellow-800 font-semibold"></div>
+    <div id="jd" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 mb-6"></div>
+    <section id="pn" class="hidden grid gap-4 lg:grid-cols-[minmax(0,380px)_1fr] items-start">
+      <div class="grid gap-3">
+        <div id="qb" class="qrbox"><img id="qi" alt="QR absensi" hidden><div id="qs" class="spin"></div><div id="qk" class="kode" hidden></div>
+          <p id="qt" class="text-sm text-gray-500 text-center">Memuat QR...</p></div>
+        <div class="flex flex-wrap gap-2 justify-center"><button id="fs" class="btn"><span class="ms">fullscreen</span>Layar penuh (proyektor)</button></div>
+      </div>
+      <div class="card p-4 grid gap-3">
+        <div class="flex flex-wrap items-start justify-between gap-3"><div id="inf"></div>
+          <button id="tp" class="btn btn-d"><span class="ms">stop_circle</span>Tutup sesi</button></div>
+        <div id="ct" class="flex flex-wrap gap-2"></div>
+        <div class="flex flex-wrap gap-2 text-sm" id="fl"></div>
+        <div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Nama</th><th>Status</th><th>Waktu</th><th>Sumber</th><th style="width:1%">Aksi</th></tr></thead><tbody id="tb"></tbody></table></div>
+      </div>
+    </section>`;
+
+  const galat = e => toast(errText(e));
+  const jamZ = iso => fmtJam(iso, zona);
+
+  /* ---------- daftar jadwal hari ini ---------- */
+  async function muatJadwal() {
+    try {
+      let r, milik = null;
+      if (admin) r = await api('/sesi/hari-ini' + (kelasFilter ? `?kelasId=${kelasFilter}` : ''));
+      else {
+        const [a, b] = await Promise.all([api('/sesi/hari-ini'), api('/sesi/hari-ini?kelasWali=1').catch(() => ({ data: [] }))]);
+        r = a; milik = new Set(a.data.map(x => x.jadwalId));
+        const ada = new Set(a.data.map(x => x.jadwalId));
+        r = { ...a, data: [...a.data, ...b.data.filter(x => !ada.has(x.jadwalId))].sort((x, y) => x.jamMulai.localeCompare(y.jamMulai)) };
+      }
+      tanggal = r.tanggal; libur = r.hariLibur;
+      jadwal = r.data.map(x => ({ ...x, milik: admin || milik.has(x.jadwalId) }));
+      gambarJadwal();
+    } catch (e) { $('#jd').innerHTML = `<p class="text-red-600">${esc(errText(e))}</p>`; }
+  }
+  function gambarJadwal() {
+    $('#tgl').textContent = tanggal ? fmtHariPanjang(tanggal) : '';
+    $('#libur').classList.toggle('hidden', !libur); if (libur) $('#libur').textContent = `Tidak ada pelajaran hari ini: ${libur}`;
+    $('#jd').innerHTML = jadwal.length ? jadwal.map(j => {
+      const s = j.sesi, st = !s ? 'BELUM_DIBUKA' : s.aktif ? 'DIBUKA' : 'DITUTUP';
+      const tombol = s ? `<button class="btn ${s.aktif ? 'btn-p' : ''}" data-lihat="${s.id}"><span class="ms">${s.aktif ? 'qr_code_2' : 'fact_check'}</span>${s.aktif ? 'Kelola sesi' : 'Lihat kehadiran'}</button>`
+        : j.milik ? `<button class="btn btn-p" data-buka="${j.jadwalId}"><span class="ms">play_circle</span>Buka sesi</button>`
+        : `<span class="text-xs text-gray-500">Diampu ${esc(j.guru.nama)}</span>`;
+      return `<div class="jd ${s?.aktif ? 'aktif' : ''}"><div class="flex items-start justify-between gap-2"><div><p class="jam">${esc(j.jamMulai)} - ${esc(j.jamSelesai)}</p>
+        <p class="font-bold">${esc(j.mapel.nama)}</p><p class="text-sm text-gray-500">${esc(j.kelas.nama)}${j.ruang ? ' &middot; ' + esc(j.ruang) : ''}${admin ? '<br>' + esc(j.guru.nama) : ''}</p></div>${lencana(st)}</div>
+        <div>${tombol}</div></div>`;
+    }).join('') : `<p class="text-gray-500 col-span-full">${libur ? '' : 'Tidak ada jadwal untuk ditampilkan hari ini.'}</p>`;
+  }
+
+  /* ---------- buka / pilih sesi ---------- */
+  async function buka(jadwalId) {
+    if (sibuk) return; sibuk = true;
+    try { const s = await api('/sesi/buka', { method: 'POST', body: { jadwalId } }); await pilih(s.id); muatJadwal(); }
+    catch (e) { galat(e); } finally { sibuk = false; }
+  }
+  async function pilih(id) {
+    sesiId = id; kodeKini = null; saring = 'semua';
+    clearTimeout(tQr); clearInterval(tPoll);
+    $('#pn').classList.remove('hidden'); $('#qi').hidden = true; $('#qk').hidden = true; $('#qs').hidden = false; $('#qt').textContent = 'Memuat QR...';
+    await muatDetail();
+    $('#pn').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (d?.aktif) { muatQr(); tPoll = setInterval(() => { if (!document.hidden) muatDetail(); }, 4000); }
+  }
+
+  /* ---------- panel: detail & daftar siswa ---------- */
+  async function muatDetail() {
+    if (!sesiId) return;
+    const id = sesiId;
+    try { const r = await api('/sesi/' + id); if (id !== sesiId) return; d = r; gambarPanel(); } catch (e) { galat(e); }
+  }
+  function gambarPanel() {
+    const aktif = d.aktif;
+    $('#inf').innerHTML = `<p class="text-lg font-extrabold">${esc(d.mapel)} &middot; ${esc(d.kelas.nama)}</p>
+      <p class="text-sm text-gray-500">${esc(d.jamMulai)} - ${esc(d.jamSelesai)}${d.ruang ? ' &middot; ' + esc(d.ruang) : ''} &middot; ${esc(d.guru)}</p>
+      <p class="mt-1">${lencana(aktif ? 'DIBUKA' : 'DITUTUP')} ${aktif && d.berakhirPada ? `<span class="text-xs text-gray-500">ditutup otomatis pukul ${jamZ(d.berakhirPada)}</span>` : ''}</p>`;
+    $('#tp').hidden = !aktif; $('#fs').hidden = !aktif; $('#qb').hidden = !aktif;
+    const r = d.ringkasan, WARNA = { HADIR: 'st-HADIR', TERLAMBAT: 'st-TERLAMBAT', IZIN: 'st-IZIN', SAKIT: 'st-SAKIT', ALPA: 'st-ALPA', BELUM: '' };
+    $('#ct').innerHTML = Object.keys(WARNA).map(k => `<div class="cnt st ${WARNA[k]}">${r[k] ?? 0}<small>${esc(STATUS_LABEL[k])}</small></div>`).join('');
+    $('#fl').innerHTML = [['semua', `Semua (${d.siswa.length})`], ['belum', `Belum absen (${r.BELUM ?? 0})`]].map(([k, t]) =>
+      `<button class="btn ${saring === k ? 'btn-p' : ''}" data-f="${k}">${t}</button>`).join('');
+    const rows = d.siswa.filter(s => saring === 'semua' || s.status === 'BELUM');
+    $('#tb').innerHTML = rows.length ? rows.map(s => `<tr><td>${esc(s.nama)}<br><span class="text-xs text-gray-400">${esc(s.nis)}</span></td><td>${lencana(s.status)}</td>
+      <td>${s.waktuAbsen ? jamZ(s.waktuAbsen) : '-'}</td><td class="text-xs text-gray-500">${s.sumber ? esc(SUMBER_LABEL[s.sumber] || s.sumber) : '-'}${s.catatan ? '<br>' + esc(s.catatan) : ''}</td>
+      <td><button class="btn" data-k="${s.id}" title="Koreksi status"><span class="ms">edit</span></button></td></tr>`).join('')
+      : `<tr><td colspan="5" class="text-center text-gray-400 py-8">${saring === 'belum' ? 'Semua siswa sudah tercatat.' : 'Belum ada siswa di kelas ini.'}</td></tr>`;
+    if (!aktif) { clearInterval(tPoll); clearTimeout(tQr); }
+  }
+
+  /* ---------- QR dinamis ---------- */
+  async function muatQr() {
+    clearTimeout(tQr); const id = sesiId; if (!id) return;
+    try {
+      const q = await api(`/sesi/${id}/qr`); if (id !== sesiId) return;
+      if (q.kode !== kodeKini) { kodeKini = q.kode; $('#qi').src = q.png; $('#qk').textContent = kodeRapi(q.kode); }
+      $('#qi').hidden = false; $('#qk').hidden = false; $('#qs').hidden = true;
+      $('#qt').textContent = `Pindai dengan kamera HP. Tidak bisa memindai? Siswa memasukkan kode di atas. Berganti tiap ${q.periodeDetik} detik.`;
+      const sisa = new Date(q.berlakuHingga).getTime() - Date.now();
+      tQr = setTimeout(muatQr, Math.min(10000, Math.max(2500, sisa)));
+    } catch (e) {
+      if (e.status === 409) { $('#qs').hidden = true; $('#qt').textContent = 'Sesi sudah ditutup.'; muatDetail(); muatJadwal(); }
+      else tQr = setTimeout(muatQr, 5000);
+    }
+  }
+
+  /* ---------- aksi ---------- */
+  async function tutup() {
+    if (!d || sibuk) return;
+    if (!confirm(`Tutup sesi ${d.mapel} - ${d.kelas.nama}? Siswa yang belum absen akan ditandai Alpa (kecuali ada izin/sakit disetujui).`)) return;
+    sibuk = true;
+    try { const r = await api(`/sesi/${sesiId}/tutup`, { method: 'POST' }); toast(`Sesi ditutup. ${r.alpa} siswa ditandai Alpa.`); await muatDetail(); muatJadwal(); }
+    catch (e) { galat(e); } finally { sibuk = false; }
+  }
+  function koreksi(siswaId) {
+    const s = d.siswa.find(x => x.id === siswaId); if (!s) return;
+    const dlg = dialogBaru(`<form class="p-6 grid gap-4"><h2 class="text-lg font-extrabold">Koreksi kehadiran</h2>
+      <p class="text-sm text-gray-600"><b>${esc(s.nama)}</b> &middot; ${esc(d.mapel)}</p>
+      <label class="text-sm font-semibold">Status<select name="status" class="inp mt-1">${['HADIR', 'TERLAMBAT', 'IZIN', 'SAKIT', 'ALPA'].map(k =>
+        `<option value="${k}" ${s.status === k ? 'selected' : ''}>${esc(STATUS_LABEL[k])}</option>`).join('')}</select></label>
+      <label class="text-sm font-semibold">Catatan (wajib)<textarea name="catatan" class="inp mt-1" rows="3" maxlength="300" required placeholder="Contoh: siswa tidak membawa HP, hadir di kelas"></textarea></label>
+      <p class="er text-sm text-red-600 hidden"></p>
+      <div class="flex justify-end gap-2"><button type="button" class="btn" data-b>Batal</button><button class="btn btn-p">Simpan</button></div></form>`, 460);
+    dlg.querySelector('[data-b]').onclick = () => dlg.close();
+    dlg.querySelector('form').onsubmit = async e => {
+      e.preventDefault(); const f = e.target, tb = f.querySelector('.btn-p'); tb.disabled = true;
+      try { await api(`/sesi/${sesiId}/siswa/${siswaId}`, { method: 'PUT', body: { status: f.status.value, catatan: f.catatan.value.trim() } }); dlg.close(); toast('Kehadiran dikoreksi'); muatDetail(); }
+      catch (x) { const er = f.querySelector('.er'); er.textContent = errText(x); er.classList.remove('hidden'); tb.disabled = false; }
+    };
+  }
+
+  root.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.buka) buka(+t.dataset.buka);
+    else if (t.dataset.lihat) pilih(+t.dataset.lihat);
+    else if (t.dataset.k) koreksi(+t.dataset.k);
+    else if (t.dataset.f) { saring = t.dataset.f; gambarPanel(); }
+    else if (t.id === 'tp') tutup();
+    else if (t.id === 'rf') { muatJadwal(); muatDetail(); }
+    else if (t.id === 'fs') { const el = $('#qb'); (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.()) ?.catch?.(() => toast('Layar penuh tidak didukung browser ini')); }
+  });
+  if (admin) {
+    try { const k = await api('/kelas?limit=100'); $('#kf').insertAdjacentHTML('beforeend', k.data.map(x => `<option value="${x.id}">${esc(x.nama)}</option>`).join('')); } catch (e) {}
+    $('#kf').onchange = e => { kelasFilter = e.target.value; muatJadwal(); };
+  }
+  try { zona = (await api('/pengaturan')).zonaWaktu || zona; } catch (e) {}
+  await muatJadwal();
+  setInterval(() => { if (!document.hidden && !sibuk) muatJadwal(); }, 30000); // daftar jadwal ikut diperbarui (mis. sesi ditutup otomatis)
+}

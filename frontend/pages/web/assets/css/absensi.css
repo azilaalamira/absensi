@@ -1,0 +1,26 @@
+/* Gaya khusus fitur absensi (lencana status, QR, kartu jadwal). Dimuat setelah app.css. Warna status mengikuti design system. */
+.st{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;background:#F1F5F9;color:#475569}
+.st-HADIR{background:#DCFCE7;color:#15803D}
+.st-TERLAMBAT,.st-AKTIF,.st-MENUNGGU{background:#FFEDD5;color:#C2410C}
+.st-IZIN{background:#DBEAFE;color:#1D4ED8}
+.st-SAKIT{background:#F3E8FF;color:#7E22CE}
+.st-ALPA{background:#FEE2E2;color:#B91C1C}
+.st-DIBUKA{background:#DCFCE7;color:#15803D}
+.st-AKTIF::before,.st-DIBUKA::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:kedip 1.4s infinite}
+@keyframes kedip{50%{opacity:.25}}
+.jd{display:grid;gap:10px;padding:16px;border-radius:16px;background:#fff;border:1px solid #E2E8F0}
+.jd.aktif{border:2px solid #F97316;background:#FFF7ED}
+.jd.ok{border-color:#86EFAC}
+.jam{font-weight:800;font-size:15px}
+.qrbox{display:grid;justify-items:center;gap:10px;padding:16px;background:#fff;border:1px solid #E2E8F0;border-radius:16px}
+.qrbox img{width:100%;max-width:340px;aspect-ratio:1;image-rendering:pixelated}
+.qrbox:fullscreen{align-content:center;background:#fff;padding:24px}
+.qrbox:fullscreen img{max-width:min(70vh,80vw)}
+.kode{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:30px;letter-spacing:.12em}
+.qrbox:fullscreen .kode{font-size:48px}
+.cnt{display:flex;flex-direction:column;align-items:center;min-width:76px;padding:8px 12px;border-radius:12px;font-weight:800;font-size:20px}
+.cnt small{font-size:11px;font-weight:700;opacity:.85}
+.hasil{display:grid;justify-items:center;gap:8px;text-align:center;padding:28px 18px;border-radius:16px;background:#fff;border:1px solid #E2E8F0}
+.hasil .ms{font-size:64px}
+.spin{width:34px;height:34px;border:4px solid #E2E8F0;border-top-color:#22C55E;border-radius:50%;animation:putar .8s linear infinite}
+@keyframes putar{to{transform:rotate(360deg)}}

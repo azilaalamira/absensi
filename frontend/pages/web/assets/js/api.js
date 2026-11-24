@@ -6,7 +6,7 @@ window.toast = window.toast || (() => {}); // cadangan; diganti notifikasi asli 
 window.pergi = window.pergi || (u => { location.href = u; });
 
 /* Halaman awal tiap peran. Tambahkan baris baru di sini saat halaman peran lain selesai (guru, siswa, kepala sekolah). */
-const HOME = { ADMIN: 'admin/siswa.html' };
+const HOME = { ADMIN: 'admin/siswa.html', GURU: 'guru/sesi.html', SISWA: 'siswa/absen.html' };
 const urlHalaman = p => BASE + p;
 const homeUrl = role => (HOME[role] ? urlHalaman(HOME[role]) : null);
 const getUser = () => { try { return JSON.parse(localStorage.getItem('user')); } catch (e) { return null; } };

@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Riwayat Kehadiran - EduPresensi</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/app.css"><link rel="stylesheet" href="../assets/css/absensi.css"></head>
+<body><div id="page" data-roles="SISWA" data-title="Riwayat Kehadiran" data-desc="Rekap dan catatan kehadiran Anda di setiap mata pelajaran.">
+<div class="flex flex-wrap items-end gap-3 mb-4"><label class="text-sm font-semibold">Bulan<input id="bln" type="month" class="inp mt-1" style="max-width:200px"></label></div>
+<div id="pj" class="hidden card p-4 mb-4 bg-orange-50 border-orange-200 text-orange-800 text-sm"></div>
+<div id="rk" class="flex flex-wrap gap-2 mb-2"></div>
+<p class="text-xs text-gray-500 mb-5">Persentase = (Hadir + Terlambat) dibagi (Hadir + Terlambat + Alpa). Izin dan Sakit tidak ikut dihitung.</p>
+<h2 class="text-lg font-extrabold mb-2">Per mata pelajaran</h2>
+<div class="card overflow-x-auto mb-6"><table class="tbl"><thead><tr><th>Mata pelajaran</th><th>Hadir</th><th>Terlambat</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Persen</th></tr></thead><tbody id="pm"></tbody></table></div>
+<h2 class="text-lg font-extrabold mb-2">Catatan per sesi</h2>
+<div class="card overflow-x-auto"><table class="tbl"><thead><tr><th>Tanggal</th><th>Mata pelajaran</th><th>Jam</th><th>Status</th><th>Absen</th><th>Keterangan</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div id="pg" class="flex items-center justify-between mt-3 text-sm text-gray-500"></div></div>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/absensi.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script>
+(async () => {
+  const user = getUser();
+  if (!user || user.role !== 'SISWA' || !localStorage.getItem('token')) return;
+  const $ = id => document.getElementById(id), LIMIT = 15;
+  const ALASAN = { PERSEN_RENDAH: a => `Persentase kehadiran di bawah ${a}%`, SERING_TERLAMBAT: () => 'Terlalu sering terlambat', ALPA_BERULANG: () => 'Alpa berulang' };
+  const now = new Date(); let bulan = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`, page = 1;
+  $('bln').value = bulan;
+  const persen = p => (p === null || p === undefined ? '-' : p + '%');
+  const batas = b => { const [y, m] = b.split('-').map(Number); return [`${b}-01`, `${b}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`]; };
+
+  async function rekap() {
+    try {
+      const r = await api('/saya/rekap?bulan=' + bulan), s = r.ringkasan;
+      const kt = [['HADIR', s.hadir], ['TERLAMBAT', s.terlambat], ['IZIN', s.izin], ['SAKIT', s.sakit], ['ALPA', s.alpa]];
+      $('rk').innerHTML = kt.map(([k, n]) => `<div class="cnt st st-${k}">${n}<small>${esc(STATUS_LABEL[k])}</small></div>`).join('') + `<div class="cnt st" style="background:#fff;border:1px solid #E2E8F0;color:#1F2937">${persen(s.persen)}<small>Kehadiran</small></div>`;
+      $('pj').classList.toggle('hidden', !r.perhatian.length);
+      $('pj').innerHTML = r.perhatian.length ? '<b>Perlu perhatian:</b> ' + r.perhatian.map(k => esc((ALASAN[k] || (() => k))(r.ambangKehadiran))).join('; ') + '. Hubungi wali kelas bila ada kendala.' : '';
+      $('pm').innerHTML = r.perMapel.length ? r.perMapel.map(m => `<tr><td class="font-semibold">${esc(m.mapel)}</td><td>${m.hadir}</td><td>${m.terlambat}</td><td>${m.izin}</td><td>${m.sakit}</td><td>${m.alpa}</td><td class="font-bold">${persen(m.persen)}</td></tr>`).join('')
+        : '<tr><td colspan="7" class="text-center text-gray-400 py-8">Belum ada data pada bulan ini.</td></tr>';
+    } catch (e) { toast(errText(e)); }
+  }
+  async function riwayat() {
+    const [dari, sampai] = batas(bulan);
+    try {
+      const r = await api(`/saya/riwayat?dari=${dari}&sampai=${sampai}&page=${page}&limit=${LIMIT}`), m = r.meta;
+      $('tb').innerHTML = r.data.length ? r.data.map(k => `<tr><td class="whitespace-nowrap">${fmtTanggal(k.tanggal)}</td><td>${esc(k.mapel)}</td><td>${esc(k.jamMulai)}</td><td>${lencana(k.status)}</td>
+        <td>${k.waktuAbsen ? fmtJam(k.waktuAbsen) : '-'}</td><td class="text-xs text-gray-500">${esc(SUMBER_LABEL[k.sumber] || '')}${k.catatan ? '<br>' + esc(k.catatan) : ''}</td></tr>`).join('')
+        : '<tr><td colspan="6" class="text-center text-gray-400 py-10">Belum ada catatan kehadiran pada bulan ini.</td></tr>';
+      const last = Math.max(1, m.totalPages);
+      $('pg').innerHTML = `<span>${m.total} catatan &middot; halaman ${m.page} dari ${last}</span><span class="flex gap-2"><button class="btn" data-p="${page - 1}" ${page <= 1 ? 'disabled' : ''}>Sebelumnya</button><button class="btn" data-p="${page + 1}" ${page >= last ? 'disabled' : ''}>Berikutnya</button></span>`;
+    } catch (e) { $('tb').innerHTML = `<tr><td colspan="6" class="text-center text-red-600 py-10">${esc(errText(e))}</td></tr>`; }
+  }
+  $('bln').onchange = e => { if (!e.target.value) return; bulan = e.target.value; page = 1; rekap(); riwayat(); };
+  $('pg').onclick = e => { const b = e.target.closest('button[data-p]'); if (b && !b.disabled) { page = +b.dataset.p; riwayat(); } };
+  rekap(); riwayat();
+})();
+</script></body></html>

@@ -211,7 +211,7 @@ Detail sesi + daftar siswa kelas (sudah/belum absen).
 `status` per siswa: `HADIR | TERLAMBAT | IZIN | SAKIT | ALPA | BELUM`. `sumber`: `QR | PENGAJUAN | MANUAL | SISTEM | null`. Untuk layar guru, panggil ulang tiap beberapa detik (polling) selama `aktif`.
 
 ### `GET /sesi/{id}/qr`  — ADMIN, GURU pengampu
-QR dinamis. Kode berganti setiap `periodeDetik` (30 dtk); kode periode sebelumnya masih diterima agar tidak gagal tepat di pergantian.
+QR dinamis. Kode berganti setiap `periodeDetik` (30 dtk); kode periode sebelumnya masih diterima agar tidak gagal tepat di pergantian. `kode` berupa 8 karakter angka atau huruf A–F kapital (contoh `4FCE54F1`; kadang kebetulan hanya angka). Tampilkan di bawah QR agar siswa yang tidak bisa memindai dapat mengetiknya; huruf besar/kecil tidak dipermasalahkan.
 
 **200**
 ```json
