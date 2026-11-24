@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="assets/css/app.css"></head>
 <body class="min-h-screen flex items-center justify-center p-4 bg-green-50">
 <form id="fm" class="card p-8 w-full grid gap-4" style="max-width:400px">
-  <div class="text-center"><span class="ms text-green-600" style="font-size:44px">school</span><h1 class="text-2xl font-extrabold">EduPresensi</h1><p class="text-sm text-gray-500">Masuk ke panel admin</p></div>
+  <div class="text-center"><span class="ms text-green-600" style="font-size:44px">school</span><h1 class="text-2xl font-extrabold">EduPresensi</h1><p class="text-sm text-gray-500">Masuk dengan username Anda</p></div>
   <label class="text-sm font-semibold">Username<input name="u" class="inp mt-1" autocomplete="username" required></label>
   <label class="text-sm font-semibold">Password<input name="p" type="password" class="inp mt-1" autocomplete="current-password" required></label>
   <p id="er" class="text-sm text-red-600 hidden"></p>
@@ -13,15 +13,18 @@
 <script src="assets/js/api.js"></script>
 <script>
 const er = document.getElementById('er'), showErr = m => { er.textContent = m; er.classList.remove('hidden'); };
+const next = nextAman(new URLSearchParams(location.search).get('next'));
 document.getElementById('fm').onsubmit = async e => {
   e.preventDefault(); er.classList.add('hidden');
   const d = Object.fromEntries(new FormData(e.target));
   try {
     const r = await api('/auth/login', { method: 'POST', body: { username: d.u, password: d.p } });
-    if (r.user.role !== 'ADMIN') return showErr('Panel ini hanya untuk admin. Halaman untuk siswa, guru, dan kepala sekolah belum tersedia.');
-    localStorage.setItem('token', r.token);
-    localStorage.setItem('user', JSON.stringify({ name: r.user.nama, role: r.user.role }));
-    location.href = 'admin/siswa.html';
+    // Peran tanpa halaman (HOME di api.js) ditolak dulu, supaya tidak masuk ke halaman yang belum ada.
+    if (!HOME[r.user.role]) return showErr('Halaman untuk peran ini belum tersedia. Hubungi admin sekolah.');
+    simpanSesi(r.token, r.user);
+    const q = next ? '?next=' + encodeURIComponent(next) : '';
+    if (r.user.mustChangePassword) return pergi(urlHalaman('ganti-password.html') + q);
+    pergi(next ? urlHalaman(next) : homeUrl(r.user.role));
   } catch (x) { showErr(errText(x)); }
 };
 </script></body></html>

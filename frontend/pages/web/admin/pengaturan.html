@@ -2,20 +2,32 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/app.css"></head>
-<body><div id="page" data-title="Pengaturan Kehadiran" data-desc="Aturan absensi per mata pelajaran."><form id="fm" class="card p-6 grid gap-4" style="max-width:560px">
-<label class="text-sm font-semibold">Toleransi keterlambatan per sesi (menit)<input name="toleransiMenit" type="number" min="0" class="inp mt-1" required></label>
-<label class="text-sm font-semibold">Durasi sesi absensi dibuka (menit)<input name="durasiSesiMenit" type="number" min="1" class="inp mt-1" required></label>
+<body><div id="page" data-title="Pengaturan Kehadiran" data-desc="Aturan absensi per mata pelajaran dan batas peringatan."><form id="fm" class="card p-6 grid gap-4" style="max-width:640px">
+<div class="grid gap-4 sm:grid-cols-2">
+<label class="text-sm font-semibold">Toleransi terlambat (menit)<input name="toleransiMenit" type="number" min="0" max="120" class="inp mt-1" required><span class="text-xs font-normal text-gray-500">Absen setelah jam mulai + toleransi dicatat Terlambat (0-120).</span></label>
+<label class="text-sm font-semibold">Lama sesi dibuka (menit)<input name="durasiSesiMenit" type="number" min="1" max="240" class="inp mt-1" required><span class="text-xs font-normal text-gray-500">Setelah ini sesi ditutup otomatis (1-240).</span></label>
 <label class="text-sm font-semibold">Lampiran wajib untuk pengajuan sakit<select name="lampiranSakitWajib" class="inp mt-1"><option value="true">Ya</option><option value="false">Tidak</option></select></label>
-<label class="text-sm font-semibold">Ambang peringatan kehadiran (%)<input name="ambangKehadiran" type="number" min="0" max="100" class="inp mt-1" required></label>
+<label class="text-sm font-semibold">Lampiran wajib untuk pengajuan izin<select name="lampiranIzinWajib" class="inp mt-1"><option value="true">Ya</option><option value="false">Tidak</option></select></label>
+<label class="text-sm font-semibold sm:col-span-2">Zona waktu sekolah<select name="zonaWaktu" class="inp mt-1"><option value="Asia/Jakarta">WIB (Asia/Jakarta)</option><option value="Asia/Makassar">WITA (Asia/Makassar)</option><option value="Asia/Jayapura">WIT (Asia/Jayapura)</option></select><span class="text-xs font-normal text-gray-500">Menentukan "hari ini" dan batas terlambat. Server memakai jamnya sendiri, bukan jam HP siswa.</span></label>
+</div>
+<p class="text-sm font-bold text-gray-500 mt-2">Batas "perlu perhatian" pada rekap dan dashboard</p>
+<div class="grid gap-4 sm:grid-cols-3">
+<label class="text-sm font-semibold">Kehadiran di bawah (%)<input name="ambangKehadiran" type="number" min="0" max="100" class="inp mt-1" required></label>
+<label class="text-sm font-semibold">Terlambat sebanyak<input name="ambangTerlambat" type="number" min="1" max="100" class="inp mt-1" required></label>
+<label class="text-sm font-semibold">Alpa sebanyak<input name="ambangAlpa" type="number" min="1" max="100" class="inp mt-1" required></label>
+</div>
+<p id="er" class="text-sm text-red-600 hidden"></p>
 <div><button class="btn btn-p">Simpan Pengaturan</button></div></form></div>
 <script src="../assets/js/api.js"></script>
+<script src="../assets/js/ui.js"></script>
 <script src="../assets/js/layout.js"></script>
 <script>
-const fm = document.getElementById('fm'), KEYS = ['toleransiMenit', 'durasiSesiMenit', 'lampiranSakitWajib', 'ambangKehadiran'];
-(async () => { try { const v = await api('/pengaturan'); KEYS.forEach(k => fm.elements[k].value = String(v[k])); } catch (e) { toast(errText(e)); } })();
+const fm = document.getElementById('fm'), er = document.getElementById('er');
+const NUM = ['toleransiMenit', 'durasiSesiMenit', 'ambangKehadiran', 'ambangTerlambat', 'ambangAlpa'], BOOL = ['lampiranSakitWajib', 'lampiranIzinWajib'], KEYS = [...NUM, ...BOOL, 'zonaWaktu'];
+(async () => { try { const v = await api('/pengaturan'); KEYS.forEach(k => { fm.elements[k].value = String(v[k]); }); } catch (e) { toast(errText(e)); } })();
 fm.onsubmit = async e => {
-  e.preventDefault(); const d = new FormData(fm);
-  const body = { toleransiMenit: +d.get('toleransiMenit'), durasiSesiMenit: +d.get('durasiSesiMenit'), lampiranSakitWajib: d.get('lampiranSakitWajib') === 'true', ambangKehadiran: +d.get('ambangKehadiran') };
-  try { await api('/pengaturan', { method: 'PUT', body }); toast('Pengaturan disimpan'); } catch (x) { toast(errText(x)); }
+  e.preventDefault(); er.classList.add('hidden'); const d = new FormData(fm), body = { zonaWaktu: d.get('zonaWaktu') };
+  NUM.forEach(k => { body[k] = +d.get(k); }); BOOL.forEach(k => { body[k] = d.get(k) === 'true'; });
+  try { await api('/pengaturan', { method: 'PUT', body }); toast('Pengaturan disimpan'); } catch (x) { er.textContent = errText(x); er.classList.remove('hidden'); }
 };
 </script></body></html>

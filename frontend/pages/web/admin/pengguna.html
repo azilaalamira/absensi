@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pengguna - EduPresensi</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/app.css"></head>
+<body><div id="page" data-title="Pengguna" data-desc="Akun admin dan kepala sekolah. Akun siswa dan guru dikelola dari Data Siswa dan Data Guru."><div id="crud"></div></div>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="../assets/js/crud.js"></script>
+<script>createCrud({path:'pengguna',title:'Akun',
+ columns:[{key:'username',label:'Username'},{key:'nama',label:'Nama'},{label:'Peran',get:r=>({ADMIN:'Admin',KEPSEK:'Kepala Sekolah',GURU:'Guru',SISWA:'Siswa'})[r.role]||r.role},{key:'aktif',label:'Status',bool:1},{label:'Password',get:r=>r.mustChangePassword?'Belum diganti':'Sudah diganti'}],
+ fields:[{key:'username',label:'Username'},{key:'nama',label:'Nama'},{key:'role',label:'Peran',options:[{value:'ADMIN',label:'Admin'},{value:'KEPSEK',label:'Kepala Sekolah'}]},
+  {key:'password',label:'Password awal (minimal 8 karakter)',type:'password',onlyCreate:1},{key:'aktif',label:'Status',bool:1,options:AKTIF,onlyEdit:1}],
+ filter:{key:'role',label:'Semua peran',options:[{value:'ADMIN',label:'Admin'},{value:'KEPSEK',label:'Kepala Sekolah'},{value:'GURU',label:'Guru'},{value:'SISWA',label:'Siswa'}]},
+ canEdit:r=>['ADMIN','KEPSEK'].includes(r.role), canDelete:r=>['ADMIN','KEPSEK'].includes(r.role), deleteMsg:'Hapus akun ini? Akun yang sudah punya riwayat di log audit hanya bisa dinonaktifkan.',
+ actions:[{icon:'key',title:'Reset password',run:async r=>{
+   if(['SISWA','GURU'].includes(r.role)){await resetAkun(r.id,r.nama,r.username)}
+   else{const p=await mintaPassword('Reset password '+r.nama);if(!p)return;await api('/pengguna/'+r.id+'/reset-password',{method:'POST',body:{passwordBaru:p}});toast('Password direset. Pengguna wajib menggantinya saat login berikutnya.')}}}]})</script></body></html>
