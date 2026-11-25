@@ -6,14 +6,14 @@ window.toast = window.toast || (() => {}); // cadangan; diganti notifikasi asli 
 window.pergi = window.pergi || (u => { location.href = u; });
 
 /* Halaman awal tiap peran. Tambahkan baris baru di sini saat halaman peran lain selesai (guru, siswa, kepala sekolah). */
-const HOME = { ADMIN: 'admin/siswa.html', GURU: 'guru/sesi.html', SISWA: 'siswa/absen.html' };
+const HOME = { ADMIN: 'admin/siswa.html', GURU: 'guru/sesi.html', SISWA: 'siswa/absen.html', KEPSEK: 'kepsek/dashboard-sekolah.html' };
 const urlHalaman = p => BASE + p;
 const homeUrl = role => (HOME[role] ? urlHalaman(HOME[role]) : null);
 const getUser = () => { try { return JSON.parse(localStorage.getItem('user')); } catch (e) { return null; } };
 const simpanSesi = (token, u) => { localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify({ name: u.nama, role: u.role, mustChangePassword: !!u.mustChangePassword })); };
 const hapusSesi = () => { localStorage.removeItem('token'); localStorage.removeItem('user'); };
 /** Tujuan setelah login: hanya jalur halaman internal (cegah pengalihan ke situs lain). */
-const nextAman = v => (v && /^(admin|guru|siswa)\/[a-z-]+\.html(\?[\w=&%.-]*)?$/i.test(v) ? v : null);
+const nextAman = v => (v && /^(admin|guru|siswa|kepsek)\/[a-z-]+\.html(\?[\w=&%.-]*)?$/i.test(v) ? v : null);
 
 function sesiBerakhir(token) { if (token) { hapusSesi(); pergi(urlHalaman('login.html')); } }
 const putus = () => new Error('Tidak dapat terhubung ke server. Pastikan backend berjalan (npm run dev).');

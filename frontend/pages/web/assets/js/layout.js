@@ -9,6 +9,7 @@
 
   const NAV = {
     ADMIN: [
+      ['Monitoring', [['admin/dashboard.html', 'Dashboard', 'dashboard'], ['admin/rekap.html', 'Rekap & Ekspor', 'table_chart']]],
       ['Data Master', [
         ['admin/siswa.html', 'Siswa', 'groups'], ['admin/guru.html', 'Guru', 'badge'], ['admin/kelas.html', 'Kelas', 'class'],
         ['admin/mapel.html', 'Mata Pelajaran', 'menu_book'], ['admin/jadwal.html', 'Jadwal Pelajaran', 'calendar_month'],
@@ -16,10 +17,12 @@
       ['Absensi', [['admin/qr.html', 'QR Code & Sesi', 'qr_code_2'], ['admin/pengajuan-siswa.html', 'Izin & Sakit', 'medical_services']]],
       ['Akun & Pengaturan', [['admin/pengguna.html', 'Pengguna', 'manage_accounts'], ['admin/pengaturan.html', 'Pengaturan Kehadiran', 'tune']]],
     ],
-    GURU: [['Absensi', [['guru/sesi.html', 'Sesi Absensi Mapel', 'qr_code_2'], ['guru/pengajuan.html', 'Izin & Sakit Siswa', 'medical_services']]]],
+    GURU: [['Absensi', [['guru/sesi.html', 'Sesi Absensi Mapel', 'qr_code_2'], ['guru/pengajuan.html', 'Izin & Sakit Siswa', 'medical_services']]],
+      ['Monitoring', [['guru/dashboard-kelas.html', 'Dashboard Kelas', 'dashboard'], ['guru/rekap-kelas.html', 'Rekap & Ekspor', 'table_chart']]]],
     SISWA: [['Absensi', [['siswa/absen.html', 'Jadwal & Absen Mapel', 'how_to_reg'], ['siswa/izin.html', 'Ajukan Izin / Sakit', 'medical_services'], ['siswa/riwayat.html', 'Riwayat', 'history']]]],
+    KEPSEK: [['Monitoring', [['kepsek/dashboard-sekolah.html', 'Dashboard Sekolah', 'dashboard'], ['kepsek/rekap-sekolah.html', 'Rekap & Ekspor', 'table_chart']]]],
   };
-  const LABEL = { ADMIN: 'Panel Admin', GURU: 'Panel Guru', SISWA: 'Panel Siswa' };
+  const LABEL = { ADMIN: 'Panel Admin', GURU: 'Panel Guru', SISWA: 'Panel Siswa', KEPSEK: 'Panel Kepala Sekolah' };
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const cur = location.pathname.split('/').slice(-2).join('/');
   const links = (NAV[user.role] || []).map(([g, items]) => `<p class="px-3 pt-4 pb-1 text-xs font-bold uppercase text-gray-400">${g}</p>` +

@@ -17,6 +17,13 @@ rekap.use(auth, roles('ADMIN', 'KEPSEK', 'GURU'));
 const intQ = (v, nama) => { if (v === undefined || v === '') return undefined; const n = parseInt(v); if (!Number.isInteger(n) || n < 1) throw new HttpError(400, 'Data tidak valid', { [nama]: 'harus angka' }); return n; };
 const KELAS_TOLAK = 'Anda tidak punya akses ke kelas ini';
 
+// Kelas yang boleh dipilih di halaman rekap/dashboard menurut peran. ADMIN/KEPSEK: semua kelas tahun ajaran aktif. GURU: kelas perwalian + kelas yang diajar (wali=true bila perwalian).
+rekap.get('/kelas-saya', wrap(async (req, res) => {
+  const a = await lingkup(req.user), ids = a.semua ? null : [...new Set([...a.wali, ...a.pengampu])];
+  const kelas = ids && !ids.length ? [] : await prisma.kelas.findMany({ where: ids ? { id: { in: ids } } : { tahunAjaran: { aktif: true } }, select: { id: true, nama: true }, orderBy: { nama: 'asc' } });
+  res.json({ data: kelas.map(k => ({ ...k, wali: a.semua || a.wali.has(k.id) })) });
+}));
+
 // Rekap per kelas: jumlah Hadir/Terlambat/Izin/Sakit/Alpa + persentase per siswa. ?kelasId= (wajib) &mapelId= &bulan= | &dari=&sampai= | &tahunAjaranId=
 rekap.get('/kelas', wrap(async (req, res) => {
   const kelasId = intQ(req.query.kelasId, 'kelasId'), mapelId = intQ(req.query.mapelId, 'mapelId');
@@ -48,7 +55,7 @@ rekap.get('/siswa/:id', wrap(async (req, res) => {
     prisma.kehadiran.count({ where })]);
   const r = hitung(peta.get(id)); // satu siswa -> satu entri
   res.json({ periode, siswa: { id: siswa.id, nis: siswa.nis, nama: siswa.nama, jk: siswa.jk, kelas: siswa.kelas && { id: siswa.kelas.id, nama: siswa.kelas.nama } },
-    ringkasan: r, riwayat: rows.map(k => ({ id: k.id, tanggal: k.sesi.tanggal, mapel: k.sesi.jadwal.mapel.nama, guru: k.sesi.jadwal.guru.nama, jamMulai: k.sesi.jadwal.jamMulai,
+    ringkasan: r, riwayat: rows.map(k => ({ id: k.id, sesiId: k.sesiId, tanggal: k.sesi.tanggal, mapel: k.sesi.jadwal.mapel.nama, guru: k.sesi.jadwal.guru.nama, jamMulai: k.sesi.jadwal.jamMulai,
       status: k.status, waktuAbsen: k.waktuAbsen, waktuAbsenLokal: formatWaktu(k.waktuAbsen, peng.zonaWaktu) || null, sumber: k.sumber, catatan: k.catatan })),
     meta: { page, limit, total, totalPages: Math.ceil(total / limit) } });
 }));

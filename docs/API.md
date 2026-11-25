@@ -211,7 +211,7 @@ Detail sesi + daftar siswa kelas (sudah/belum absen).
 `status` per siswa: `HADIR | TERLAMBAT | IZIN | SAKIT | ALPA | BELUM`. `sumber`: `QR | PENGAJUAN | MANUAL | SISTEM | null`. Untuk layar guru, panggil ulang tiap beberapa detik (polling) selama `aktif`.
 
 ### `GET /sesi/{id}/qr`  — ADMIN, GURU pengampu
-QR dinamis. Kode berganti setiap `periodeDetik` (30 dtk); kode periode sebelumnya masih diterima agar tidak gagal tepat di pergantian. `kode` berupa 8 karakter angka atau huruf A–F kapital (contoh `4FCE54F1`; kadang kebetulan hanya angka). Tampilkan di bawah QR agar siswa yang tidak bisa memindai dapat mengetiknya; huruf besar/kecil tidak dipermasalahkan.
+QR dinamis. Kode berganti setiap `periodeDetik` (30 dtk); kode periode sebelumnya masih diterima agar tidak gagal tepat di pergantian.
 
 **200**
 ```json
@@ -376,6 +376,14 @@ Role: ADMIN, KEPSEK, GURU (lingkup lihat [bagian 2](#2-siapa-boleh-apa)). Hanya 
 
 **Parameter periode** (berlaku untuk semua endpoint rekap, pilih salah satu): `?bulan=YYYY-MM` · `?dari=YYYY-MM-DD&sampai=YYYY-MM-DD` · `?tahunAjaranId=`. Tanpa parameter: awal bulan ini sampai hari ini. Maksimal 366 hari.
 
+### `GET /rekap/kelas-saya`
+Daftar kelas yang boleh dipilih di halaman rekap dan dashboard menurut peran. ADMIN dan KEPSEK: semua kelas tahun ajaran aktif. GURU: kelas perwalian ditambah kelas yang ia ajar; `wali: true` menandai kelas perwalian.
+
+**200**
+```json
+{ "data": [ { "id": 13, "nama": "DEMO X-A", "wali": true }, { "id": 14, "nama": "DEMO X-B", "wali": false } ] }
+```
+
 ### `GET /rekap/kelas?kelasId=`  (`kelasId` wajib; `mapelId` opsional)
 **200**
 ```json
@@ -403,12 +411,12 @@ Ringkasan + riwayat per sesi. Paginasi `?page=&limit=` (bawaan 30).
   "periode": { "dari": "2026-11-01", "sampai": "2026-11-30" },
   "siswa": { "id": 128, "nis": "demo-s104", "nama": "Nurul Rizky", "jk": "P", "kelas": { "id": 13, "nama": "DEMO X-A" } },
   "ringkasan": { "hadir": 41, "terlambat": 1, "izin": 0, "sakit": 0, "alpa": 1, "total": 43, "dinilai": 43, "persen": 97.7 },
-  "riwayat": [{ "id": 5045, "tanggal": "2026-11-23T00:00:00.000Z", "mapel": "Matematika", "guru": "Hj. Sitti Nurhaliza, S.Pd.", "jamMulai": "07:00",
+  "riwayat": [{ "id": 5045, "sesiId": 505, "tanggal": "2026-11-23T00:00:00.000Z", "mapel": "Matematika", "guru": "Hj. Sitti Nurhaliza, S.Pd.", "jamMulai": "07:00",
                 "status": "ALPA", "waktuAbsen": null, "waktuAbsenLokal": null, "sumber": "SISTEM", "catatan": "Tidak absen saat sesi ditutup" }],
   "meta": { "page": 1, "limit": 2, "total": 43, "totalPages": 22 }
 }
 ```
-`waktuAbsenLokal` sudah berformat `DD/MM/YYYY HH:mm:ss` di zona sekolah.
+`sesiId` dipakai untuk koreksi lewat `PUT /sesi/{sesiId}/siswa/{siswaId}`. `waktuAbsenLokal` sudah berformat `DD/MM/YYYY HH:mm:ss` di zona sekolah.
 
 ### `GET /rekap/ekspor`
 **Berkas Excel (.xlsx)** — unduh dengan `fetch` + blob (butuh header `Authorization`). Parameter: `mode=ringkasan` (bawaan, satu baris per siswa) | `harian` (kolom per tanggal) | `detail` (satu baris per sesi) · `kelasId` (opsional; tanpa ini: semua kelas yang boleh dilihat, maks 60) · `mapelId` · periode. **404** `Tidak ada data kelas untuk diekspor pada periode ini`. Ekspor tercatat di log audit.
@@ -624,12 +632,3 @@ persen = (hadir + terlambat) / (hadir + terlambat + alpa) × 100
 **Password awal:** untuk siswa/guru berbentuk acak `xxxxx-xxxxx`, hanya tampil sekali saat dibuat/direset, dan wajib diganti pada login pertama. Karena itu: tampilkan `passwordAwal` di antarmuka admin dengan jelas ("catat sekarang, tidak akan ditampilkan lagi").
 
 **Akun demo** (dari `npm run db:seed-demo`; password semua `Demo12345`): `demo-kepsek`, `demo-g1`…`demo-g6` (g1–g3 wali kelas; g4–g6 pengampu), siswa `demo-s101`, `demo-s201`, `demo-s301` (rajin), `demo-s107` (sering terlambat), `demo-s108` (sering alpa), `demo-baru` (belum ganti password, untuk menguji `GANTI_PASSWORD`). Admin dari `npm run db:seed` (`admin` + `SEED_ADMIN_PASSWORD`).
-
-1. Akun demo (dari seed-demo.js)
-
-Setelah menjalankan perintah ini di folder backend, semua akun demo terbuat:
-
-npm run db:seed-demo
-
-Password semua akun demo sama: Demo12345. Tabel lengkapnya juga tercetak di terminal setelah perintah selesai. Isinya:
-
