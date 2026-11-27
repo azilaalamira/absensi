@@ -10,15 +10,18 @@ import { catat } from '../lib/audit.js';
 export const authRouter = Router();
 const DUMMY = bcrypt.hashSync('dummy', 10); // supaya waktu respons sama untuk username yang tidak ada
 const sign = u => jwt.sign({ sub: u.id, tv: u.tokenVersion, role: u.role }, process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: process.env.JWT_EXPIRES || '8h' });
-const publik = u => ({ id: u.id, nama: u.nama, role: u.role, mustChangePassword: u.mustChangePassword });
+const publik = u => ({ id: u.id, nama: u.nama, username: u.username, role: u.role, mustChangePassword: u.mustChangePassword });
+const PERAN_LOGIN = ['ADMIN', 'GURU', 'KEPSEK', 'SISWA'];
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, skipSuccessfulRequests: true, standardHeaders: true, legacyHeaders: false, message: { message: 'Terlalu banyak percobaan login, coba lagi nanti' } });
 
 authRouter.post('/login', limiter, wrap(async (req, res) => {
-  const { username, password } = req.body || {};
+  const { username, password, peran } = req.body || {};
   if (typeof username !== 'string' || typeof password !== 'string' || !username || !password) throw new HttpError(400, 'Username dan password wajib diisi');
   const user = await prisma.user.findUnique({ where: { username } });
   const ok = await bcrypt.compare(password, user?.passwordHash || DUMMY);
   if (!user || !ok || !user.aktif) throw new HttpError(401, 'Username atau password salah');
+  // Peran yang dipilih di halaman login harus sama dengan peran akun. Pesan sengaja disamakan agar peran akun tidak bisa ditebak.
+  if (peran !== undefined && (!PERAN_LOGIN.includes(peran) || user.role !== peran)) throw new HttpError(401, 'Username atau password salah untuk peran yang dipilih');
   res.json({ token: sign(user), user: publik(user) });
 }));
 

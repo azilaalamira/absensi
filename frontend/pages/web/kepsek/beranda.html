@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Beranda Kepala Sekolah - SIHADIR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/app.css" />
+    <link rel="stylesheet" href="../assets/css/absensi.css" />
+    <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  </head>
+  <body>
+    <div
+      id="page"
+      data-roles="KEPSEK"
+      data-title="Beranda Kepala Sekolah"
+      data-desc="Gambaran kehadiran sekolah hari ini, kelas yang perlu didorong, dan siswa yang perlu perhatian."
+    >
+      <div id="stat" class="d-stats"></div>
+      <div class="d-sec"><h2>Menu cepat</h2></div>
+      <div class="d-menu">
+        <a class="d-mn p" href="dashboard-sekolah.html"
+          ><div class="chip"><span class="ms">dashboard</span></div>
+          <b>Dashboard Sekolah</b
+          ><small>Kehadiran, tren, perbandingan</small></a
+        >
+        <a class="d-mn" href="rekap-sekolah.html"
+          ><div class="chip c-ungu"><span class="ms">table_chart</span></div>
+          <b>Rekap &amp; Ekspor</b><small>Per kelas, mapel, periode</small></a
+        >
+        <a class="d-mn" href="peringatan.html"
+          ><div class="chip c-merah"><span class="ms">warning</span></div>
+          <b>Peringatan Dini</b><small id="mw">Siswa perlu perhatian</small></a
+        >
+        <a class="d-mn" href="../profil.html"
+          ><div class="chip" style="background: #f1f5f9; color: #475569">
+            <span class="ms">account_circle</span>
+          </div>
+          <b>Profil Saya</b><small>Akun dan password</small></a
+        >
+      </div>
+      <div class="d-grid2" style="margin-top: 8px; align-items: start">
+        <div>
+          <div class="d-sec">
+            <h2>Kehadiran per kelas bulan ini</h2>
+            <a class="tt" href="dashboard-sekolah.html">Detail</a>
+          </div>
+          <div class="d-kartu">
+            <div id="band">
+              <p class="text-center text-gray-400 py-6">Memuat...</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="d-sec">
+            <h2><span class="ms t-merah">warning</span>Perlu perhatian</h2>
+            <a class="tt" href="peringatan.html">Lihat semua</a>
+          </div>
+          <div
+            id="pp"
+            class="grid gap-3"
+            style="grid-template-columns: minmax(0, 1fr)"
+          >
+            <div class="d-kosong">Memuat...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/ui.js"></script>
+    <script src="../assets/js/absensi.js"></script>
+    <script src="../assets/js/layout.js"></script>
+    <script>
+      (async () => {
+        const user = getUser();
+        if (!user || user.role !== "KEPSEK" || !localStorage.getItem("token"))
+          return;
+        const $ = (id) => document.getElementById(id),
+          bulan = new Date().toLocaleDateString("sv-SE").slice(0, 7);
+        const persen = (p) => (p === null || p === undefined ? "-" : p + "%");
+        const ini = (n) =>
+          String(n || "?")
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((x) => x[0])
+            .join("")
+            .toUpperCase();
+        const stat = (lb, big, sub, ik, w, t) =>
+          `<div class="d-stat"><div class="lb">${lb}</div><span class="chip c-${w}"><span class="ms">${ik}</span></span><div class="big ${t || ""}">${big}</div><div class="sub">${sub}</div></div>`;
+        api("/dashboard/hari-ini")
+          .then((d) => {
+            const s = d.ringkasan;
+            $("stat").innerHTML =
+              stat(
+                "Kehadiran hari ini",
+                persen(s.persen),
+                `${s.hadir} hadir &middot; ${s.terlambat} terlambat`,
+                "how_to_reg",
+                "hijau",
+                "t-hijau",
+              ) +
+              stat(
+                "Izin &amp; sakit",
+                s.izin + s.sakit,
+                `${s.izin} izin &middot; ${s.sakit} sakit`,
+                "medical_services",
+                "biru",
+              ) +
+              stat(
+                "Alpa",
+                s.alpa,
+                `${s.belum} belum absen`,
+                "person_off",
+                s.alpa ? "merah" : "hijau",
+                s.alpa ? "t-merah" : "",
+              ) +
+              stat(
+                "Sesi aktif",
+                d.sesiAktif,
+                d.hariLibur
+                  ? "Hari libur: " + esc(d.hariLibur)
+                  : `${d.sesiTidakDibuka} sesi tidak dibuka`,
+                "qr_code_2",
+                "oranye",
+              );
+          })
+          .catch((e) => {
+            $("stat").innerHTML =
+              `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`;
+          });
+        api("/dashboard/perbandingan?bulan=" + bulan)
+          .then((r) => {
+            const k = [...r.kelas]
+              .sort((a, b) => (a.persen ?? 101) - (b.persen ?? 101))
+              .slice(0, 6);
+            $("band").innerHTML = k.length
+              ? `<div class="d-rank">${k.map((x) => `<div><div class="r1"><span>${esc(x.nama)}</span><span class="${x.dibawahAmbang ? "t-merah" : "t-hijau"}">${persen(x.persen)}</span></div><div class="d-bar"><i style="width:${x.persen || 0}%;background:${x.dibawahAmbang ? "#DC2626" : "#16A34A"}"></i></div></div>`).join("")}</div><p class="text-xs text-gray-500 mt-3">Urut dari yang terendah. Merah: di bawah ambang ${r.ambang}%.</p>`
+              : '<p class="text-center text-gray-400 py-6">Belum ada data sesi yang ditutup bulan ini.</p>';
+          })
+          .catch((e) => {
+            $("band").innerHTML =
+              `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`;
+          });
+        api("/dashboard/perlu-perhatian?hari=30&limit=5")
+          .then((r) => {
+            $("pp").innerHTML = r.siswa.length
+              ? r.siswa
+                  .map(
+                    (s) =>
+                      `<a class="d-item" href="rekap-sekolah.html?kelas=${s.kelas ? s.kelas.id : ""}&siswa=${s.id}" style="text-decoration:none;color:inherit"><span class="d-av">${esc(ini(s.nama))}</span><div class="isi"><div class="nm">${esc(s.nama)}</div><div class="sb">${s.kelas ? esc(s.kelas.nama) + " &middot; " : ""}Hadir ${persen(s.persen)} &middot; ${s.terlambat}x terlambat &middot; ${s.alpa}x alpa</div></div></a>`,
+                  )
+                  .join("")
+              : '<div class="d-kosong">Tidak ada siswa yang perlu perhatian.</div>';
+          })
+          .catch((e) => {
+            $("pp").innerHTML =
+              `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`;
+          });
+      })();
+    </script>
+  </body>
+</html>

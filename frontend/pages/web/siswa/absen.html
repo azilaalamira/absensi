@@ -25,14 +25,26 @@
   const kartu = (ikon, warna, judul, isi) => { $('hasil').innerHTML = `<div class="hasil"><span class="ms" style="color:${warna}">${ikon}</span><h2 class="text-xl font-extrabold">${esc(judul)}</h2>${isi}</div>`; $('hasil').scrollIntoView({ block: 'nearest' }); };
   const ringkas = k => `<div>${lencana(k.status)}</div><p class="text-sm text-gray-600"><b>${esc(k.mapel)}</b> &middot; mulai ${esc(k.jamMulai)}</p><p class="text-sm text-gray-500">Tercatat pukul ${fmtJam(k.waktuAbsen)}${k.sumber && k.sumber !== 'QR' ? ' &middot; ' + esc(SUMBER_LABEL[k.sumber] || '') : ''}</p>`;
 
+  // Posisi saat absen (untuk aturan radius sekolah). Null bila ditolak/gagal; server yang memutuskan apakah lokasi wajib.
+  const ambilLokasi = () => new Promise(res => {
+    if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, akurasi: p.coords.accuracy }), () => res(null), { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+  });
+
   async function absen(sesiId, kode) {
     if (sibuk) return; sibuk = true;
-    $('hasil').innerHTML = '<div class="hasil"><div class="spin"></div><p class="text-gray-500">Mencatat kehadiran...</p></div>';
+    $('hasil').innerHTML = '<div class="hasil"><div class="spin"></div><p class="text-gray-500">Memeriksa lokasi dan mencatat kehadiran...</p></div>';
     try {
-      const k = await api('/absen', { method: 'POST', body: { sesiId, kode } });
+      const lok = await ambilLokasi();
+      const k = await api('/absen', { method: 'POST', body: { sesiId, kode, perangkat: idPerangkat(), ...lok } });
       kartu(k.status === 'HADIR' ? 'check_circle' : 'schedule', k.status === 'HADIR' ? '#16A34A' : '#F97316', k.status === 'HADIR' ? 'Absen berhasil' : 'Absen tercatat: terlambat', ringkas(k));
     } catch (e) {
-      if (e.status === 409 && e.data && e.data.kehadiran) kartu('info', '#2563EB', 'Anda sudah absen di sesi ini', ringkas(e.data.kehadiran));
+      const kd = e.data && e.data.code;
+      if (kd === 'LOKASI_DIPERLUKAN') kartu('location_off', '#F97316', 'Lokasi diperlukan', `<p class="text-sm text-gray-600">${esc(e.message)}</p>`);
+      else if (kd === 'LOKASI_LEMAH') kartu('gps_not_fixed', '#F97316', 'Sinyal GPS lemah', `<p class="text-sm text-gray-600">${esc(e.message)}</p>`);
+      else if (kd === 'LOKASI_JAUH') kartu('location_off', '#DC2626', 'Di luar area sekolah', `<p class="text-sm text-gray-600">${esc(e.message)}</p><p class="text-sm text-gray-500">Jika Anda sakit atau izin, ajukan lewat menu <b>Ajukan Izin / Sakit</b>.</p>`);
+      else if (kd && kd.startsWith('PERANGKAT_')) kartu('phonelink_lock', '#DC2626', 'Perangkat tidak sesuai', `<p class="text-sm text-gray-600">${esc(e.message)}</p>`);
+      else if (e.status === 409 && e.data && e.data.kehadiran) kartu('info', '#2563EB', 'Anda sudah absen di sesi ini', ringkas(e.data.kehadiran));
       else if (e.status === 400) kartu('qr_code_scanner', '#F97316', 'QR tidak berlaku', `<p class="text-sm text-gray-600">${esc(e.message)}</p>`);
       else kartu('error', '#DC2626', 'Absen belum berhasil', `<p class="text-sm text-gray-600">${esc(errText(e))}</p>`);
     } finally { sibuk = false; muat(); } // tanpa paksa: jika data sama, form tidak digambar ulang (ketikan siswa tidak hilang)

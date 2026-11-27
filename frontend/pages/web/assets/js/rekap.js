@@ -100,7 +100,8 @@ function mulaiRekap() {
     let r; try { r = await api(`/rekap/siswa/${id}?${per}&page=${page}&limit=15`); } catch (e) { toast(errText(e)); return; }
     const dlg = dlgAda || dialogBaru('<div class="p-5 grid gap-3" id="dd" style="grid-template-columns:minmax(0,1fr)"></div>', 860), kotak = dlg.querySelector('#dd'), s = r.ringkasan, m = r.meta, last = Math.max(1, m.totalPages);
     kotak.innerHTML = `<div class="flex items-start justify-between gap-3"><div><p class="text-lg font-extrabold">${esc(r.siswa.nama)}</p>
-        <p class="text-sm text-gray-500">NIS ${esc(r.siswa.nis)}${r.siswa.kelas ? ' &middot; ' + esc(r.siswa.kelas.nama) : ''} &middot; ${tampilPeriode(r.periode)}</p></div><button type="button" class="btn" data-x>Tutup</button></div>
+        <p class="text-sm text-gray-500">NIS ${esc(r.siswa.nis)}${r.siswa.kelas ? ' &middot; ' + esc(r.siswa.kelas.nama) : ''} &middot; ${tampilPeriode(r.periode)}</p>
+        ${r.siswa.perangkatTerikat ? `<p class="text-xs text-gray-500 mt-1 flex items-center gap-2 flex-wrap"><span class="ms" style="font-size:15px">smartphone</span>Terikat ke 1 HP${r.siswa.bolehResetPerangkat ? '<button type="button" class="btn" data-rp style="padding:2px 10px;font-size:12px">Reset perangkat</button>' : ''}</p>` : ''}</div><button type="button" class="btn" data-x>Tutup</button></div>
       <div class="flex flex-wrap gap-2">${[['HADIR', s.hadir], ['TERLAMBAT', s.terlambat], ['IZIN', s.izin], ['SAKIT', s.sakit], ['ALPA', s.alpa]].map(([k, n]) => `<div class="cnt st st-${k}">${n}<small>${esc(STATUS_LABEL[k])}</small></div>`).join('')}
         <div class="cnt st" style="background:#fff;border:1px solid #E2E8F0;color:#1F2937">${persenRekap(s.persen)}<small>Kehadiran</small></div></div>
       <div class="overflow-x-auto" style="max-height:48vh"><table class="tbl"><thead><tr><th>Tanggal</th><th>Mata pelajaran</th><th>Status</th><th>Absen</th><th>Sumber / catatan</th>${bolehKoreksi ? '<th></th>' : ''}</tr></thead><tbody>
@@ -114,8 +115,12 @@ function mulaiRekap() {
     if (dlgAda) return;
     dlg.addEventListener('click', e => {
       if (e.target.closest('[data-x]')) { dlg.close(); return; }
-      const p = e.target.closest('button[data-p]'), k = e.target.closest('button[data-k]');
-      if (p && !p.disabled) detail(id, +p.dataset.p, dlg);
+      const p = e.target.closest('button[data-p]'), k = e.target.closest('button[data-k]'), rp = e.target.closest('[data-rp]');
+      if (rp) {
+        if (!confirm('Reset perangkat siswa ini? Siswa dapat mengikat HP baru pada absen QR berikutnya.')) return;
+        rp.disabled = true;
+        api(`/rekap/siswa/${id}/reset-perangkat`, { method: 'POST', body: {} }).then(() => { toast('Perangkat direset'); detail(id, +dlg.dataset.hal || 1, dlg); }).catch(x => { toast(errText(x)); rp.disabled = false; });
+      } else if (p && !p.disabled) detail(id, +p.dataset.p, dlg);
       else if (k) {
         dialogKoreksi({ sesiId: +k.dataset.k, siswaId: id, nama: r.siswa.nama, konteks: k.dataset.mp, status: k.dataset.st, onSaved: () => { detail(id, +dlg.dataset.hal || 1, dlg); muat(); } });
       }

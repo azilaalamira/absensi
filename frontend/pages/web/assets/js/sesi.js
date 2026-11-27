@@ -54,7 +54,9 @@ async function mulaiSesi({ admin = false } = {}) {
     $('#libur').classList.toggle('hidden', !libur); if (libur) $('#libur').textContent = `Tidak ada pelajaran hari ini: ${libur}`;
     $('#jd').innerHTML = jadwal.length ? jadwal.map(j => {
       const s = j.sesi, st = !s ? 'BELUM_DIBUKA' : s.aktif ? 'DIBUKA' : 'DITUTUP';
-      const tombol = s ? `<button class="btn ${s.aktif ? 'btn-p' : ''}" data-lihat="${s.id}"><span class="ms">${s.aktif ? 'qr_code_2' : 'fact_check'}</span>${s.aktif ? 'Kelola sesi' : 'Lihat kehadiran'}</button>`
+      // Sesi guru lain (wali kelas yang bukan pengampu): hanya info. Mengelola sesi dan QR hanya boleh guru pengampu atau admin.
+      const tombol = s && !j.milik ? `<span class="text-xs text-gray-500">Diampu ${esc(j.guru.nama)}${s.aktif ? ', sesi sedang dibuka' : ''}</span>`
+        : s ? `<button class="btn ${s.aktif ? 'btn-p' : ''}" data-lihat="${s.id}"><span class="ms">${s.aktif ? 'qr_code_2' : 'fact_check'}</span>${s.aktif ? 'Kelola sesi' : 'Lihat kehadiran'}</button>`
         : j.milik ? `<button class="btn btn-p" data-buka="${j.jadwalId}"><span class="ms">play_circle</span>Buka sesi</button>`
         : `<span class="text-xs text-gray-500">Diampu ${esc(j.guru.nama)}</span>`;
       return `<div class="jd ${s?.aktif ? 'aktif' : ''}"><div class="flex items-start justify-between gap-2"><div><p class="jam">${esc(j.jamMulai)} - ${esc(j.jamSelesai)}</p>
@@ -82,7 +84,11 @@ async function mulaiSesi({ admin = false } = {}) {
   async function muatDetail() {
     if (!sesiId) return;
     const id = sesiId;
-    try { const r = await api('/sesi/' + id); if (id !== sesiId) return; d = r; gambarPanel(); } catch (e) { galat(e); }
+    try { const r = await api('/sesi/' + id); if (id !== sesiId) return; d = r; gambarPanel(); }
+    catch (e) {
+      galat(e);
+      if (e.status === 403) { sesiId = null; clearTimeout(tQr); clearInterval(tPoll); $('#pn').classList.add('hidden'); } // bukan sesi milik akun ini: tutup panel, hentikan pemuatan ulang
+    }
   }
   function gambarPanel() {
     const aktif = d.aktif;
@@ -114,6 +120,7 @@ async function mulaiSesi({ admin = false } = {}) {
       tQr = setTimeout(muatQr, Math.min(10000, Math.max(2500, sisa)));
     } catch (e) {
       if (e.status === 409) { $('#qs').hidden = true; $('#qt').textContent = 'Sesi sudah ditutup.'; muatDetail(); muatJadwal(); }
+      else if (e.status === 403) { $('#qs').hidden = true; $('#qt').textContent = 'Anda tidak punya akses ke QR sesi ini. Hanya guru pengampu atau admin yang dapat mengelolanya.'; }
       else tQr = setTimeout(muatQr, 5000);
     }
   }

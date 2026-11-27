@@ -42,6 +42,20 @@ rekap.get('/kelas', wrap(async (req, res) => {
 }));
 
 // Detail satu siswa: ringkasan + riwayat per sesi (waktu absen, sumber pencatatan). ?bulan= | &dari=&sampai= &page= &limit=
+// Reset perangkat: admin, atau wali kelas siswa itu. Kepala sekolah dan guru pengampu non-wali hanya melihat.
+const bolehReset = (user, a, siswa) => user.role === 'ADMIN' || (user.role === 'GURU' && !!siswa.kelasId && a.wali.has(siswa.kelasId));
+
+rekap.post('/siswa/:id/reset-perangkat', wrap(async (req, res) => {
+  const id = Number(req.params.id); if (!Number.isInteger(id)) throw new HttpError(400, 'ID tidak valid');
+  const [siswa, a] = await Promise.all([prisma.siswa.findUnique({ where: { id } }), lingkup(req.user)]);
+  if (!siswa || (!a.semua && !(siswa.kelasId && bolehKelas(a, siswa.kelasId)))) throw new HttpError(404, 'Siswa tidak ditemukan');
+  if (!bolehReset(req.user, a, siswa)) throw new HttpError(403, 'Hanya admin atau wali kelas yang dapat mereset perangkat siswa');
+  if (!siswa.perangkatId) return res.json({ perangkatTerikat: false });
+  await prisma.siswa.update({ where: { id }, data: { perangkatId: null, perangkatDaftarPada: null } });
+  await catat(prisma, req.user.id, 'UPDATE', 'Siswa', id, { perangkat: 'terikat' }, { perangkat: 'direset' });
+  res.json({ perangkatTerikat: false });
+}));
+
 rekap.get('/siswa/:id', wrap(async (req, res) => {
   const id = Number(req.params.id); if (!Number.isInteger(id)) throw new HttpError(400, 'ID tidak valid');
   const [siswa, peng, a] = await Promise.all([prisma.siswa.findUnique({ where: { id }, include: { kelas: true } }), ambilPengaturan(), lingkup(req.user)]);
@@ -54,7 +68,8 @@ rekap.get('/siswa/:id', wrap(async (req, res) => {
     prisma.kehadiran.findMany({ where, include: { sesi: { include: { jadwal: { include: { mapel: true, guru: true } } } } }, orderBy: [{ sesi: { tanggal: 'desc' } }, { sesi: { jadwal: { jamMulai: 'desc' } } }, { id: 'desc' }], skip: (page - 1) * limit, take: limit }),
     prisma.kehadiran.count({ where })]);
   const r = hitung(peta.get(id)); // satu siswa -> satu entri
-  res.json({ periode, siswa: { id: siswa.id, nis: siswa.nis, nama: siswa.nama, jk: siswa.jk, kelas: siswa.kelas && { id: siswa.kelas.id, nama: siswa.kelas.nama } },
+  res.json({ periode, siswa: { id: siswa.id, nis: siswa.nis, nama: siswa.nama, jk: siswa.jk, kelas: siswa.kelas && { id: siswa.kelas.id, nama: siswa.kelas.nama },
+      perangkatTerikat: !!siswa.perangkatId, bolehResetPerangkat: bolehReset(req.user, a, siswa) },
     ringkasan: r, riwayat: rows.map(k => ({ id: k.id, sesiId: k.sesiId, tanggal: k.sesi.tanggal, mapel: k.sesi.jadwal.mapel.nama, guru: k.sesi.jadwal.guru.nama, jamMulai: k.sesi.jadwal.jamMulai,
       status: k.status, waktuAbsen: k.waktuAbsen, waktuAbsenLokal: formatWaktu(k.waktuAbsen, peng.zonaWaktu) || null, sumber: k.sumber, catatan: k.catatan })),
     meta: { page, limit, total, totalPages: Math.ceil(total / limit) } });

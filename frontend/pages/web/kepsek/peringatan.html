@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Peringatan Dini - SIHADIR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/app.css" />
+    <link rel="stylesheet" href="../assets/css/absensi.css" />
+    <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  </head>
+  <body>
+    <div
+      id="page"
+      data-roles="KEPSEK"
+      data-title="Peringatan Dini"
+      data-desc="Siswa dengan kehadiran rendah, sering terlambat, atau alpa berulang. Ambang diatur admin di Pengaturan."
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div id="kp" class="d-pills" style="min-width: 0"></div>
+        <select
+          id="hp"
+          class="inp"
+          style="max-width: 160px"
+          aria-label="Rentang"
+        >
+          <option value="7">7 hari</option>
+          <option value="14">14 hari</option>
+          <option value="30" selected>30 hari</option>
+          <option value="60">60 hari</option>
+          <option value="90">90 hari</option>
+        </select>
+      </div>
+      <div id="rg" class="d-stats mb-3"></div>
+      <p id="ap" class="text-xs text-gray-500 mb-3"></p>
+      <div id="pp" class="d-grid2"><div class="d-kosong">Memuat...</div></div>
+    </div>
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/ui.js"></script>
+    <script src="../assets/js/absensi.js"></script>
+    <script src="../assets/js/layout.js"></script>
+    <script>
+      (async () => {
+        const user = getUser();
+        if (!user || user.role !== "KEPSEK" || !localStorage.getItem("token"))
+          return;
+        const $ = (id) => document.getElementById(id);
+        let kelasId = "",
+          hari = 30;
+        const persen = (p) => (p === null || p === undefined ? "-" : p + "%");
+        const ini = (n) =>
+          String(n || "?")
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((x) => x[0])
+            .join("")
+            .toUpperCase();
+        const ALASAN = {
+          PERSEN_RENDAH: (a) => `Kehadiran di bawah ${a.kehadiran}%`,
+          SERING_TERLAMBAT: (a) => `Terlambat ${a.terlambat}x atau lebih`,
+          ALPA_BERULANG: (a) => `Alpa ${a.alpa}x atau lebih`,
+        };
+        const pill = (k, t, on) =>
+          `<button type="button" class="d-pill ${on ? "on" : ""}" data-k="${k}">${esc(t)}</button>`;
+        async function muat() {
+          try {
+            const r = await api(
+              `/dashboard/perlu-perhatian?hari=${hari}&limit=100${kelasId ? "&kelasId=" + kelasId : ""}`,
+            );
+            const kritis = r.siswa.filter((s) => s.alasan.length >= 2).length;
+            $("rg").innerHTML = [
+              ["Total siswa", r.siswa.length, "warning", "oranye", ""],
+              ["Kritis", kritis, "error", "merah", kritis ? "t-merah" : ""],
+              ["Peringatan", r.siswa.length - kritis, "info", "biru", ""],
+            ]
+              .map(
+                ([l, n, ik, w, t]) =>
+                  `<div class="d-stat"><div class="lb">${l}</div><span class="chip c-${w}"><span class="ms">${ik}</span></span><div class="big ${t}">${n}</div></div>`,
+              )
+              .join("");
+            $("ap").textContent =
+              `Periode ${fmtTanggal(r.periode.dari)} sampai ${fmtTanggal(r.periode.sampai)}. Kritis = memenuhi dua alasan atau lebih. Ambang: kehadiran di bawah ${r.ambang.kehadiran}%, terlambat ${r.ambang.terlambat}x, alpa ${r.ambang.alpa}x.`;
+            $("pp").innerHTML = r.siswa.length
+              ? r.siswa
+                  .map((s) => {
+                    const k = s.alasan.length >= 2;
+                    return `<div class="d-item"><span class="d-av">${esc(ini(s.nama))}</span><div class="isi"><div class="flex items-start justify-between gap-2"><a class="nm" style="text-decoration:none" href="rekap-sekolah.html?kelas=${s.kelas ? s.kelas.id : ""}&siswa=${s.id}">${esc(s.nama)}</a><span class="d-lvl ${k ? "l-kritis" : "l-peringatan"}">${k ? "Kritis" : "Peringatan"}</span></div>
+          <div class="sb">${s.kelas ? esc(s.kelas.nama) + " &middot; " : ""}NIS ${esc(s.nis)}</div>
+          <div class="d-mini mt-2"><span class="c-hijau">Hadir ${persen(s.persen)}</span><span class="c-oranye">${s.terlambat}x terlambat</span><span class="c-merah">${s.alpa}x alpa</span></div>
+          <div class="text-xs text-red-700 mt-2">${s.alasan.map((a) => esc((ALASAN[a] || (() => a))(r.ambang))).join(" &middot; ")}</div>
+          <a class="tt text-xs font-bold text-green-700 inline-block mt-2" href="rekap-sekolah.html?kelas=${s.kelas ? s.kelas.id : ""}&siswa=${s.id}" style="text-decoration:none">Lihat rincian kehadiran &rarr;</a></div></div>`;
+                  })
+                  .join("")
+              : '<div class="d-kosong" style="grid-column:1/-1">Tidak ada siswa yang perlu perhatian pada periode ini.</div>';
+          } catch (e) {
+            $("pp").innerHTML =
+              `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`;
+          }
+        }
+        $("kp").innerHTML = pill("", "Semua kelas", true);
+        try {
+          const k = await api("/rekap/kelas-saya");
+          $("kp").insertAdjacentHTML(
+            "beforeend",
+            k.data.map((x) => pill(x.id, x.nama)).join(""),
+          );
+        } catch (e) {}
+        $("kp").onclick = (e) => {
+          const b = e.target.closest(".d-pill");
+          if (!b) return;
+          kelasId = b.dataset.k;
+          $("kp")
+            .querySelectorAll(".d-pill")
+            .forEach((x) => x.classList.toggle("on", x === b));
+          muat();
+        };
+        $("hp").onchange = (e) => {
+          hari = +e.target.value;
+          muat();
+        };
+        muat();
+      })();
+    </script>
+  </body>
+</html>

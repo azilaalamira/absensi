@@ -1,13 +1,55 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Guru - EduPresensi</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/app.css"></head>
-<body><div id="page" data-title="Data Guru" data-desc="Kelola data guru dan akun login guru. Username guru adalah NIP-nya."><div id="crud"></div></div>
-<script src="../assets/js/api.js"></script>
-<script src="../assets/js/ui.js"></script>
-<script src="../assets/js/layout.js"></script>
-<script src="../assets/js/crud.js"></script>
-<script>createCrud({path:'guru',title:'Guru',
- columns:[{key:'nip',label:'NIP'},{key:'nama',label:'Nama'},{key:'email',label:'Email'},{key:'aktif',label:'Status',bool:1}],
- fields:[{key:'nip',label:'NIP'},{key:'nama',label:'Nama'},{key:'email',label:'Email',type:'email',optional:1},{key:'aktif',label:'Status',bool:1,options:AKTIF}],
- actions:[{icon:'key',title:'Reset password',when:r=>!!r.userId,run:async r=>{await resetAkun(r.userId,r.nama,r.nip)}}]})</script></body></html>
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Data Guru - SIHADIR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/app.css" />
+  </head>
+  <body>
+    <div
+      id="page"
+      data-title="Data Guru"
+      data-desc="Kelola data guru dan akun login guru. Username guru adalah NIP-nya."
+    >
+      <div id="crud"></div>
+    </div>
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/ui.js"></script>
+    <script src="../assets/js/layout.js"></script>
+    <script src="../assets/js/crud.js"></script>
+    <script>
+      createCrud({
+        path: "guru",
+        title: "Guru",
+        columns: [
+          { key: "nip", label: "NIP" },
+          { key: "nama", label: "Nama" },
+          { key: "email", label: "Email" },
+          { key: "aktif", label: "Status", bool: 1 },
+        ],
+        fields: [
+          { key: "nip", label: "NIP" },
+          { key: "nama", label: "Nama" },
+          { key: "email", label: "Email", type: "email", optional: 1 },
+          { key: "aktif", label: "Status", bool: 1, options: AKTIF },
+        ],
+        actions: [
+          {
+            icon: "key",
+            title: "Reset password",
+            when: (r) => !!r.userId,
+            run: async (r) => {
+              await resetAkun(r.userId, r.nama, r.nip);
+            },
+          },
+        ],
+      });
+    </script>
+  </body>
+</html>

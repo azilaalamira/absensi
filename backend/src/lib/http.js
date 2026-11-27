@@ -7,6 +7,7 @@ const conv = {
   s: v => (typeof v === 'string' && v.trim() ? v.trim() : null),
   i: v => ((typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isInteger(Number(v)) ? Number(v) : null),
   b: v => (typeof v === 'boolean' ? v : null),
+  n: v => ((typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isFinite(Number(v)) ? Number(v) : null), // bilangan desimal (koordinat)
   d: v => { const x = typeof v === 'string' ? new Date(v) : null; return x && !isNaN(x) ? x : null; },
   t: v => (typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : null),
 };

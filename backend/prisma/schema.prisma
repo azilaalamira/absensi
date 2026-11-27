@@ -96,6 +96,8 @@ model Siswa {
   kelas  Kelas?  @relation(fields: [kelasId], references: [id])
   userId Int?    @unique
   user   User?   @relation(fields: [userId], references: [id])
+  perangkatId         String?   @unique // ID perangkat yang terikat (dibuat browser siswa); null = belum terikat
+  perangkatDaftarPada DateTime?
   kehadiran Kehadiran[]
   pengajuan Pengajuan[]
 }
@@ -165,6 +167,12 @@ model Pengaturan {
   ambangKehadiran    Int     @default(75)
   ambangTerlambat    Int     @default(3)
   ambangAlpa         Int     @default(3)
+  // Keamanan absen QR (diatur admin). Izin/sakit tidak terkena aturan lokasi dan perangkat.
+  lokasiWajib        Boolean @default(false)
+  sekolahLat         Float?
+  sekolahLng         Float?
+  radiusMeter        Int     @default(150)
+  perangkatTunggal   Boolean @default(false)
 }
 
 // Satu sesi = satu pertemuan mapel pada satu tanggal. Absensi dicatat per sesi.
@@ -191,6 +199,7 @@ model Kehadiran {
   waktuAbsen DateTime?
   sumber     SumberKehadiran
   catatan    String?         @db.Text
+  jarakMeter Int? // jarak dari sekolah saat absen QR (bila lokasi dicatat)
   @@unique([sesiId, siswaId])
   @@index([siswaId])
 }

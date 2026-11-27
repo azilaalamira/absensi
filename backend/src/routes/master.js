@@ -64,15 +64,20 @@ const resources = {
 for (const [path, cfg] of Object.entries(resources)) master.use('/' + path, crud(cfg));
 
 // Pengaturan kehadiran: satu baris tunggal (id = 1)
-const PENG = { toleransiMenit: 'i', durasiSesiMenit: 'i', lampiranSakitWajib: 'b', lampiranIzinWajib: 'b', zonaWaktu: 'e:Asia/Jakarta|Asia/Makassar|Asia/Jayapura', ambangKehadiran: 'i', ambangTerlambat: 'i', ambangAlpa: 'i' };
-const RENTANG = { toleransiMenit: [0, 120], durasiSesiMenit: [1, 240], ambangKehadiran: [0, 100], ambangTerlambat: [1, 100], ambangAlpa: [1, 100] };
+const PENG = { toleransiMenit: 'i', durasiSesiMenit: 'i', lampiranSakitWajib: 'b', lampiranIzinWajib: 'b', zonaWaktu: 'e:Asia/Jakarta|Asia/Makassar|Asia/Jayapura', ambangKehadiran: 'i', ambangTerlambat: 'i', ambangAlpa: 'i',
+  lokasiWajib: 'b', sekolahLat: 'n?', sekolahLng: 'n?', radiusMeter: 'i', perangkatTunggal: 'b' };
+const RENTANG = { toleransiMenit: [0, 120], durasiSesiMenit: [1, 240], ambangKehadiran: [0, 100], ambangTerlambat: [1, 100], ambangAlpa: [1, 100], radiusMeter: [20, 2000] };
 const ambil = () => prisma.pengaturan.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
 master.get('/pengaturan', auth, roles('ADMIN', 'KEPSEK', 'GURU'), wrap(async (req, res) => res.json(await ambil())));
 master.put('/pengaturan', auth, roles('ADMIN'), wrap(async (req, res) => {
   const data = parse(PENG, req.body, true), errors = {};
   for (const [k, [min, max]] of Object.entries(RENTANG)) if (k in data && (data[k] < min || data[k] > max)) errors[k] = `harus antara ${min} dan ${max}`;
   if (Object.keys(errors).length) throw new HttpError(400, 'Data tidak valid', errors);
-  const sebelum = await ambil();
+  const sebelum = await ambil(), gabung = { ...sebelum, ...data };
+  if (gabung.sekolahLat !== null && Math.abs(gabung.sekolahLat) > 90) errors.sekolahLat = 'harus antara -90 dan 90';
+  if (gabung.sekolahLng !== null && Math.abs(gabung.sekolahLng) > 180) errors.sekolahLng = 'harus antara -180 dan 180';
+  if (gabung.lokasiWajib && (gabung.sekolahLat === null || gabung.sekolahLng === null)) errors.sekolahLat = 'isi titik lokasi sekolah sebelum mewajibkan lokasi';
+  if (Object.keys(errors).length) throw new HttpError(400, 'Data tidak valid', errors);
   const sesudah = await prisma.pengaturan.update({ where: { id: 1 }, data });
   await catat(prisma, req.user.id, 'UPDATE', 'Pengaturan', 1, sebelum, sesudah);
   res.json(sesudah);

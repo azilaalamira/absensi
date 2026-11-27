@@ -1,30 +1,137 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Masuk - EduPresensi</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/app.css"></head>
-<body class="min-h-screen flex items-center justify-center p-4 bg-green-50">
-<form id="fm" class="card p-8 w-full grid gap-4" style="max-width:400px">
-  <div class="text-center"><span class="ms text-green-600" style="font-size:44px">school</span><h1 class="text-2xl font-extrabold">EduPresensi</h1><p class="text-sm text-gray-500">Masuk dengan username Anda</p></div>
-  <label class="text-sm font-semibold">Username<input name="u" class="inp mt-1" autocomplete="username" required></label>
-  <label class="text-sm font-semibold">Password<input name="p" type="password" class="inp mt-1" autocomplete="current-password" required></label>
-  <p id="er" class="text-sm text-red-600 hidden"></p>
-  <button class="btn btn-p justify-center">Masuk</button>
-</form>
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masuk - SMK Negeri 7 Makassar</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+    colors: { brand: { primary: '#22C55E', dark: '#16A34A', light: '#F0FDF4' }, surface: { bg: '#F8FAFC', card: '#FFFFFF', border: '#E2E8F0', textPrimary: '#1F2937', textSecondary: '#64748B' } } } } }
+</script>
+<style>
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F8FAFC; color: #1F2937; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; display: inline-block; vertical-align: middle; line-height: 1; }
+  .fade-enter { animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="fixed top-4 right-4 z-50 transform pointer-events-none transition-all duration-300 flex items-center gap-3 bg-white px-4 py-3 rounded-2xl shadow-xl border border-[#E2E8F0] -translate-y-20 opacity-0" id="toast">
+  <div class="w-8 h-8 rounded-xl flex items-center justify-center bg-blue-100 text-blue-600"><span class="material-symbols-outlined text-lg">info</span></div>
+  <div><p class="text-xs font-bold text-[#1F2937]">Informasi</p><p class="text-xs text-[#64748B]" id="toastMsg"></p></div>
+</div>
+
+<section class="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#14532D] via-[#16A34A] to-[#BBF7D0] p-4 sm:p-6" id="view-login">
+<div class="fade-enter relative w-full max-w-[450px] bg-white rounded-[28px] shadow-2xl shadow-green-950/30 px-6 sm:px-10 pt-8 pb-7">
+
+  <a href="../landing/index.html" class="inline-flex items-center gap-1 text-xs font-bold text-[#64748B] hover:text-[#15803D] transition"><span class="material-symbols-outlined text-base">arrow_back</span>Kembali ke Beranda</a>
+
+  <!-- Logo -->
+  <div class="flex items-center justify-center gap-3 mb-7 mt-2">
+    <img alt="Logo SMKN 7 Makassar" class="w-14 h-14 object-contain shrink-0" id="logoSekolah" src="assets/images/logo-smkn7.png">
+    <div class="text-left">
+      <p class="text-lg font-extrabold text-[#1F2937] leading-none">SMKN 7 <span class="text-[#22C55E]">Makassar</span></p>
+      <p class="text-[10px] font-semibold text-[#64748B] tracking-wider uppercase mt-1">Presensi Digital</p>
+    </div>
+  </div>
+
+  <form class="space-y-5" id="mainLoginForm" novalidate>
+    <!-- Peran: hanya petunjuk isian. Peran sebenarnya ditentukan server dari akun yang dipakai masuk. -->
+    <div>
+      <label class="block text-sm font-medium text-[#1F2937] mb-1.5" for="roleDropdown">Masuk sebagai</label>
+      <div class="relative">
+        <select class="w-full h-12 pl-4 pr-10 rounded-2xl border border-[#E2E8F0] bg-slate-50 text-sm text-[#1F2937] focus:ring-2 focus:ring-green-500 focus:border-green-500 appearance-none cursor-pointer" id="roleDropdown">
+          <option value="siswa">Siswa</option>
+          <option value="guru">Guru / Wali Kelas</option>
+          <option value="kepsek">Kepala Sekolah</option>
+          <option value="admin">Administrator</option>
+        </select>
+        <span class="material-symbols-outlined text-base text-[#64748B] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2">expand_more</span>
+      </div>
+    </div>
+
+    <!-- NIS / NIP / Username -->
+    <div>
+      <label class="block text-sm font-medium text-[#1F2937] mb-1.5" for="identityInput" id="identityFieldLabel"></label>
+      <input class="w-full h-12 px-4 rounded-2xl border border-[#E2E8F0] bg-slate-50 text-sm text-[#1F2937] placeholder:text-slate-400 focus:ring-2 focus:ring-green-500 focus:border-green-500 transition" id="identityInput" name="u" required type="text" autocomplete="username" autofocus>
+    </div>
+
+    <!-- Password -->
+    <div>
+      <label class="block text-sm font-medium text-[#1F2937] mb-1.5" for="loginPassword">Password</label>
+      <div class="relative">
+        <input class="w-full h-12 pl-4 pr-12 rounded-2xl border border-[#E2E8F0] bg-slate-50 text-sm text-[#1F2937] placeholder:text-slate-400 focus:ring-2 focus:ring-green-500 focus:border-green-500 transition" id="loginPassword" name="p" required type="password" autocomplete="current-password" placeholder="Masukkan password">
+        <button type="button" id="togglePassword" aria-label="Tampilkan atau sembunyikan password" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl flex items-center justify-center text-[#64748B] hover:text-[#1F2937] hover:bg-slate-100 transition">
+          <span class="material-symbols-outlined text-xl" id="togglePasswordIcon">visibility_off</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Ingat saya + Lupa password -->
+    <div class="flex items-center justify-between text-sm">
+      <label class="inline-flex items-center gap-2 text-[#1F2937] cursor-pointer select-none">
+        <input type="checkbox" id="rememberMe" class="w-4 h-4 rounded border-slate-300 text-[#22C55E] focus:ring-green-500">
+        <span>Ingat saya</span>
+      </label>
+      <button class="font-bold text-[#16A34A] hover:underline" id="lupaPassword" type="button">Lupa Password?</button>
+    </div>
+
+    <!-- Pesan kesalahan -->
+    <p id="er" role="alert" class="hidden text-sm text-red-700 bg-red-50 border border-red-100 rounded-2xl px-4 py-3"></p>
+
+    <!-- Tombol -->
+    <button class="w-full h-12 rounded-2xl bg-gradient-to-r from-[#22C55E] to-[#16A34A] hover:from-[#16A34A] hover:to-[#15803D] text-white font-bold text-base shadow-lg shadow-green-600/30 transition flex items-center justify-center gap-2 disabled:opacity-70" id="btnSubmitLogin" type="submit">
+      <span id="btnLabel">Masuk ke Dashboard</span>
+      <span class="material-symbols-outlined text-base">arrow_forward</span>
+    </button>
+  </form>
+
+  <p class="text-center text-xs text-[#64748B] leading-relaxed mt-6">&copy; 2026 Presensi Digital SMK Negeri 7 Makassar.<br>Sistem informasi kehadiran dan monitoring siswa.</p>
+</div>
+</section>
+
 <script src="assets/js/api.js"></script>
 <script>
-const er = document.getElementById('er'), showErr = m => { er.textContent = m; er.classList.remove('hidden'); };
+/* Petunjuk isian per peran (hanya label; server yang menentukan peran akun). Ubah teksnya di sini bila perlu. */
+const PERAN = {
+  siswa:  { label: 'Nomor Induk Siswa (NIS)', ph: 'Masukkan NIS Anda' },
+  guru:   { label: 'Nomor Induk Pegawai (NIP) / ID Guru', ph: 'Masukkan NIP Anda' },
+  kepsek: { label: 'Username / ID Pimpinan Sekolah', ph: 'Masukkan username Anda' },
+  admin:  { label: 'Username Administrator', ph: 'Masukkan username administrator' },
+};
+const $ = id => document.getElementById(id), er = $('er'), btn = $('btnSubmitLogin');
 const next = nextAman(new URLSearchParams(location.search).get('next'));
-document.getElementById('fm').onsubmit = async e => {
+const showErr = m => { er.textContent = m; er.classList.remove('hidden'); };
+const info = m => { const t = $('toast'); $('toastMsg').textContent = m; t.classList.remove('-translate-y-20', 'opacity-0'); setTimeout(() => t.classList.add('-translate-y-20', 'opacity-0'), 3600); };
+const setPeran = k => { const c = PERAN[k] || PERAN.siswa; $('identityFieldLabel').innerHTML = `${c.label} <span class="text-red-500">*</span>`; $('identityInput').placeholder = c.ph; };
+
+// "Ingat saya": hanya username dan pilihan peran yang diingat di browser ini. Password tidak pernah disimpan.
+try { const m = JSON.parse(localStorage.getItem('ingat')); if (m && m.u) { $('identityInput').value = m.u; $('roleDropdown').value = PERAN[m.r] ? m.r : 'siswa'; $('rememberMe').checked = true; } } catch (e) {}
+// Tautan dari halaman depan: login.html?peran=guru memilih peran yang sesuai (kecuali saat "Ingat saya" sudah mengisi).
+const peranUrl = new URLSearchParams(location.search).get('peran'); if (PERAN[peranUrl] && !$('identityInput').value) $('roleDropdown').value = peranUrl;
+setPeran($('roleDropdown').value);
+$('roleDropdown').onchange = e => setPeran(e.target.value);
+$('lupaPassword').onclick = () => info('Silakan temui staf admin sekolah di Pos Piket untuk verifikasi reset password.');
+$('togglePassword').onclick = () => { const i = $('loginPassword'), t = i.type === 'password'; i.type = t ? 'text' : 'password'; $('togglePasswordIcon').textContent = t ? 'visibility' : 'visibility_off'; };
+// Logo: file lokal assets/images/logo-smkn7.png dulu; bila tidak ada, logo daring; bila gagal juga, ikon.
+$('logoSekolah').onerror = function () { if (!this.dataset.c) { this.dataset.c = 1; this.src = 'https://lh3.googleusercontent.com/aida-public/AB6AXuBOSXFqjxT6hD8IN1X0AvL6cShtxTrQ6RZCr4GQ7Bl5qCg31GfoB4N8HY6MEBJaKnbclNuV1KUbPGtuby-7dggwD9QudA6o9BWaHd87BCIa3tLJkBKCULpUTIXLjaRsN9S-ZSiTWqMlRi5868lK7b_eEyKfZ2ZBGamaajSprQS3J13utcwdjkgU9gpRE9E-y7C8wczhzg88t5uLQ8FALHQQR2gXR51EFlOrt6S0VmUY2kic9Hf5pew1qe2NWQrl5UTuAA'; } else this.outerHTML = '<span class="material-symbols-outlined text-5xl text-[#22C55E] shrink-0">school</span>'; };
+
+$('mainLoginForm').onsubmit = async e => {
   e.preventDefault(); er.classList.add('hidden');
-  const d = Object.fromEntries(new FormData(e.target));
+  const u = $('identityInput').value.trim(), p = $('loginPassword').value;
+  if (!u || !p) return showErr('Isi username dan password terlebih dahulu.');
+  btn.disabled = true; $('btnLabel').textContent = 'Memvalidasi Kredensial...';
   try {
-    const r = await api('/auth/login', { method: 'POST', body: { username: d.u, password: d.p } });
+    const r = await api('/auth/login', { method: 'POST', body: { username: u, password: p, peran: $('roleDropdown').value.toUpperCase() } });
     // Peran tanpa halaman (HOME di api.js) ditolak dulu, supaya tidak masuk ke halaman yang belum ada.
     if (!HOME[r.user.role]) return showErr('Halaman untuk peran ini belum tersedia. Hubungi admin sekolah.');
+    if ($('rememberMe').checked) localStorage.setItem('ingat', JSON.stringify({ u, r: $('roleDropdown').value })); else localStorage.removeItem('ingat');
     simpanSesi(r.token, r.user);
     const q = next ? '?next=' + encodeURIComponent(next) : '';
     if (r.user.mustChangePassword) return pergi(urlHalaman('ganti-password.html') + q);
     pergi(next ? urlHalaman(next) : homeUrl(r.user.role));
   } catch (x) { showErr(errText(x)); }
+  finally { btn.disabled = false; $('btnLabel').textContent = 'Masuk ke Dashboard'; }
 };
-</script></body></html>
+</script>
+</body></html>

@@ -16,6 +16,15 @@
 <label class="text-sm font-semibold">Terlambat sebanyak<input name="ambangTerlambat" type="number" min="1" max="100" class="inp mt-1" required></label>
 <label class="text-sm font-semibold">Alpa sebanyak<input name="ambangAlpa" type="number" min="1" max="100" class="inp mt-1" required></label>
 </div>
+<p class="text-sm font-bold text-gray-500 mt-2">Keamanan absen QR</p>
+<div class="grid gap-4 sm:grid-cols-2">
+<label class="text-sm font-semibold sm:col-span-2">Wajibkan siswa berada di sekolah saat absen<select name="lokasiWajib" class="inp mt-1"><option value="false">Tidak</option><option value="true">Ya</option></select><span class="text-xs font-normal text-gray-500">Hanya berlaku untuk absen QR. Izin dan sakit tetap bisa diajukan dari mana saja.</span></label>
+<label class="text-sm font-semibold">Lintang sekolah (latitude)<input name="sekolahLat" type="number" step="any" class="inp mt-1" placeholder="-5.1477"></label>
+<label class="text-sm font-semibold">Bujur sekolah (longitude)<input name="sekolahLng" type="number" step="any" class="inp mt-1" placeholder="119.4327"></label>
+<div class="sm:col-span-2 flex flex-wrap items-center gap-3"><button type="button" class="btn" id="gps"><span class="ms">my_location</span>Pakai lokasi saya sekarang</button><span id="gpsInfo" class="text-xs text-gray-500">Buka halaman ini dari perangkat yang sedang berada di sekolah, lalu tekan tombol ini. Bisa juga salin koordinat dari Google Maps (klik kanan pada lokasi sekolah).</span></div>
+<label class="text-sm font-semibold">Radius yang diizinkan (meter)<input name="radiusMeter" type="number" min="20" max="2000" class="inp mt-1" required><span class="text-xs font-normal text-gray-500">20-2000. Sarankan 100-200 m agar lapangan dan gedung tercakup dan galat GPS tertampung.</span></label>
+<label class="text-sm font-semibold">Satu HP hanya untuk satu siswa<select name="perangkatTunggal" class="inp mt-1"><option value="false">Tidak</option><option value="true">Ya</option></select><span class="text-xs font-normal text-gray-500">HP terikat ke akun pada absen QR pertama. Ganti HP: wali kelas atau admin mereset di Rekap, pada detail siswa.</span></label>
+</div>
 <p id="er" class="text-sm text-red-600 hidden"></p>
 <div><button class="btn btn-p">Simpan Pengaturan</button></div></form></div>
 <script src="../assets/js/api.js"></script>
@@ -23,11 +32,20 @@
 <script src="../assets/js/layout.js"></script>
 <script>
 const fm = document.getElementById('fm'), er = document.getElementById('er');
-const NUM = ['toleransiMenit', 'durasiSesiMenit', 'ambangKehadiran', 'ambangTerlambat', 'ambangAlpa'], BOOL = ['lampiranSakitWajib', 'lampiranIzinWajib'], KEYS = [...NUM, ...BOOL, 'zonaWaktu'];
-(async () => { try { const v = await api('/pengaturan'); KEYS.forEach(k => { fm.elements[k].value = String(v[k]); }); } catch (e) { toast(errText(e)); } })();
+const NUM = ['toleransiMenit', 'durasiSesiMenit', 'ambangKehadiran', 'ambangTerlambat', 'ambangAlpa', 'radiusMeter'], BOOL = ['lampiranSakitWajib', 'lampiranIzinWajib', 'lokasiWajib', 'perangkatTunggal'], FLT = ['sekolahLat', 'sekolahLng'], KEYS = [...NUM, ...BOOL, 'zonaWaktu'];
+(async () => { try { const v = await api('/pengaturan'); KEYS.forEach(k => { fm.elements[k].value = String(v[k]); }); FLT.forEach(k => { fm.elements[k].value = v[k] === null ? '' : String(v[k]); }); } catch (e) { toast(errText(e)); } })();
 fm.onsubmit = async e => {
   e.preventDefault(); er.classList.add('hidden'); const d = new FormData(fm), body = { zonaWaktu: d.get('zonaWaktu') };
-  NUM.forEach(k => { body[k] = +d.get(k); }); BOOL.forEach(k => { body[k] = d.get(k) === 'true'; });
+  NUM.forEach(k => { body[k] = +d.get(k); }); BOOL.forEach(k => { body[k] = d.get(k) === 'true'; }); FLT.forEach(k => { body[k] = d.get(k) === '' ? null : +d.get(k); });
   try { await api('/pengaturan', { method: 'PUT', body }); toast('Pengaturan disimpan'); } catch (x) { er.textContent = errText(x); er.classList.remove('hidden'); }
+};
+document.getElementById('gps').onclick = () => {
+  const info = document.getElementById('gpsInfo');
+  if (!navigator.geolocation) { info.textContent = 'Browser ini tidak mendukung lokasi.'; return; }
+  info.textContent = 'Mengambil lokasi...';
+  navigator.geolocation.getCurrentPosition(p => {
+    fm.elements.sekolahLat.value = p.coords.latitude.toFixed(6); fm.elements.sekolahLng.value = p.coords.longitude.toFixed(6);
+    info.textContent = `Lokasi terisi (galat sekitar ${Math.round(p.coords.accuracy)} m). Periksa lalu tekan Simpan Pengaturan.`;
+  }, () => { info.textContent = 'Lokasi tidak bisa diambil. Izinkan akses lokasi di browser, atau isi koordinat manual.'; }, { enableHighAccuracy: true, timeout: 15000 });
 };
 </script></body></html>

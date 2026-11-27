@@ -7,6 +7,8 @@ import { ambilPengaturan } from '../lib/pengaturan.js';
 import { waktuSekolah, tglDate, keMenit } from '../lib/waktu.js';
 import { kodeValid, sesiAktif } from '../lib/sesi.js';
 import { ambilPeriode } from '../lib/periode.js';
+import { periksaLokasi } from '../lib/lokasi.js';
+import { periksaPerangkat } from '../lib/perangkat.js';
 import { hitung, whereSesi, MIN_SESI_PERSEN, alasanPerhatian } from '../lib/rekap.js';
 
 /** Endpoint khusus SISWA: hanya data milik sendiri. */
@@ -30,6 +32,15 @@ saya.get('/jadwal-hari-ini', wrap(async (req, res) => {
     return { jadwalId: j.id, mapel: j.mapel.nama, guru: j.guru.nama, jamMulai: j.jamMulai, jamSelesai: j.jamSelesai, ruang: j.ruang, sesiId: s?.id || null,
       status: k ? k.status : !s ? 'BELUM_DIBUKA' : aktif ? 'AKTIF' : 'DITUTUP', waktuAbsen: k?.waktuAbsen || null, bisaAbsen: aktif && !k };
   }) });
+}));
+
+// Jadwal pelajaran satu minggu untuk kelas siswa (tahun ajaran aktif).
+saya.get('/jadwal', wrap(async (req, res) => {
+  const siswa = await profil(req.user);
+  const kelas = siswa.kelasId ? await prisma.kelas.findUnique({ where: { id: siswa.kelasId }, select: { nama: true, tahunAjaran: { select: { aktif: true } } } }) : null;
+  if (!kelas || !kelas.tahunAjaran.aktif) return res.json({ kelas: kelas ? kelas.nama : null, data: [] });
+  const rows = await prisma.jadwal.findMany({ where: { kelasId: siswa.kelasId }, include: { mapel: true, guru: true }, orderBy: [{ jamMulai: 'asc' }, { id: 'asc' }] });
+  res.json({ kelas: kelas.nama, data: rows.map(j => ({ hari: j.hari, jamMulai: j.jamMulai, jamSelesai: j.jamSelesai, mapel: j.mapel.nama, guru: j.guru.nama, ruang: j.ruang })) });
 }));
 
 // Riwayat kehadiran milik sendiri per sesi mapel. ?dari=YYYY-MM-DD&sampai=YYYY-MM-DD&page=&limit=
@@ -79,10 +90,14 @@ absen.post('/', auth, roles('SISWA'), batas, wrap(async (req, res) => {
   const tampil = k => ({ status: k.status, waktuAbsen: k.waktuAbsen, sumber: k.sumber, mapel: sesi.jadwal.mapel.nama, jamMulai: sesi.jadwal.jamMulai });
   if (sudah) return res.status(409).json({ message: 'Anda sudah tercatat pada sesi ini', kehadiran: tampil(sudah) });
 
+  // Keamanan absen QR (diatur admin): posisi dalam radius sekolah, dan satu akun satu perangkat. Izin/sakit lewat /pengajuan, tidak diperiksa di sini.
+  const lokasi = periksaLokasi(peng, req.body);
+  await periksaPerangkat(siswa, peng, req.body?.perangkat);
+
   // Waktu dari server (bukan perangkat siswa), dibandingkan dengan jam mulai + toleransi di zona waktu sekolah
   const now = new Date(), terlambat = waktuSekolah(peng.zonaWaktu, now).menit > keMenit(sesi.jadwal.jamMulai) + peng.toleransiMenit;
   try {
-    const k = await prisma.kehadiran.create({ data: { sesiId, siswaId: siswa.id, status: terlambat ? 'TERLAMBAT' : 'HADIR', waktuAbsen: now, sumber: 'QR' } });
+    const k = await prisma.kehadiran.create({ data: { sesiId, siswaId: siswa.id, status: terlambat ? 'TERLAMBAT' : 'HADIR', waktuAbsen: now, sumber: 'QR', jarakMeter: lokasi ? lokasi.jarak : null } });
     res.status(201).json(tampil(k));
   } catch (e) { // dua permintaan serentak: unik (sesiId, siswaId) menjamin hanya satu catatan
     if (e.code !== 'P2002') throw e;

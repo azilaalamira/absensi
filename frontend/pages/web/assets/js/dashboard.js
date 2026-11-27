@@ -1,6 +1,6 @@
 /* Dashboard monitoring kehadiran (admin, wali kelas, kepala sekolah). Wadah: <div id="dash">.
-   Dimuat setelah api.js, ui.js, absensi.js, layout.js, koreksi.js dan Chart.js. Data diambil dari /dashboard/* dan /sesi/:id.
-   Angka tren dan perbandingan hanya dari sesi yang sudah ditutup; angka "hari ini" ikut sesi yang sedang berjalan. */
+   Dimuat setelah api.js, ui.js, absensi.js, layout.js, koreksi.js, (pengajuan.js untuk admin dan guru) dan Chart.js. Gaya: dashboard.css.
+   Data dari /dashboard/* dan /sesi/:id. Angka tren dan perbandingan hanya dari sesi yang sudah ditutup; angka "hari ini" ikut sesi yang sedang berjalan. */
 const WARNA_STATUS = { hadir: '#16A34A', terlambat: '#F97316', izin: '#2563EB', sakit: '#9333EA', alpa: '#DC2626' };
 const ALASAN_PERHATIAN = {
   PERSEN_RENDAH: a => `Kehadiran di bawah ${a.kehadiran}%`,
@@ -10,6 +10,7 @@ const ALASAN_PERHATIAN = {
 const KEADAAN_LABEL = { BELUM_DIBUKA: 'Belum dibuka', DIBUKA: 'Sesi aktif', DITUTUP: 'Sesi ditutup', TIDAK_DIBUKA: 'Tidak dibuka' };
 const KEADAAN_WARNA = { DIBUKA: 'DIBUKA', TIDAK_DIBUKA: 'ALPA' };
 const persenTeks = p => (p === null || p === undefined ? '-' : p + '%');
+const inisial = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
 
 /** opsi: { rekapUrl, pengajuanUrl } -> tautan relatif ke halaman rekap dan pengajuan milik peran ini (pengajuanUrl kosong untuk kepala sekolah). */
 function mulaiDashboard({ rekapUrl, pengajuanUrl }) {
@@ -18,69 +19,98 @@ function mulaiDashboard({ rekapUrl, pengajuanUrl }) {
   const bolehKoreksi = user.role !== 'KEPSEK', adalahGuru = user.role === 'GURU';
   const $ = s => root.querySelector(s), grafik = {};
   const bulanIni = new Date().toLocaleDateString('sv-SE').slice(0, 7);
-  let zona = '', kelasId = '', per = 'hari', hariPerhatian = 30, bulan = bulanIni, tandaHari = '', hariIni = null;
+  let zona = '', kelasId = '', per = 'hari', hariPerhatian = 30, bulan = bulanIni, tandaHari = '', pengRows = [];
 
   root.innerHTML = `
-    <div class="flex flex-wrap items-end gap-3 mb-4">
-      <label class="text-sm font-semibold">Kelas<select id="kf" class="inp mt-1" style="min-width:210px"><option value="">${adalahGuru ? 'Semua kelas perwalian' : 'Semua kelas'}</option></select></label>
-      <button type="button" class="btn" id="mu"><span class="ms">refresh</span>Muat ulang</button><span id="upd" class="text-xs text-gray-400"></span>
-    </div>
-    <div id="kosong" class="hidden card p-6 text-center text-gray-500"></div>
+    <div class="flex items-center justify-between gap-3 mb-3"><div id="kp" class="d-pills" style="min-width:0"></div>
+      <div class="flex items-center gap-2 flex-none"><span id="upd" class="text-xs text-gray-400 hidden sm:inline"></span><button type="button" class="btn" id="mu" title="Muat ulang"><span class="ms">refresh</span></button></div></div>
+    <div id="kosong" class="hidden d-kosong"></div>
     <div id="isi">
-      <div id="lib" class="hidden card p-3 mb-4 bg-blue-50 border-blue-200 text-blue-800 text-sm"></div>
-      <div id="ring" class="flex flex-wrap gap-2 mb-3"></div>
-      <div id="info" class="flex flex-wrap gap-2 mb-6 text-sm"></div>
-      <h2 class="text-lg font-extrabold mb-2">Hari ini per kelas</h2>
-      <div id="kls" class="grid gap-3 mb-8" style="grid-template-columns:minmax(0,1fr)"><div class="card p-6 text-center text-gray-400">Memuat...</div></div>
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-2"><h2 class="text-lg font-extrabold">Tren kehadiran</h2>
-        <select id="per" class="inp" style="max-width:170px" aria-label="Per"><option value="hari">Per hari (14 hari)</option><option value="minggu">Per minggu (8 minggu)</option><option value="bulan">Per bulan (12 bulan)</option></select></div>
-      <div class="card p-4 mb-8"><div id="tren"></div></div>
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-2"><h2 class="text-lg font-extrabold">Perbandingan antar kelas</h2>
-        <input id="bl" type="month" class="inp" style="max-width:190px" aria-label="Bulan"></div>
-      <div class="card p-4 mb-8"><div id="band"></div></div>
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-2"><h2 class="text-lg font-extrabold">Siswa yang perlu perhatian</h2>
-        <select id="hp" class="inp" style="max-width:170px" aria-label="Rentang"><option value="7">7 hari terakhir</option><option value="14">14 hari terakhir</option><option value="30" selected>30 hari terakhir</option><option value="60">60 hari terakhir</option><option value="90">90 hari terakhir</option></select></div>
-      <p id="ap" class="text-xs text-gray-500 mb-2"></p>
-      <div class="card overflow-x-auto"><table class="tbl"><thead><tr><th>Siswa</th><th>Kelas</th><th>Kehadiran</th><th>Terlambat</th><th>Alpa</th><th>Alasan</th></tr></thead><tbody id="pp"><tr><td colspan="6" class="text-center text-gray-400 py-8">Memuat...</td></tr></tbody></table></div>
+      <div id="lib" class="hidden d-info mb-3"></div>
+      <div id="stat" class="d-stats"></div>
+      <div id="warn" class="mt-3"></div>
+      ${pengajuanUrl ? `<div class="d-sec"><h2>Validasi Pengajuan <span id="pn" class="d-badge hidden"></span></h2><a class="tt" href="${pengajuanUrl}">Lihat Semua</a></div><div id="pv" class="d-grid2"></div>` : ''}
+      <div class="d-sec"><h2>Presensi hari ini per kelas</h2></div>
+      <div id="kls" class="grid gap-3" style="grid-template-columns:minmax(0,1fr)"><div class="d-kosong">Memuat...</div></div>
+      <div class="d-grid2" style="margin-top:28px;align-items:start">
+        <div><div class="d-hd mb-2"><h2 class="text-lg font-extrabold">Tren kehadiran</h2><div id="pp2" class="d-pills"><button type="button" class="d-pill on" data-p="hari">Harian</button><button type="button" class="d-pill" data-p="minggu">Mingguan</button><button type="button" class="d-pill" data-p="bulan">Bulanan</button></div></div>
+          <div class="d-kartu"><div id="tren"></div></div></div>
+        <div><div class="d-hd mb-2"><h2 class="text-lg font-extrabold">Perbandingan antar kelas</h2><input id="bl" type="month" class="inp" style="max-width:170px" aria-label="Bulan"></div>
+          <div class="d-kartu"><div id="band"></div></div></div>
+      </div>
+      <div class="d-sec"><h2><span class="ms t-merah">warning</span>Siswa perlu perhatian</h2>
+        <select id="hp" class="inp" style="max-width:160px" aria-label="Rentang"><option value="7">7 hari</option><option value="14">14 hari</option><option value="30" selected>30 hari</option><option value="60">60 hari</option><option value="90">90 hari</option></select></div>
+      <p id="ap" class="text-xs text-gray-500 mb-3"></p>
+      <div id="pp" class="d-grid2"><div class="d-kosong">Memuat...</div></div>
     </div>`;
   $('#bl').value = bulan;
 
   const jam = iso => fmtJam(iso, zona);
   const galat = (el, e) => { el.innerHTML = `<p class="text-center text-red-600 py-6">${esc(errText(e))}</p>`; };
   const rekapLink = (kelas, siswa) => `${rekapUrl}?kelas=${kelas}${siswa ? '&siswa=' + siswa : ''}`;
+  const waktuUpd = () => { $('#upd').textContent = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); };
+  const stat = (lb, big, sub, ikon, warna, tebal) => `<div class="d-stat"><div class="lb">${lb}</div><span class="chip c-${warna}"><span class="ms">${ikon}</span></span><div class="big ${tebal || ''}">${big}</div><div class="sub">${sub}</div></div>`;
+  const segBar = r => { const t = r.hadir + r.terlambat + r.izin + r.sakit + r.alpa + (r.belum || 0) || 1;
+    return `<div class="d-bar" title="Hadir, terlambat, izin, sakit, alpa, belum absen">${[['hadir', r.hadir], ['terlambat', r.terlambat], ['izin', r.izin], ['sakit', r.sakit], ['alpa', r.alpa]].map(([k, n]) => `<i style="width:${n / t * 100}%;background:${WARNA_STATUS[k]}"></i>`).join('')}</div>`; };
 
   /* ---------- Hari ini ---------- */
   function gambarHari(d) {
     const s = d.ringkasan;
     $('#lib').classList.toggle('hidden', !d.hariLibur);
     $('#lib').textContent = d.hariLibur ? `${fmtHariPanjang(d.tanggal)} adalah hari libur (${d.hariLibur}). Tidak ada sesi absensi hari ini.` : '';
-    $('#ring').innerHTML = [['HADIR', s.hadir], ['TERLAMBAT', s.terlambat], ['IZIN', s.izin], ['SAKIT', s.sakit], ['ALPA', s.alpa], ['BELUM', s.belum]]
-      .map(([k, n]) => `<div class="cnt st ${k === 'BELUM' ? '' : 'st-' + k}">${n}<small>${esc(STATUS_LABEL[k])}</small></div>`).join('')
-      + `<div class="cnt st" style="background:#fff;border:1px solid #E2E8F0;color:#1F2937">${persenTeks(s.persen)}<small>Kehadiran hari ini</small></div>`;
-    $('#info').innerHTML = `<span class="st st-AKTIF">${d.sesiAktif} sesi aktif</span>`
-      + (d.sesiTidakDibuka ? `<span class="st st-ALPA">${d.sesiTidakDibuka} sesi tidak dibuka guru</span>` : '')
-      + (pengajuanUrl && d.pengajuanTertunda !== null ? `<a class="st st-MENUNGGU" href="${pengajuanUrl}" style="text-decoration:none">${d.pengajuanTertunda} pengajuan izin/sakit menunggu</a>` : '');
+    $('#stat').innerHTML =
+      stat('Kehadiran hari ini', persenTeks(s.persen), `${s.hadir} hadir &middot; ${s.terlambat} terlambat`, 'how_to_reg', 'hijau', 't-hijau')
+      + stat('Izin &amp; sakit', s.izin + s.sakit, `${s.izin} izin &middot; ${s.sakit} sakit`, 'medical_services', 'biru')
+      + stat('Alpa', s.alpa, `${s.belum} belum absen`, 'person_off', s.alpa ? 'merah' : 'hijau', s.alpa ? 't-merah' : '')
+      + stat('Sesi absensi', d.sesiAktif, `sesi sedang aktif${d.sesiTidakDibuka ? ` &middot; <b class="t-merah">${d.sesiTidakDibuka} tidak dibuka</b>` : ''}`, 'qr_code_2', 'oranye');
+    $('#warn').innerHTML = d.sesiTidakDibuka ? `<div class="d-warn"><span class="ic"><span class="ms">priority_high</span></span><div><div class="kk">PERINGATAN PRESENSI</div>
+      <p class="font-bold">${d.sesiTidakDibuka} sesi mapel belum dibuka oleh guru</p><p class="text-sm text-gray-600">Siswa pada sesi itu akan tercatat Alpa bila sesi tidak dibuka sampai jamnya berakhir.</p></div></div>` : '';
     $('#kls').innerHTML = d.kelas.length ? d.kelas.map(k => {
       const r = k.ringkasan;
-      return `<div class="card p-4"><div class="flex flex-wrap items-center justify-between gap-2">
-        <div><a class="font-extrabold" href="${rekapLink(k.id)}">${esc(k.nama)}</a> <span class="text-xs text-gray-500">${k.jumlahSiswa} siswa</span></div>
-        <div class="flex flex-wrap items-center gap-1">${[['HADIR', r.hadir], ['TERLAMBAT', r.terlambat], ['IZIN', r.izin], ['SAKIT', r.sakit], ['ALPA', r.alpa]].map(([x, n]) => `<span class="st st-${x}">${n} ${esc(STATUS_LABEL[x])}</span>`).join('')}
-        ${r.belum ? `<span class="st">${r.belum} belum absen</span>` : ''}<b class="ml-2">${persenTeks(r.persen)}</b></div></div>
-        <div class="overflow-x-auto mt-3"><table class="tbl"><thead><tr><th>Jam</th><th>Mata pelajaran</th><th>Keadaan</th><th>H</th><th>T</th><th>I</th><th>S</th><th>A</th><th>Belum</th><th></th></tr></thead><tbody>
-        ${k.sesi.map(j => `<tr><td class="whitespace-nowrap">${esc(j.jamMulai)}-${esc(j.jamSelesai)}</td><td><b>${esc(j.mapel)}</b><br><span class="text-xs text-gray-500">${esc(j.guru)}</span></td>
-          <td><span class="st st-${esc(KEADAAN_WARNA[j.keadaan] || '')}">${esc(KEADAAN_LABEL[j.keadaan] || j.keadaan)}</span></td>
-          ${['hadir', 'terlambat', 'izin', 'sakit', 'alpa', 'belum'].map(x => `<td>${j[x] === null ? '<span class="text-gray-300">-</span>' : j[x]}</td>`).join('')}
-          <td>${j.sesiId ? `<button type="button" class="btn" data-sesi="${j.sesiId}">Detail</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="10" class="text-center text-gray-400 py-4">Tidak ada jadwal hari ini.</td></tr>'}
-        </tbody></table></div></div>`;
-    }).join('') : `<div class="card p-6 text-center text-gray-400">${d.hariLibur ? 'Hari libur.' : 'Tidak ada kelas atau jadwal untuk ditampilkan hari ini.'}</div>`;
-    $('#upd').textContent = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      return `<div class="d-kartu"><div class="d-hd"><div><a class="nm" href="${rekapLink(k.id)}">${esc(k.nama)}</a><div class="text-xs text-gray-500">${k.jumlahSiswa} siswa${r.belum ? ` &middot; ${r.belum} belum absen` : ''}</div></div>
+        <div class="pc ${r.persen !== null && r.persen < 80 ? 't-merah' : 't-hijau'}">${persenTeks(r.persen)}</div></div>
+        <div class="mt-3">${segBar(r)}</div>
+        <div class="d-mini mt-2">${[['HADIR', r.hadir], ['TERLAMBAT', r.terlambat], ['IZIN', r.izin], ['SAKIT', r.sakit], ['ALPA', r.alpa]].map(([x, n]) => `<span class="st-${x}">${n} ${esc(STATUS_LABEL[x])}</span>`).join('')}</div>
+        <div class="d-sesi">${k.sesi.map(j => `<div class="d-ses"><span class="jm">${esc(j.jamMulai)}-${esc(j.jamSelesai)}</span>
+          <div class="mp"><b>${esc(j.mapel)}</b><span>${esc(j.guru)}</span></div>
+          <span class="st st-${esc(KEADAAN_WARNA[j.keadaan] || '')}">${esc(KEADAAN_LABEL[j.keadaan] || j.keadaan)}</span>
+          ${j.hadir === null ? '' : `<span class="text-xs text-gray-500 whitespace-nowrap">H ${j.hadir} &middot; T ${j.terlambat} &middot; I ${j.izin} &middot; S ${j.sakit} &middot; A ${j.alpa}${j.belum ? ` &middot; <b>${j.belum} belum</b>` : ''}</span>`}
+          ${j.sesiId ? `<button type="button" class="btn" data-sesi="${j.sesiId}">Detail</button>` : ''}</div>`).join('') || '<p class="text-sm text-gray-400 text-center py-3">Tidak ada jadwal hari ini.</p>'}</div></div>`;
+    }).join('') : `<div class="d-kosong">${d.hariLibur ? 'Hari libur.' : 'Tidak ada kelas atau jadwal untuk ditampilkan hari ini.'}</div>`;
+    waktuUpd();
   }
   async function muatHari(diam) {
     try {
       const d = await api('/dashboard/hari-ini' + (kelasId ? '?kelasId=' + kelasId : '')), t = JSON.stringify(d);
-      hariIni = d; if (diam && t === tandaHari) { $('#upd').textContent = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); return; }
+      if (diam && t === tandaHari) { waktuUpd(); return; }
       tandaHari = t; gambarHari(d);
     } catch (e) { if (!diam) galat($('#kls'), e); }
+  }
+
+  /* ---------- Validasi pengajuan izin/sakit (admin dan wali kelas) ---------- */
+  async function muatPengajuan(diam) {
+    if (!pengajuanUrl) return;
+    try {
+      const r = await api('/pengajuan?status=MENUNGGU&limit=4' + (kelasId ? '&kelasId=' + kelasId : '')), t = JSON.stringify(r);
+      if (diam && t === $('#pv').dataset.t) return;
+      $('#pv').dataset.t = t; pengRows = r.data;
+      const total = r.meta ? r.meta.total : r.data.length; $('#pn').textContent = total + ' menunggu'; $('#pn').classList.toggle('hidden', !total);
+      $('#pv').innerHTML = r.data.length ? r.data.map(p => `<div class="d-kartu"><div class="flex items-start gap-3"><span class="d-av">${esc(inisial(p.siswa.nama))}</span>
+        <div class="min-w-0 flex-1"><div class="flex items-start justify-between gap-2"><b>${esc(p.siswa.nama)}</b>${lencanaJenis(p.jenis)}</div>
+        <div class="text-xs text-gray-500">NIS ${esc(p.siswa.nis)}${p.siswa.kelas ? ' &middot; ' + esc(p.siswa.kelas.nama) : ''} &middot; ${fmtTanggal(p.tanggalMulai)}</div>
+        <p class="text-sm mt-1" style="overflow-wrap:anywhere">${esc(p.alasan)}</p></div></div>
+        ${p.lampiran.length ? `<div class="d-lamp">${tombolLampiran(p)}</div>` : ''}
+        <div class="d-aksi"><button type="button" class="d-btn-t" data-pa="tolak" data-id="${p.id}">Tolak</button><button type="button" class="d-btn-s" data-pa="setujui" data-id="${p.id}">Setujui</button></div></div>`).join('')
+        : '<div class="d-kosong" style="grid-column:1/-1">Tidak ada pengajuan yang menunggu.</div>';
+    } catch (e) { if (!diam) galat($('#pv'), e); }
+  }
+  async function prosesPengajuan(id, aksi, tb) {
+    if (aksi === 'tolak' && !confirm('Tolak pengajuan ini?')) return;
+    const kotak = tb.closest('.d-aksi'); kotak.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    try {
+      await api(`/pengajuan/${id}/${aksi}`, { method: 'POST', body: {} });
+      toast(aksi === 'setujui' ? 'Pengajuan disetujui' : 'Pengajuan ditolak'); tandaHari = ''; muatPengajuan(); muatHari();
+    } catch (e) { toast(errText(e)); kotak.querySelectorAll('button').forEach(b => { b.disabled = false; }); }
   }
 
   /* ---------- Grafik ---------- */
@@ -101,41 +131,40 @@ function mulaiDashboard({ rekapUrl, pengajuanUrl }) {
       const r = await api(`/dashboard/tren?per=${per}${kelasId ? '&kelasId=' + kelasId : ''}`);
       if (!r.seri.length) { el.innerHTML = '<p class="text-center text-gray-400 py-10">Belum ada data sesi yang ditutup pada periode ini.</p>'; return; }
       if (!window.Chart) { el.innerHTML = tabelCadangan('Periode', r.seri.map(x => ({ ...x, nama: labelTren(x.label) }))); return; }
-      wadahGrafik('tren', 280);
+      wadahGrafik('tren', 260);
       buatGrafik('tren', { type: 'line',
-        data: { labels: r.seri.map(x => labelTren(x.label)), datasets: [{ label: 'Kehadiran (%)', data: r.seri.map(x => x.persen), borderColor: WARNA_STATUS.hadir, backgroundColor: 'rgba(22,163,74,.12)', fill: true, tension: .25, spanGaps: true, pointRadius: 3 }] },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' } } }, plugins: { legend: { display: false },
+        data: { labels: r.seri.map(x => labelTren(x.label)), datasets: [{ label: 'Kehadiran (%)', data: r.seri.map(x => x.persen), borderColor: WARNA_STATUS.hadir, backgroundColor: 'rgba(22,163,74,.12)', fill: true, tension: .3, spanGaps: true, pointRadius: 4, pointBackgroundColor: '#fff', pointBorderWidth: 2 }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' } }, x: { grid: { display: false } } }, plugins: { legend: { display: false },
           tooltip: { callbacks: { label: c => 'Kehadiran: ' + persenTeks(c.parsed.y), afterLabel: c => ringkasTip(r.seri[c.dataIndex]) } } } } });
       $('#c-tren').setAttribute('aria-label', 'Grafik garis persentase kehadiran per ' + per);
     } catch (e) { galat(el, e); }
   }
+  /* Perbandingan antar kelas: batang kemajuan (bukan grafik), merah bila di bawah ambang yang diatur admin. */
   async function muatBanding() {
     const el = $('#band');
     try {
       const r = await api('/dashboard/perbandingan?bulan=' + bulan);
       if (!r.kelas.length) { el.innerHTML = '<p class="text-center text-gray-400 py-10">Belum ada data sesi yang ditutup pada bulan ini.</p>'; return; }
-      if (!window.Chart) { el.innerHTML = tabelCadangan('Kelas', r.kelas); return; }
-      wadahGrafik('band', Math.max(220, r.kelas.length * 34 + 70));
-      buatGrafik('band', { type: 'bar',
-        data: { labels: r.kelas.map(k => k.nama), datasets: [{ label: 'Kehadiran (%)', data: r.kelas.map(k => k.persen), backgroundColor: r.kelas.map(k => k.dibawahAmbang ? WARNA_STATUS.alpa : WARNA_STATUS.hadir), borderRadius: 6 }] },
-        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { min: 0, max: 100, ticks: { callback: v => v + '%' } } }, plugins: { legend: { display: false },
-          tooltip: { callbacks: { label: c => 'Kehadiran: ' + persenTeks(c.parsed.x), afterLabel: c => ringkasTip(r.kelas[c.dataIndex]) } } } } });
-      $('#c-band').setAttribute('aria-label', 'Grafik batang persentase kehadiran per kelas');
-      el.insertAdjacentHTML('beforeend', `<p class="text-xs text-gray-500 mt-2"><span style="color:${WARNA_STATUS.alpa}">&#9632;</span> Merah: di bawah ambang ${r.ambang}%. <span style="color:${WARNA_STATUS.hadir}">&#9632;</span> Hijau: memenuhi ambang.</p>`);
+      el.innerHTML = `<div class="d-rank">${r.kelas.map(k => `<div><div class="r1"><a href="${rekapLink(k.id || '')}" style="color:inherit;text-decoration:none">${esc(k.nama)}</a><span class="${k.dibawahAmbang ? 't-merah' : 't-hijau'}">${persenTeks(k.persen)}</span></div>
+        <div class="d-bar"><i style="width:${k.persen || 0}%;background:${k.dibawahAmbang ? WARNA_STATUS.alpa : WARNA_STATUS.hadir}"></i></div>
+        <div class="r2">${k.hadir} hadir &middot; ${k.terlambat} terlambat &middot; ${k.izin + k.sakit} izin/sakit &middot; ${k.alpa} alpa</div></div>`).join('')}</div>
+        <p class="text-xs text-gray-500 mt-3">Merah: di bawah ambang ${r.ambang}%.</p>`;
     } catch (e) { galat(el, e); }
   }
 
-  /* ---------- Perlu perhatian ---------- */
+  /* ---------- Perlu perhatian (peringatan dini) ---------- */
   async function muatPerhatian() {
     try {
       const r = await api(`/dashboard/perlu-perhatian?hari=${hariPerhatian}&limit=50${kelasId ? '&kelasId=' + kelasId : ''}`);
       $('#ap').textContent = `Periode ${fmtTanggal(r.periode.dari)} sampai ${fmtTanggal(r.periode.sampai)}. Ambang diatur admin: kehadiran di bawah ${r.ambang.kehadiran}%, terlambat ${r.ambang.terlambat}x, alpa ${r.ambang.alpa}x.`;
-      $('#pp').innerHTML = r.siswa.length ? r.siswa.map(s => `<tr>
-        <td><a class="font-bold" href="${rekapLink(s.kelas ? s.kelas.id : '', s.id)}">${esc(s.nama)}</a><br><span class="text-xs text-gray-500">${esc(s.nis)}</span></td>
-        <td>${s.kelas ? esc(s.kelas.nama) : '-'}</td><td class="font-bold">${persenTeks(s.persen)}</td><td>${s.terlambat}</td><td>${s.alpa}</td>
-        <td class="flex flex-wrap gap-1">${s.alasan.map(a => `<span class="st st-ALPA">${esc((ALASAN_PERHATIAN[a] || (() => a))(r.ambang))}</span>`).join('')}</td></tr>`).join('')
-        : '<tr><td colspan="6" class="text-center text-gray-400 py-8">Tidak ada siswa yang perlu perhatian pada periode ini.</td></tr>';
-    } catch (e) { $('#pp').innerHTML = `<tr><td colspan="6" class="text-center text-red-600 py-8">${esc(errText(e))}</td></tr>`; }
+      $('#pp').innerHTML = r.siswa.length ? r.siswa.map(s => { const kritis = s.alasan.length >= 2;
+        return `<div class="d-item"><span class="d-av">${esc(inisial(s.nama))}</span><div class="isi"><div class="flex items-start justify-between gap-2"><a class="nm" href="${rekapLink(s.kelas ? s.kelas.id : '', s.id)}" style="text-decoration:none">${esc(s.nama)}</a>
+          <span class="d-lvl ${kritis ? 'l-kritis' : 'l-peringatan'}">${kritis ? 'Kritis' : 'Peringatan'}</span></div>
+          <div class="sb">${s.kelas ? esc(s.kelas.nama) + ' &middot; ' : ''}NIS ${esc(s.nis)}</div>
+          <div class="d-mini mt-2"><span class="c-hijau">Hadir ${persenTeks(s.persen)}</span><span class="c-oranye">${s.terlambat}x terlambat</span><span class="c-merah">${s.alpa}x alpa</span></div>
+          <div class="text-xs text-red-700 mt-2">${s.alasan.map(a => esc((ALASAN_PERHATIAN[a] || (() => a))(r.ambang))).join(' &middot; ')}</div></div></div>`; }).join('')
+        : '<div class="d-kosong" style="grid-column:1/-1">Tidak ada siswa yang perlu perhatian pada periode ini.</div>';
+    } catch (e) { galat($('#pp'), e); }
   }
 
   /* ---------- Detail sesi (siapa yang belum absen) + koreksi ---------- */
@@ -171,26 +200,34 @@ function mulaiDashboard({ rekapUrl, pengajuanUrl }) {
   }
 
   /* ---------- Pemasangan ---------- */
+  const tandaiPill = (kotak, attr, nilai) => kotak.querySelectorAll('.d-pill').forEach(b => b.classList.toggle('on', b.dataset[attr] === String(nilai)));
   $('#kls').onclick = e => { const b = e.target.closest('button[data-sesi]'); if (b) detailSesi(+b.dataset.sesi); };
-  $('#kf').onchange = e => { kelasId = e.target.value; tandaHari = ''; muatSemua(); };
+  $('#kp').onclick = e => { const b = e.target.closest('.d-pill'); if (!b) return; kelasId = b.dataset.k; tandaiPill($('#kp'), 'k', kelasId); tandaHari = ''; muatSemua(); };
   $('#mu').onclick = () => { tandaHari = ''; muatSemua(); };
-  $('#per').onchange = e => { per = e.target.value; muatTren(); };
+  $('#pp2').onclick = e => { const b = e.target.closest('.d-pill'); if (!b) return; per = b.dataset.p; tandaiPill($('#pp2'), 'p', per); muatTren(); };
   $('#bl').onchange = e => { if (e.target.value) { bulan = e.target.value; muatBanding(); } };
   $('#hp').onchange = e => { hariPerhatian = +e.target.value; muatPerhatian(); };
-  const muatSemua = () => { muatHari(); muatTren(); muatBanding(); muatPerhatian(); };
+  if (pengajuanUrl) $('#pv').onclick = e => {
+    if (klikLampiran(e, id => pengRows.find(x => x.id === id))) return;
+    const b = e.target.closest('button[data-pa]'); if (b) prosesPengajuan(+b.dataset.id, b.dataset.pa, b);
+  };
+  const muatSemua = () => { muatHari(); muatPengajuan(); muatTren(); muatBanding(); muatPerhatian(); };
+  const pill = (k, t, on) => `<button type="button" class="d-pill ${on ? 'on' : ''}" data-k="${k}">${esc(t)}</button>`;
 
   (async () => {
     try { zona = (await api('/pengaturan')).zonaWaktu || ''; } catch (e) { /* jam memakai zona perangkat */ }
+    $('#kp').innerHTML = pill('', adalahGuru ? 'Semua kelas perwalian' : 'Semua kelas', true);
     try {
       const k = await api('/rekap/kelas-saya'), daftar = adalahGuru ? k.data.filter(x => x.wali) : k.data;
       if (adalahGuru && !daftar.length) {
-        $('#isi').classList.add('hidden'); $('#kf').closest('label').classList.add('hidden'); $('#mu').classList.add('hidden');
+        $('#isi').classList.add('hidden'); $('#kp').classList.add('hidden'); $('#mu').classList.add('hidden');
         $('#kosong').classList.remove('hidden'); $('#kosong').textContent = 'Dashboard ini menampilkan kelas yang Anda walikan. Anda belum menjadi wali kelas, jadi belum ada yang ditampilkan.';
         return;
       }
-      $('#kf').insertAdjacentHTML('beforeend', daftar.map(x => `<option value="${x.id}">${esc(x.nama)}</option>`).join(''));
+      if (daftar.length > 1 || !adalahGuru) $('#kp').insertAdjacentHTML('beforeend', daftar.map(x => pill(x.id, x.nama)).join(''));
+      else $('#kp').classList.add('hidden');
     } catch (e) { /* filter kelas tidak tersedia; dashboard tetap tampil untuk semua kelas dalam lingkup */ }
     muatSemua();
-    setInterval(() => { if (!document.hidden && !document.querySelector('dialog[open]')) muatHari(true); }, 20000);
+    setInterval(() => { if (!document.hidden && !document.querySelector('dialog[open]')) { muatHari(true); muatPengajuan(true); } }, 20000);
   })();
 }

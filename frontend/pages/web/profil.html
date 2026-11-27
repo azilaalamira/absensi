@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Profil Saya - SIHADIR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/app.css" />
+    <link rel="stylesheet" href="assets/css/absensi.css" />
+    <link rel="stylesheet" href="assets/css/dashboard.css" />
+  </head>
+  <body>
+    <div
+      id="page"
+      data-roles="ADMIN,GURU,KEPSEK,SISWA"
+      data-title="Profil Saya"
+      data-desc="Data akun Anda, kelas atau perwalian, dan pengaturan keamanan."
+    >
+      <div id="pf" style="max-width: 760px">
+        <div class="d-kosong">Memuat...</div>
+      </div>
+    </div>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/ui.js"></script>
+    <script src="assets/js/layout.js"></script>
+    <script>
+      (async () => {
+        const user = getUser();
+        if (!user || !localStorage.getItem("token")) return;
+        const $ = (id) => document.getElementById(id);
+        const ROLE = {
+          ADMIN: "Administrator",
+          GURU: "Guru",
+          KEPSEK: "Kepala Sekolah",
+          SISWA: "Siswa",
+        };
+        const ini = String(user.name || "?")
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((x) => x[0])
+          .join("")
+          .toUpperCase();
+        let me = {};
+        try {
+          me = await api("/auth/me");
+        } catch (e) {}
+        const baris = [
+          ["Nama", esc(me.nama || user.name)],
+          ["Username", esc(me.username || "-")],
+          ["Peran", ROLE[user.role] || user.role],
+        ];
+        if (user.role === "SISWA") {
+          try {
+            const j = await api("/saya/jadwal");
+            baris.push(["Kelas", esc(j.kelas || "-")]);
+          } catch (e) {}
+        }
+        if (user.role === "GURU") {
+          try {
+            const k = await api("/rekap/kelas-saya"),
+              w = k.data.filter((x) => x.wali);
+            baris.push([
+              "Wali kelas",
+              w.length
+                ? w.map((x) => esc(x.nama)).join(", ")
+                : "Bukan wali kelas",
+            ]);
+          } catch (e) {}
+        }
+        try {
+          const t = (await api("/tahun-ajaran?limit=100")).data.find(
+            (x) => x.aktif,
+          );
+          if (t)
+            baris.push([
+              "Tahun ajaran aktif",
+              `${esc(t.nama)} &middot; ${t.semester === "GANJIL" ? "Ganjil" : "Genap"}`,
+            ]);
+        } catch (e) {}
+        $("pf").innerHTML =
+          `<div class="d-kartu"><div class="flex items-center gap-4"><span class="d-av" style="width:64px;height:64px;font-size:22px;background:#DCFCE7;color:#15803D">${esc(ini)}</span>
+      <div><div class="text-xl font-extrabold">${esc(user.name)}</div><span class="st st-HADIR mt-1">${ROLE[user.role] || ""}</span></div></div>
+    <dl class="mt-5" style="display:grid;gap:0">${baris.map(([k, v]) => `<div class="flex justify-between gap-4 py-3 border-t border-gray-100 text-sm"><dt class="text-gray-500">${k}</dt><dd class="font-semibold text-right">${v}</dd></div>`).join("")}</dl></div>
+    <div class="d-kartu mt-4"><div class="d-hd"><div><b class="text-lg">Keamanan akun</b><p class="text-sm text-gray-500 mt-1">Ganti password secara berkala. Setelah diganti, perangkat lain otomatis keluar.</p></div>
+      <a class="btn btn-p" href="ganti-password.html" style="text-decoration:none"><span class="ms">lock_reset</span>Ganti password</a></div></div>
+    <div class="d-kartu mt-4"><div class="d-hd"><div><b class="text-lg">Keluar dari akun</b><p class="text-sm text-gray-500 mt-1">Gunakan bila memakai perangkat bersama.</p></div>
+      <button type="button" class="btn" id="kl"><span class="ms">logout</span>Keluar</button></div></div>`;
+        $("kl").onclick = () => document.getElementById("lo").click();
+      })();
+    </script>
+  </body>
+</html>

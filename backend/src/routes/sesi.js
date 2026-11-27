@@ -46,6 +46,15 @@ sesi.get('/hari-ini', wrap(async (req, res) => {
     jamMulai: j.jamMulai, jamSelesai: j.jamSelesai, ruang: j.ruang, sesi: ringkasSesi(j.sesi[0], peng.durasiSesiMenit) || null })) });
 }));
 
+// Jadwal mengajar satu minggu (tahun ajaran aktif). GURU: yang diampu. ADMIN/KEPSEK: semua (?kelasId=).
+sesi.get('/jadwal-minggu', wrap(async (req, res) => {
+  const g = await guruSaya(req.user), kelasId = parseInt(req.query.kelasId) || undefined;
+  if (req.user.role === 'GURU' && !g) return res.json({ data: [] });
+  const rows = await prisma.jadwal.findMany({ where: { kelas: { tahunAjaran: { aktif: true } }, ...(kelasId && { kelasId }), ...(g && { guruId: g.id }) },
+    include: { kelas: true, mapel: true }, orderBy: [{ jamMulai: 'asc' }, { id: 'asc' }] });
+  res.json({ data: rows.map(j => ({ hari: j.hari, jamMulai: j.jamMulai, jamSelesai: j.jamSelesai, mapel: j.mapel.nama, kelas: j.kelas.nama, ruang: j.ruang })) });
+}));
+
 // Buka sesi untuk jadwal hari ini (idempotent selama sesi masih aktif). Siswa dengan izin/sakit disetujui langsung terisi.
 sesi.post('/buka', wrap(async (req, res) => {
   const { jadwalId } = parse({ jadwalId: 'i' }, req.body);

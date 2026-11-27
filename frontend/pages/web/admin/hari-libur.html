@@ -1,12 +1,41 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hari Libur - EduPresensi</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/app.css"></head>
-<body><div id="page" data-title="Hari Libur" data-desc="Hari libur dan hari tidak efektif. Sesi absensi tidak dibuat pada tanggal ini."><div id="crud"></div></div>
-<script src="../assets/js/api.js"></script>
-<script src="../assets/js/ui.js"></script>
-<script src="../assets/js/layout.js"></script>
-<script src="../assets/js/crud.js"></script>
-<script>createCrud({path:'hari-libur',title:'Hari Libur',
- columns:[{key:'tanggal',label:'Tanggal',date:1},{key:'keterangan',label:'Keterangan'}],
- fields:[{key:'tanggal',label:'Tanggal',type:'date'},{key:'keterangan',label:'Keterangan'}]})</script></body></html>
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hari Libur - SIHADIR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/app.css" />
+  </head>
+  <body>
+    <div
+      id="page"
+      data-title="Hari Libur"
+      data-desc="Hari libur dan hari tidak efektif. Sesi absensi tidak dibuat pada tanggal ini."
+    >
+      <div id="crud"></div>
+    </div>
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/ui.js"></script>
+    <script src="../assets/js/layout.js"></script>
+    <script src="../assets/js/crud.js"></script>
+    <script>
+      createCrud({
+        path: "hari-libur",
+        title: "Hari Libur",
+        columns: [
+          { key: "tanggal", label: "Tanggal", date: 1 },
+          { key: "keterangan", label: "Keterangan" },
+        ],
+        fields: [
+          { key: "tanggal", label: "Tanggal", type: "date" },
+          { key: "keterangan", label: "Keterangan" },
+        ],
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Beranda Guru - SIHADIR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/app.css" />
+    <link rel="stylesheet" href="../assets/css/absensi.css" />
+    <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  </head>
+  <body>
+    <div
+      id="page"
+      data-roles="GURU"
+      data-title="Beranda Guru"
+      data-desc="Jadwal mengajar hari ini, sesi absensi, dan izin atau sakit siswa yang perlu diproses."
+    >
+      <div id="stat" class="d-stats"></div>
+      <div id="wali" class="mt-4"></div>
+      <div class="d-sec"><h2>Menu cepat</h2></div>
+      <div class="d-menu">
+        <a class="d-mn p" href="sesi.html"
+          ><div class="chip"><span class="ms">qr_code_2</span></div>
+          <b>Buka Sesi Absensi</b><small>Tampilkan QR untuk kelas</small></a
+        >
+        <a class="d-mn" href="pengajuan.html"
+          ><div class="chip c-biru">
+            <span class="ms">medical_services</span>
+          </div>
+          <b>Izin &amp; Sakit</b
+          ><small id="mp">Pengajuan siswa kelas perwalian</small></a
+        >
+        <a class="d-mn" href="dashboard-kelas.html"
+          ><div class="chip c-hijau"><span class="ms">dashboard</span></div>
+          <b>Dashboard Kelas</b><small>Kehadiran kelas perwalian</small></a
+        >
+        <a class="d-mn" href="rekap-kelas.html"
+          ><div class="chip c-ungu"><span class="ms">table_chart</span></div>
+          <b>Rekap &amp; Ekspor</b><small>Unduh rekap ke Excel</small></a
+        >
+        <a class="d-mn" href="jadwal.html"
+          ><div class="chip c-oranye">
+            <span class="ms">calendar_month</span>
+          </div>
+          <b>Jadwal Mengajar</b><small>Satu minggu penuh</small></a
+        >
+        <a class="d-mn" href="../profil.html"
+          ><div class="chip" style="background: #f1f5f9; color: #475569">
+            <span class="ms">account_circle</span>
+          </div>
+          <b>Profil Saya</b><small>Akun dan password</small></a
+        >
+      </div>
+      <div class="d-sec">
+        <h2>Jadwal mengajar hari ini</h2>
+        <a class="tt" href="jadwal.html">Jadwal mingguan</a>
+      </div>
+      <div
+        id="jd"
+        class="grid gap-3"
+        style="grid-template-columns: minmax(0, 1fr)"
+      >
+        <div class="d-kosong">Memuat...</div>
+      </div>
+    </div>
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/ui.js"></script>
+    <script src="../assets/js/absensi.js"></script>
+    <script src="../assets/js/layout.js"></script>
+    <script>
+      (async () => {
+        const user = getUser();
+        if (!user || user.role !== "GURU" || !localStorage.getItem("token"))
+          return;
+        const $ = (id) => document.getElementById(id);
+        const persen = (p) => (p === null || p === undefined ? "-" : p + "%");
+        const stat = (lb, big, sub, ik, w, t) =>
+          `<div class="d-stat"><div class="lb">${lb}</div><span class="chip c-${w}"><span class="ms">${ik}</span></span><div class="big ${t || ""}">${big}</div><div class="sub">${sub}</div></div>`;
+        const [jd, peng, kls] = await Promise.all([
+          api("/sesi/hari-ini").catch((e) => ({ galat: e })),
+          api("/pengajuan?status=MENUNGGU&limit=1").catch(() => null),
+          api("/rekap/kelas-saya").catch(() => ({ data: [] })),
+        ]);
+        if (jd.galat) {
+          $("jd").innerHTML =
+            `<p class="text-red-600 text-sm">${esc(errText(jd.galat))}</p>`;
+          return;
+        }
+        const d = jd.data,
+          aktif = d.filter((j) => j.sesi && j.sesi.aktif).length,
+          selesai = d.filter(
+            (j) => j.sesi && j.sesi.status === "DITUTUP",
+          ).length;
+        const menunggu = peng && peng.meta ? peng.meta.total : null;
+        $("stat").innerHTML =
+          stat(
+            "Jam mengajar hari ini",
+            d.length,
+            jd.hariLibur
+              ? "Hari libur: " + esc(jd.hariLibur)
+              : "sesi terjadwal",
+            "calendar_month",
+            "biru",
+          ) +
+          stat(
+            "Sesi aktif",
+            aktif,
+            "sedang dibuka",
+            "qr_code_2",
+            "oranye",
+            aktif ? "t-oranye" : "",
+          ) +
+          stat(
+            "Sesi selesai",
+            selesai,
+            "sudah ditutup",
+            "task_alt",
+            "hijau",
+            "t-hijau",
+          ) +
+          stat(
+            "Izin &amp; sakit",
+            menunggu === null ? "-" : menunggu,
+            "menunggu persetujuan",
+            "medical_services",
+            menunggu ? "merah" : "ungu",
+            menunggu ? "t-merah" : "",
+          );
+        if (menunggu) $("mp").textContent = menunggu + " pengajuan menunggu";
+        $("jd").innerHTML = jd.hariLibur
+          ? `<div class="d-kosong">Hari libur: ${esc(jd.hariLibur)}.</div>`
+          : d.length
+            ? d
+                .map((j) => {
+                  const s = j.sesi;
+                  const lb =
+                    s && s.aktif
+                      ? '<span class="st st-DIBUKA">Sesi aktif</span>'
+                      : s && s.status === "DITUTUP"
+                        ? '<span class="st">Ditutup</span>'
+                        : '<span class="st st-MENUNGGU">Belum dibuka</span>';
+                  return `<div class="d-ses" style="background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:14px"><span class="jm">${esc(j.jamMulai)}-${esc(j.jamSelesai)}</span><div class="mp"><b>${esc(j.mapel.nama)}</b><span>Kelas ${esc(j.kelas.nama)}${j.ruang ? " &middot; " + esc(j.ruang) : ""}</span></div>${lb}<a class="btn ${(s && s.aktif) || !s ? "btn-p" : ""}" href="sesi.html" style="text-decoration:none">${s ? "Kelola" : "Buka"}</a></div>`;
+                })
+                .join("")
+            : '<div class="d-kosong">Tidak ada jadwal mengajar hari ini.</div>';
+        const wali = kls.data.filter((k) => k.wali);
+        if (wali.length) {
+          const h = await api("/dashboard/hari-ini").catch(() => null),
+            r = h && h.ringkasan;
+          $("wali").innerHTML =
+            `<div class="d-kartu"><div class="d-hd"><div><div class="text-xs font-extrabold text-green-700 tracking-wide">WALI KELAS</div><b class="text-lg">${wali.map((k) => esc(k.nama)).join(", ")}</b></div>
+      <a class="btn btn-p" href="dashboard-kelas.html" style="text-decoration:none">Buka dashboard</a></div>
+      ${r ? `<div class="d-mini mt-3"><span class="c-hijau">${persen(r.persen)} kehadiran hari ini</span><span class="st-HADIR">${r.hadir} hadir</span><span class="st-TERLAMBAT">${r.terlambat} terlambat</span><span class="st-IZIN">${r.izin} izin</span><span class="st-SAKIT">${r.sakit} sakit</span><span class="st-ALPA">${r.alpa} alpa</span></div>` : ""}</div>`;
+        }
+      })();
+    </script>
+  </body>
+</html>
