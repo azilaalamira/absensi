@@ -12,60 +12,161 @@
     <link rel="stylesheet" href="../assets/css/app.css" />
     <link rel="stylesheet" href="../assets/css/absensi.css" />
     <link rel="stylesheet" href="../assets/css/dashboard.css" />
+    <style>
+/* ── Statistik kartu ── */
+.ss{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.ss{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sc{background:#fff;border-radius:18px;padding:16px 16px 14px;box-shadow:0 4px 18px -8px rgba(15,23,42,.18);border-bottom:4px solid var(--w);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sc .lb{font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748B;text-transform:uppercase}.sc .n{font-size:30px;font-weight:800;line-height:1.1;margin-top:6px;color:#0F172A}.sc .sb{font-size:11px;color:#94A3B8;margin-top:2px}
+.sc .ik{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--w);flex:none}.sc .ik .ms{font-size:28px}
+
+/* ── Layout utama: kiri (jadwal, izin, aksi cepat) + kanan (kelas perwalian, perlu perhatian) ── */
+.beranda-top{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start}
+@media(max-width:900px){.beranda-top{grid-template-columns:1fr}}
+.beranda-left{display:flex;flex-direction:column;gap:16px;min-width:0}
+.beranda-right{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+/* ── Kartu jadwal hari ini ── */
+.jadwal-box{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:20px;min-height:270px;display:flex;flex-direction:column;box-shadow:0 2px 12px -4px rgba(15,23,42,.1)}
+.jadwal-box-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.jadwal-box-header h3{font-size:16px;font-weight:800;color:#1f2937;display:flex;align-items:center;gap:8px}
+.jadwal-box-header h3 .ms{font-size:20px;color:#15803d}
+.jadwal-box-header a{font-size:12px;font-weight:700;color:#15803d;text-decoration:none}
+.jadwal-box .d-kosong{flex:1;display:flex;align-items:center;justify-content:center;min-height:170px}
+
+/* Sesi aktif / absen sekarang */
+.sesi-aktif-box{background:linear-gradient(135deg,#f0fdf4,#dcfce7 60%);border:1.5px solid #86efac;border-radius:16px;padding:16px;display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.sesi-aktif-box .sesi-ic{flex:none;width:46px;height:46px;background:#15803d;border-radius:14px;display:grid;place-items:center;color:#fff}
+.sesi-aktif-box .sesi-ic .ms{font-size:26px}
+.sesi-aktif-box .sesi-label{font-size:10px;font-weight:800;letter-spacing:.08em;color:#15803d;text-transform:uppercase;margin-bottom:2px}
+.sesi-aktif-box .sesi-nama{font-size:17px;font-weight:800;color:#14532d;line-height:1.2}
+.sesi-aktif-box .sesi-info{font-size:12px;color:#166534;margin-top:3px}
+.btn-absen-sek{display:inline-flex;align-items:center;gap:6px;background:#15803d;color:#fff;border:0;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;margin-top:12px}
+.btn-absen-sek .ms{font-size:18px}
+
+/* Item jadwal per sesi */
+.sesi-list{display:grid;gap:8px}
+.sesi-item{display:flex;align-items:center;gap:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:11px 13px}
+.sesi-item.aktif{background:#f0fdf4;border-color:#86efac}
+.sesi-ik{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#e2e8f0;color:#64748b}
+.sesi-ik .ms{font-size:19px}
+.sesi-ik.c-hijau{background:#dcfce7;color:#15803d}
+.sesi-ik.c-oranye{background:#ffedd5;color:#c2410c}
+.sesi-ik.c-biru{background:#dbeafe;color:#1d4ed8}
+.sesi-ik.c-ungu{background:#f3e8ff;color:#7e22ce}
+.sesi-ik.c-merah{background:#fee2e2;color:#b91c1c}
+.sesi-nama{font-weight:700;font-size:14px;color:#1f2937;line-height:1.2}
+.sesi-sub{font-size:11px;color:#64748b;margin-top:1px}
+.sesi-badge{margin-left:auto;flex:none}
+
+/* ── Pie chart distribusi ── */
+.pie-box{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:18px 22px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1);display:flex;flex-direction:column;align-items:center}
+.pie-box h3{font-size:13px;font-weight:800;color:#1f2937;text-transform:uppercase;letter-spacing:.05em;margin-bottom:14px;align-self:flex-start}
+.pie-wrap{position:relative;width:170px;height:170px;margin:0 auto 16px}
+.pie-wrap canvas{width:170px!important;height:170px!important}
+.pie-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.pie-pct{font-size:26px;font-weight:800;color:#1f2937;line-height:1}
+.pie-lbl{font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-top:3px}
+.pie-legend{display:grid;gap:10px;width:100%}
+.pie-legend-item{display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.pie-dot{width:11px;height:11px;border-radius:50%;flex:none;margin-right:8px}
+.pie-legend-label{display:flex;align-items:center;color:#374151;font-weight:500}
+.pie-legend-val{font-weight:800;color:#1f2937}
+.pie-ket{font-size:10px;color:#94a3b8;text-align:center;margin-top:14px;line-height:1.5}
+
+/* ── Aksi Cepat (kotak menyatu 2x2 di bawah jadwal) ── */
+.aksi-box{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:20px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1)}
+.aksi-sec-label{font-size:13px;font-weight:800;letter-spacing:.05em;color:#1f2937;text-transform:uppercase;margin-bottom:14px}
+.aksi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.aksi-grid{grid-template-columns:1fr}}
+.aksi-mn{display:flex;align-items:center;gap:12px;text-decoration:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:18px 17px;color:#1f2937;transition:box-shadow .15s,border-color .15s}
+.aksi-mn:hover{box-shadow:0 4px 14px -6px rgba(15,23,42,.18);border-color:#cbd5e1}
+.aksi-mn.p{background:#15803d;border-color:#15803d;color:#fff}
+.aksi-mn .chip{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none}
+.aksi-mn.p .chip{background:rgba(255,255,255,.2);color:#fff}
+.aksi-mn b{display:block;font-size:14px;line-height:1.2}
+.aksi-mn small{display:block;font-size:11.5px;opacity:.75;margin-top:2px}
+
+/* ── Kotak samping (Kehadiran per Mapel & Pengajuan Izin) ── */
+.side-box{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:18px 20px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1)}
+.side-box-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.side-box-header h3{font-size:13px;font-weight:800;letter-spacing:.05em;color:#1f2937;text-transform:uppercase}
+.side-box-header a{font-size:12px;font-weight:700;color:#15803d;text-decoration:none}
+.pm-item{padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0}
+.pm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:#1f2937;margin-bottom:6px}
+.pm-bar{height:6px;border-radius:999px;background:#e2e8f0;overflow:hidden}
+.pm-bar>i{display:block;height:100%;border-radius:999px}
+
+/* ── Tambahan khusus guru ── */
+.beranda-top.satu{grid-template-columns:1fr}
+.donut{position:relative;width:170px;height:170px;border-radius:50%;margin:0 auto 16px}
+.donut .pie-center{inset:24px;background:#fff;border-radius:50%}
+.sesi-item{flex-wrap:wrap}
+.sesi-item .isi{flex:1 1 160px;min-width:0}
+.sesi-item .btn{padding:7px 12px;font-size:13px}
+.jns{flex:none;font-size:11px;font-weight:800;border-radius:999px;padding:3px 10px}
+.pr-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0}
+.pr-av{flex:none;width:34px;height:34px;border-radius:50%;background:#fee2e2;color:#b91c1c;font-weight:800;font-size:12px;display:grid;place-items:center}
+.pr-nm{font-size:13px;font-weight:700;color:#1f2937;line-height:1.25}
+.pr-sb{font-size:11px;color:#64748b;margin-top:1px}
+.pr-al{font-size:11px;color:#b91c1c;margin-top:4px}
+.next-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#f0fdf4,#dcfce7 60%);border:1.5px solid #86efac;border-radius:22px;padding:16px 20px}
+.next-box.biru{background:linear-gradient(135deg,#eff6ff,#dbeafe 60%);border-color:#93c5fd}
+.next-box.biru .sesi-ic{background:#1d4ed8}.next-box.biru .sesi-label{color:#1d4ed8}.next-box.biru .sesi-nama{color:#1e3a8a}.next-box.biru .sesi-info{color:#1e40af}
+.next-box .sesi-ic{flex:none;width:46px;height:46px;background:#15803d;border-radius:14px;display:grid;place-items:center;color:#fff}
+.next-box .sesi-ic .ms{font-size:26px}
+.next-box .sesi-label{font-size:10px;font-weight:800;letter-spacing:.08em;color:#15803d;text-transform:uppercase;margin-bottom:2px}
+.next-box .sesi-nama{font-size:17px;font-weight:800;color:#14532d;line-height:1.2}
+.next-box .sesi-info{font-size:12px;color:#166534;margin-top:3px}
+.next-box .isi{flex:1 1 200px;min-width:0}
+    </style>
   </head>
   <body>
     <div
       id="page"
       data-roles="GURU"
+      data-profil="1"
       data-title="Beranda Guru"
       data-desc="Jadwal mengajar hari ini, sesi absensi, dan izin atau sakit siswa yang perlu diproses."
     >
-      <div id="stat" class="d-stats"></div>
-      <div id="wali" class="mt-4"></div>
-      <div class="d-sec"><h2>Menu cepat</h2></div>
-      <div class="d-menu">
-        <a class="d-mn p" href="sesi.html"
-          ><div class="chip"><span class="ms">qr_code_2</span></div>
-          <b>Buka Sesi Absensi</b><small>Tampilkan QR untuk kelas</small></a
-        >
-        <a class="d-mn" href="pengajuan.html"
-          ><div class="chip c-biru">
-            <span class="ms">medical_services</span>
+      <!-- Statistik -->
+      <div id="st" class="ss"></div>
+
+      <div id="bt" class="beranda-top mt-4">
+        <div class="beranda-left">
+          <!-- Sesi berikutnya / sesi yang sedang aktif -->
+          <div id="nx"></div>
+
+          <!-- Jadwal mengajar hari ini -->
+          <div class="jadwal-box" style="min-height:0">
+            <div class="jadwal-box-header">
+              <h3><span class="ms">calendar_month</span> Jadwal Mengajar Hari Ini</h3>
+              <a href="jadwal.html">Jadwal mingguan &rarr;</a>
+            </div>
+            <div id="jd" class="sesi-list"><div class="d-kosong">Memuat...</div></div>
           </div>
-          <b>Izin &amp; Sakit</b
-          ><small id="mp">Pengajuan siswa kelas perwalian</small></a
-        >
-        <a class="d-mn" href="dashboard-kelas.html"
-          ><div class="chip c-hijau"><span class="ms">dashboard</span></div>
-          <b>Dashboard Kelas</b><small>Kehadiran kelas perwalian</small></a
-        >
-        <a class="d-mn" href="rekap-kelas.html"
-          ><div class="chip c-ungu"><span class="ms">table_chart</span></div>
-          <b>Rekap &amp; Ekspor</b><small>Unduh rekap ke Excel</small></a
-        >
-        <a class="d-mn" href="jadwal.html"
-          ><div class="chip c-oranye">
-            <span class="ms">calendar_month</span>
+
+          <!-- Izin & sakit menunggu (wali kelas) -->
+          <div id="izin"></div>
+
+          <!-- Aksi cepat -->
+          <div class="aksi-box">
+            <div class="aksi-sec-label">Aksi Cepat</div>
+            <div class="aksi-grid">
+              <a class="aksi-mn p" href="sesi.html"><div class="chip"><span class="ms">qr_code_2</span></div><div><b>Buka Sesi Absensi</b><small>Tampilkan QR untuk kelas</small></div></a>
+              <a class="aksi-mn" href="pengajuan.html"><div class="chip c-biru"><span class="ms">medical_services</span></div><div><b>Izin &amp; Sakit</b><small id="mp">Pengajuan siswa kelas perwalian</small></div></a>
+              <a class="aksi-mn" href="dashboard-kelas.html"><div class="chip c-hijau"><span class="ms">dashboard</span></div><div><b>Dashboard Kelas</b><small>Kehadiran kelas perwalian</small></div></a>
+              <a class="aksi-mn" href="rekap-kelas.html"><div class="chip c-ungu"><span class="ms">table_chart</span></div><div><b>Rekap &amp; Ekspor</b><small>Unduh rekap ke Excel</small></div></a>
+            </div>
           </div>
-          <b>Jadwal Mengajar</b><small>Satu minggu penuh</small></a
-        >
-        <a class="d-mn" href="../profil.html"
-          ><div class="chip" style="background: #f1f5f9; color: #475569">
-            <span class="ms">account_circle</span>
-          </div>
-          <b>Profil Saya</b><small>Akun dan password</small></a
-        >
-      </div>
-      <div class="d-sec">
-        <h2>Jadwal mengajar hari ini</h2>
-        <a class="tt" href="jadwal.html">Jadwal mingguan</a>
-      </div>
-      <div
-        id="jd"
-        class="grid gap-3"
-        style="grid-template-columns: minmax(0, 1fr)"
-      >
-        <div class="d-kosong">Memuat...</div>
+        </div>
+
+        <div id="kn" class="beranda-right">
+          <!-- Kehadiran kelas perwalian hari ini -->
+          <div id="pie" class="pie-box" style="display:none"></div>
+          <!-- Siswa perlu perhatian -->
+          <div id="pr" class="side-box" style="display:none"></div>
+        </div>
       </div>
     </div>
     <script src="../assets/js/api.js"></script>
@@ -75,88 +176,148 @@
     <script>
       (async () => {
         const user = getUser();
-        if (!user || user.role !== "GURU" || !localStorage.getItem("token"))
-          return;
+        if (!user || user.role !== "GURU" || !localStorage.getItem("token")) return;
         const $ = (id) => document.getElementById(id);
-        const persen = (p) => (p === null || p === undefined ? "-" : p + "%");
-        const stat = (lb, big, sub, ik, w, t) =>
-          `<div class="d-stat"><div class="lb">${lb}</div><span class="chip c-${w}"><span class="ms">${ik}</span></span><div class="big ${t || ""}">${big}</div><div class="sub">${sub}</div></div>`;
-        const [jd, peng, kls] = await Promise.all([
-          api("/sesi/hari-ini").catch((e) => ({ galat: e })),
-          api("/pengajuan?status=MENUNGGU&limit=1").catch(() => null),
-          api("/rekap/kelas-saya").catch(() => ({ data: [] })),
-        ]);
-        if (jd.galat) {
-          $("jd").innerHTML =
-            `<p class="text-red-600 text-sm">${esc(errText(jd.galat))}</p>`;
-          return;
+        const kartu = (lb, n, sub, ik, w) =>
+          `<div class="sc" style="--w:${w}"><div><div class="lb">${lb}</div><div class="n">${n}</div><div class="sb">${sub}</div></div><div class="ik"><span class="ms">${ik}</span></div></div>`;
+        const jamKeMenit = (s) => { const [h, m] = String(s).split(":"); return +h * 60 + +m; };
+        const WARNA = { IZIN: "background:#DBEAFE;color:#1D4ED8", SAKIT: "background:#F3E8FF;color:#7E22CE" };
+        let jd = null, daftarIzin = [], totalIzin = null, sibuk = false;
+
+        /* ---------- Jadwal hari ini + sesi berikutnya + izin menunggu (dimuat ulang tiap 30 detik) ---------- */
+        async function muat() {
+          const [j, peng] = await Promise.all([
+            api("/sesi/hari-ini").catch((e) => ({ galat: e })),
+            api("/pengajuan?status=MENUNGGU&limit=3").catch(() => null),
+          ]);
+          if (j.galat) { $("jd").innerHTML = `<p class="text-red-600 text-sm">${esc(errText(j.galat))}</p>`; return; }
+          jd = j;
+          daftarIzin = peng && peng.data ? peng.data : [];
+          totalIzin = peng && peng.meta ? peng.meta.total : null;
+          gambar();
         }
-        const d = jd.data,
-          aktif = d.filter((j) => j.sesi && j.sesi.aktif).length,
-          selesai = d.filter(
-            (j) => j.sesi && j.sesi.status === "DITUTUP",
-          ).length;
-        const menunggu = peng && peng.meta ? peng.meta.total : null;
-        $("stat").innerHTML =
-          stat(
-            "Jam mengajar hari ini",
-            d.length,
-            jd.hariLibur
-              ? "Hari libur: " + esc(jd.hariLibur)
-              : "sesi terjadwal",
-            "calendar_month",
-            "biru",
-          ) +
-          stat(
-            "Sesi aktif",
-            aktif,
-            "sedang dibuka",
-            "qr_code_2",
-            "oranye",
-            aktif ? "t-oranye" : "",
-          ) +
-          stat(
-            "Sesi selesai",
-            selesai,
-            "sudah ditutup",
-            "task_alt",
-            "hijau",
-            "t-hijau",
-          ) +
-          stat(
-            "Izin &amp; sakit",
-            menunggu === null ? "-" : menunggu,
-            "menunggu persetujuan",
-            "medical_services",
-            menunggu ? "merah" : "ungu",
-            menunggu ? "t-merah" : "",
-          );
-        if (menunggu) $("mp").textContent = menunggu + " pengajuan menunggu";
-        $("jd").innerHTML = jd.hariLibur
-          ? `<div class="d-kosong">Hari libur: ${esc(jd.hariLibur)}.</div>`
-          : d.length
-            ? d
-                .map((j) => {
-                  const s = j.sesi;
-                  const lb =
-                    s && s.aktif
-                      ? '<span class="st st-DIBUKA">Sesi aktif</span>'
-                      : s && s.status === "DITUTUP"
-                        ? '<span class="st">Ditutup</span>'
-                        : '<span class="st st-MENUNGGU">Belum dibuka</span>';
-                  return `<div class="d-ses" style="background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:14px"><span class="jm">${esc(j.jamMulai)}-${esc(j.jamSelesai)}</span><div class="mp"><b>${esc(j.mapel.nama)}</b><span>Kelas ${esc(j.kelas.nama)}${j.ruang ? " &middot; " + esc(j.ruang) : ""}</span></div>${lb}<a class="btn ${(s && s.aktif) || !s ? "btn-p" : ""}" href="sesi.html" style="text-decoration:none">${s ? "Kelola" : "Buka"}</a></div>`;
-                })
-                .join("")
-            : '<div class="d-kosong">Tidak ada jadwal mengajar hari ini.</div>';
-        const wali = kls.data.filter((k) => k.wali);
-        if (wali.length) {
-          const h = await api("/dashboard/hari-ini").catch(() => null),
-            r = h && h.ringkasan;
-          $("wali").innerHTML =
-            `<div class="d-kartu"><div class="d-hd"><div><div class="text-xs font-extrabold text-green-700 tracking-wide">WALI KELAS</div><b class="text-lg">${wali.map((k) => esc(k.nama)).join(", ")}</b></div>
-      <a class="btn btn-p" href="dashboard-kelas.html" style="text-decoration:none">Buka dashboard</a></div>
-      ${r ? `<div class="d-mini mt-3"><span class="c-hijau">${persen(r.persen)} kehadiran hari ini</span><span class="st-HADIR">${r.hadir} hadir</span><span class="st-TERLAMBAT">${r.terlambat} terlambat</span><span class="st-IZIN">${r.izin} izin</span><span class="st-SAKIT">${r.sakit} sakit</span><span class="st-ALPA">${r.alpa} alpa</span></div>` : ""}</div>`;
+
+        function gambar() {
+          const d = jd.data,
+            aktif = d.filter((x) => x.sesi && x.sesi.aktif).length,
+            selesai = d.filter((x) => x.sesi && x.sesi.status === "DITUTUP").length;
+          $("st").innerHTML =
+            kartu("Jam mengajar hari ini", d.length,
+              jd.hariLibur ? "Hari libur: " + esc(jd.hariLibur) : d.length ? "sesi terjadwal" : "tidak ada jadwal hari ini", "calendar_month", "#3B82F6") +
+            kartu("Sesi aktif", aktif, "sedang dibuka", "qr_code_2", "#F59E0B") +
+            kartu("Sesi selesai", selesai, "sudah ditutup", "task_alt", "#16A34A") +
+            kartu("Izin &amp; sakit", totalIzin === null ? "-" : totalIzin, "menunggu persetujuan", "medical_services", totalIzin ? "#EF4444" : "#8B5CF6");
+          $("mp").textContent = totalIzin ? totalIzin + " pengajuan menunggu" : "Pengajuan siswa kelas perwalian";
+
+          /* sesi berikutnya */
+          const sekarang = new Date(), menitNow = sekarang.getHours() * 60 + sekarang.getMinutes();
+          const sAktif = d.find((x) => x.sesi && x.sesi.aktif);
+          const nxt = sAktif || d.find((x) => !x.sesi && jamKeMenit(x.jamSelesai) > menitNow);
+          if (jd.hariLibur || !nxt) $("nx").innerHTML = "";
+          else {
+            const mulai = jamKeMenit(nxt.jamMulai), sel = mulai - menitNow;
+            const label = sAktif ? "Sesi sedang aktif" : sel > 0 ? "Pelajaran berikutnya" : "Sedang berlangsung, sesi belum dibuka";
+            const info = sAktif ? "QR sedang tampil di layar." : sel > 0 ? (sel >= 60 ? Math.floor(sel / 60) + " jam " + (sel % 60 ? (sel % 60) + " menit" : "") : sel + " menit") + " lagi" : "Segera buka sesi supaya siswa bisa absen.";
+            $("nx").innerHTML = `<div class="next-box ${sAktif || sel <= 0 ? "" : "biru"}"><div class="sesi-ic"><span class="ms">${sAktif ? "qr_code_2" : "schedule"}</span></div>
+              <div class="isi"><div class="sesi-label">${label}</div><div class="sesi-nama">${esc(nxt.mapel.nama)} &middot; ${esc(nxt.kelas.nama)}</div><div class="sesi-info">${esc(nxt.jamMulai)}-${esc(nxt.jamSelesai)}${nxt.ruang ? " &middot; " + esc(nxt.ruang) : ""} &middot; ${info}</div></div>
+              ${sAktif ? `<a class="btn-absen-sek" style="margin-top:0" href="sesi.html?sesi=${nxt.sesi.id}"><span class="ms">qr_code_2</span>Kelola sesi</a>` : `<button class="btn-absen-sek" style="margin-top:0" data-buka="${nxt.jadwalId}"><span class="ms">play_circle</span>Buka sesi</button>`}</div>`;
+          }
+
+          /* daftar jadwal */
+          const baris = (x) => {
+            const s = x.sesi, ak = s && s.aktif, tutup = s && s.status === "DITUTUP";
+            const ik = ak ? ["qr_code_2", "c-hijau"] : tutup ? ["task_alt", ""] : ["schedule", "c-biru"];
+            const lb = ak ? '<span class="st st-DIBUKA">Sesi aktif</span>' : tutup ? '<span class="st">Ditutup</span>' : '<span class="st st-MENUNGGU">Belum dibuka</span>';
+            const tombol = s
+              ? `<a class="btn ${ak ? "btn-p" : ""}" href="sesi.html?sesi=${s.id}" style="text-decoration:none"><span class="ms">${ak ? "qr_code_2" : "fact_check"}</span>${ak ? "Kelola sesi" : "Lihat kehadiran"}</a>`
+              : `<button class="btn btn-p" data-buka="${x.jadwalId}"><span class="ms">play_circle</span>Buka sesi</button>`;
+            return `<div class="sesi-item ${ak ? "aktif" : ""}"><div class="sesi-ik ${ik[1]}"><span class="ms">${ik[0]}</span></div><div class="isi"><div class="sesi-nama">${esc(x.mapel.nama)}</div><div class="sesi-sub">${esc(x.jamMulai)}-${esc(x.jamSelesai)} &middot; Kelas ${esc(x.kelas.nama)}${x.ruang ? " &middot; " + esc(x.ruang) : ""}</div></div>${lb}${tombol}</div>`;
+          };
+          $("jd").innerHTML = jd.hariLibur
+            ? `<div class="d-kosong">Hari libur: ${esc(jd.hariLibur)}. Tidak ada jadwal mengajar.</div>`
+            : d.length ? d.map(baris).join("") : '<div class="d-kosong">Tidak ada jadwal mengajar hari ini.</div>';
+
+          /* izin & sakit menunggu */
+          $("izin").innerHTML = daftarIzin.length
+            ? `<div class="jadwal-box" style="min-height:0"><div class="jadwal-box-header"><h3><span class="ms">medical_services</span> Izin &amp; Sakit Menunggu</h3><a href="pengajuan.html">Lihat semua (${totalIzin}) &rarr;</a></div>
+               <div class="sesi-list">${daftarIzin.map((p) => `<div class="sesi-item"><span class="jns" style="${WARNA[p.jenis] || ""}">${p.jenis === "SAKIT" ? "Sakit" : "Izin"}</span><div class="isi"><div class="sesi-nama">${esc(p.siswa.nama)}</div><div class="sesi-sub">${p.siswa.kelas ? "Kelas " + esc(p.siswa.kelas.nama) + " &middot; " : ""}${esc(p.alasan.length > 70 ? p.alasan.slice(0, 70) + "..." : p.alasan)}</div></div><button class="btn btn-d" data-t="${p.id}">Tolak</button><button class="btn btn-p" data-s="${p.id}">Setujui</button></div>`).join("")}</div></div>`
+            : "";
         }
+
+        /* ---------- Klik: buka sesi / setujui / tolak ---------- */
+        document.getElementById("page").addEventListener("click", async (ev) => {
+          const bk = ev.target.closest("button[data-buka]");
+          if (bk) {
+            bk.disabled = true;
+            try { const s = await api("/sesi/buka", { method: "POST", body: { jadwalId: +bk.dataset.buka } }); location.href = "sesi.html?sesi=" + s.id; }
+            catch (x) { bk.disabled = false; toast(errText(x), "err"); }
+            return;
+          }
+          const tb = ev.target.closest("button[data-s],button[data-t]");
+          if (!tb) return;
+          const aksi = tb.dataset.s ? "setujui" : "tolak", p = daftarIzin.find((x) => x.id === +(tb.dataset.s || tb.dataset.t));
+          if (!p) return;
+          sibuk = true;
+          const dlg = dialogBaru(`<form class="p-6 grid gap-3">
+            <h2 class="text-lg font-extrabold">${aksi === "setujui" ? "Setujui" : "Tolak"} pengajuan ${p.jenis === "SAKIT" ? "sakit" : "izin"}?</h2>
+            <p class="text-sm"><b>${esc(p.siswa.nama)}</b> &middot; NIS ${esc(p.siswa.nis)}${p.siswa.kelas ? " &middot; " + esc(p.siswa.kelas.nama) : ""}</p>
+            <p class="text-sm whitespace-pre-wrap break-words bg-gray-50 rounded-xl p-3" style="max-height:30vh;overflow:auto">${esc(p.alasan)}</p>
+            ${p.lampiran.length ? `<p class="text-sm text-gray-600">Ada ${p.lampiran.length} lampiran. <a class="font-semibold text-green-700" href="pengajuan.html">Buka di halaman Izin &amp; Sakit</a> untuk melihatnya.</p>` : '<p class="text-sm text-gray-400">Tidak ada lampiran.</p>'}
+            <label class="text-sm font-semibold">Catatan untuk siswa (opsional)<textarea name="catatan" class="inp mt-1" rows="2" maxlength="500"></textarea></label>
+            <p class="er text-sm text-red-600 hidden"></p>
+            <div class="flex justify-end gap-2"><button type="button" class="btn" data-b>Batal</button><button type="submit" class="btn ${aksi === "setujui" ? "btn-p" : "btn-d"}">${aksi === "setujui" ? "Ya, setujui" : "Ya, tolak"}</button></div></form>`, 520);
+          dlg.addEventListener("close", () => (sibuk = false));
+          dlg.querySelector("[data-b]").onclick = () => dlg.close();
+          dlg.querySelector("form").onsubmit = async (e) => {
+            e.preventDefault();
+            const f = e.target, er = f.querySelector(".er"), tombol = f.querySelectorAll("button");
+            tombol.forEach((x) => (x.disabled = true)); er.classList.add("hidden");
+            try {
+              await api(`/pengajuan/${p.id}/${aksi}`, { method: "POST", body: { catatan: f.catatan.value.trim() || undefined } });
+              dlg.close(); toast(aksi === "setujui" ? "Pengajuan disetujui" : "Pengajuan ditolak");
+            } catch (x) {
+              if (x.status !== 409) { tombol.forEach((y) => (y.disabled = false)); er.textContent = errText(x); er.classList.remove("hidden"); return; }
+              dlg.close(); toast(errText(x)); // sudah diproses / dibatalkan siswa: cukup segarkan daftar
+            }
+            muat();
+          };
+        });
+
+        /* ---------- Kolom kanan (khusus wali kelas / yang punya siswa perlu perhatian) ---------- */
+        const ALASAN = { PERSEN_RENDAH: "Kehadiran rendah", SERING_TERLAMBAT: "Sering terlambat", ALPA_BERULANG: "Alpa berulang" };
+        const inisial = (n) => String(n).trim().split(/\s+/).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
+        async function muatSamping() {
+          const [kls, hr, pp] = await Promise.all([
+            api("/rekap/kelas-saya").catch(() => ({ data: [] })),
+            api("/dashboard/hari-ini").catch(() => null),
+            api("/dashboard/perlu-perhatian?hari=30&limit=3").catch(() => null),
+          ]);
+          const wali = kls.data.filter((k) => k.wali);
+          if (wali.length && hr && hr.ringkasan) {
+            const r = hr.ringkasan, seg = [["Hadir", r.hadir, "#16a34a"], ["Terlambat", r.terlambat, "#f97316"], ["Izin", r.izin, "#3b82f6"], ["Sakit", r.sakit, "#8b5cf6"], ["Alpa", r.alpa, "#ef4444"]];
+            const tot = seg.reduce((a, x) => a + x[1], 0);
+            let acc = 0;
+            const grad = tot ? seg.map((x) => { const a = (acc / tot) * 100; acc += x[1]; return `${x[2]} ${a}% ${(acc / tot) * 100}%`; }).join(",") : "#e2e8f0 0 100%";
+            $("pie").style.display = "";
+            $("pie").innerHTML = `<h3>Kelas ${wali.map((k) => esc(k.nama)).join(", ")} hari ini</h3>
+              <div class="donut" style="background:conic-gradient(${grad})"><div class="pie-center"><span class="pie-pct">${r.persen === null || r.persen === undefined ? "-" : r.persen + "%"}</span><span class="pie-lbl">Hadir</span></div></div>
+              <div class="pie-legend">${seg.map((x) => `<div class="pie-legend-item"><span class="pie-legend-label"><span class="pie-dot" style="background:${x[2]}"></span>${x[0]}</span><span class="pie-legend-val">${x[1]}</span></div>`).join("")}</div>
+              <p class="pie-ket">${tot ? "Dihitung dari sesi hari ini." : "Belum ada presensi hari ini."} <a href="dashboard-kelas.html" style="color:#15803d;font-weight:700;text-decoration:none">Buka dashboard</a></p>`;
+          }
+          const sw = pp && pp.siswa ? pp.siswa : [];
+          if (wali.length || sw.length) {
+            $("pr").style.display = "";
+            $("pr").innerHTML = `<div class="side-box-header"><h3>Siswa Perlu Perhatian</h3><a href="dashboard-kelas.html">Lihat semua</a></div>
+              <div class="grid gap-2">${sw.length
+                ? sw.map((s) => `<div class="pr-item"><span class="pr-av">${esc(inisial(s.nama))}</span><div class="isi" style="min-width:0"><div class="pr-nm">${esc(s.nama)}</div><div class="pr-sb">${s.kelas ? esc(s.kelas.nama) + " &middot; " : ""}Hadir ${s.persen === null ? "-" : s.persen + "%"} &middot; ${s.terlambat}x terlambat &middot; ${s.alpa}x alpa</div><div class="pr-al">${s.alasan.map((a) => esc(ALASAN[a] || a)).join(" &middot; ")}</div></div></div>`).join("")
+                : '<div class="text-xs text-gray-400 text-center py-4">Tidak ada siswa yang perlu perhatian dalam 30 hari terakhir.</div>'}</div>`;
+          }
+          if (!wali.length && !sw.length) $("bt").classList.add("satu"); // tanpa kolom kanan: kolom kiri melebar penuh
+        }
+
+        await muat();
+        muatSamping();
+        setInterval(() => { if (!document.hidden && !sibuk) muat(); }, 30000);
       })();
     </script>
   </body>

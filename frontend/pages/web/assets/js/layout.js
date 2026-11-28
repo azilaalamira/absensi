@@ -122,9 +122,10 @@
         isiTA(p.tahunAjaran);
       }).catch(e => { document.getElementById('pf-kelas').textContent = 'Data kelas tidak dapat dimuat'; });
     } else if (user.role === 'GURU') {
-      Promise.all([api('/rekap/kelas-saya'), api('/tahun-ajaran?limit=100')]).then(([k, t]) => {
-        const wali = k.data.filter(x => x.wali).map(x => x.nama), ajar = k.data.filter(x => !x.wali).length;
-        document.getElementById('pf-kelas').textContent = (wali.length ? 'Wali Kelas ' + wali.join(', ') : 'Guru Mata Pelajaran') + (ajar ? ` \u2022 Mengajar di ${ajar} kelas${wali.length ? ' lain' : ''}` : '');
+      Promise.all([api('/rekap/kelas-saya'), api('/tahun-ajaran?limit=100'), api('/kelas?limit=200').catch(() => ({ data: [] }))]).then(([k, t, kl]) => {
+        // Sama seperti siswa: "Kelas X-A \u2014 Jurusan" untuk kelas perwalian; guru tanpa perwalian: "Guru Mata Pelajaran".
+        const jur = Object.fromEntries(kl.data.map(x => [x.id, x.jurusan])), wali = k.data.filter(x => x.wali), ajar = k.data.filter(x => !x.wali).length;
+        document.getElementById('pf-kelas').textContent = wali.length ? wali.map(x => `Kelas ${x.nama}${jur[x.id] ? ' \u2014 ' + jur[x.id] : ''}`).join(' \u2022 ') : 'Guru Mata Pelajaran' + (ajar ? ` \u2022 Mengajar di ${ajar} kelas` : '');
         isiTA(t.data.find(x => x.aktif));
       }).catch(e => { document.getElementById('pf-kelas').textContent = 'Data tidak dapat dimuat'; });
     } else {

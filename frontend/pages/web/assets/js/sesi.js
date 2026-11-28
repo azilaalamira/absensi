@@ -189,5 +189,8 @@ async function mulaiSesi({ admin = false } = {}) {
   }
   try { zona = (await api('/pengaturan')).zonaWaktu || zona; } catch (e) {}
   await muatJadwal();
+  // Dari beranda guru: sesi.html?sesi=ID langsung membuka panel sesi tersebut.
+  const qSesi = Number(new URLSearchParams(location.search).get('sesi'));
+  if (qSesi) { history.replaceState(null, '', location.pathname); await pilih(qSesi); }
   setInterval(() => { if (!document.hidden && !sibuk) muatJadwal(); }, 30000); // daftar jadwal ikut diperbarui (mis. sesi ditutup otomatis)
 }

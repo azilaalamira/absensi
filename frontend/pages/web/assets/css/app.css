@@ -11,6 +11,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th{background:
 dialog{border:0;border-radius:16px;padding:0;width:min(520px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.2)}dialog::backdrop{background:rgba(15,23,42,.45)}
 .bdg-y{background:#FEF9C3;color:#A16207}.bdg-b{background:#DBEAFE;color:#1D4ED8}.bdg-r{background:#FEE2E2;color:#B91C1C}
 .chip{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border-radius:12px;font-size:13px;font-weight:700;background:#fff;border:1px solid #e5e7eb}
+/* Kotak ikon (.chip yang hanya berisi satu ikon): tanpa padding/gap bawaan chip teks agar ikon tepat di tengah */
+.chip:has(>.ms:only-child){padding:0;gap:0;justify-content:center}
 .sandi{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
 @media print{body>*:not(dialog.kredensial){display:none!important}dialog.kredensial{position:static!important;width:100%!important;box-shadow:none!important;max-height:none!important}.no-print{display:none!important}}
 [hidden]{display:none!important}
