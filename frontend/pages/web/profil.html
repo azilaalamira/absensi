@@ -8,7 +8,7 @@
 .pf-head-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
 </style></head>
 <body><div id="page" data-roles="ADMIN,GURU,KEPSEK,SISWA" data-title="Profil Saya" data-desc="Data akun Anda, kelas atau perwalian, dan pengaturan keamanan.">
-<div id="pf" class="grid gap-6 lg:grid-cols-12 items-start"><div class="d-kosong lg:col-span-12">Memuat...</div></div>
+<div id="pf" class="grid gap-6 lg:grid-cols-12 items-stretch"><div class="d-kosong lg:col-span-12">Memuat...</div></div>
 </div>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/ui.js"></script>
@@ -25,12 +25,28 @@
     ['alternate_email', 'Username', esc(me.username || '-')],
     ['verified_user', 'Peran', ROLE[user.role] || user.role],
   ];
-  if (user.role === 'SISWA') { try { const j = await api('/saya/jadwal'); baris.push(['school', 'Kelas', esc(j.kelas || '-')]); } catch (e) {} }
-  if (user.role === 'GURU') { try { const k = await api('/rekap/kelas-saya'), w = k.data.filter(x => x.wali); baris.push(['school', 'Wali Kelas', w.length ? w.map(x => esc(x.nama)).join(', ') : 'Bukan wali kelas']); } catch (e) {} }
-  try { const t = (await api('/tahun-ajaran?limit=100')).data.find(x => x.aktif); if (t) baris.push(['calendar_month', 'Tahun Ajaran Aktif', `${esc(t.nama)} &middot; ${t.semester === 'GANJIL' ? 'Ganjil' : 'Genap'}`]); } catch (e) {}
+  // Kartu info di samping Informasi Akun: Info Akademik (siswa) atau Info Mengajar (guru).
+  let akad = null; // { judul, sub, ikon, baris: [[ikon, label, nilai]] }
+  const smtTeks = ta => ta ? (ta.semester === 'GANJIL' ? 'Ganjil' : 'Genap') : null;
+  if (user.role === 'SISWA') { try { const p = await api('/saya/profil');
+    akad = { judul: 'Info Akademik', sub: 'Kelas dan semester Anda saat ini', ikon: 'school', baris: [
+      ['groups', 'Kelas', p.kelas?.nama], ['workspace_premium', 'Jurusan', p.kelas?.jurusan], ['calendar_month', 'Semester', smtTeks(p.tahunAjaran)],
+      ['event', 'Tahun Ajaran', p.tahunAjaran?.nama], ['person', 'Wali Kelas', p.kelas?.waliKelas]] }; } catch (e) {} }
+  if (user.role === 'GURU') { try {
+    const [k, j, tl] = await Promise.all([api('/rekap/kelas-saya'), api('/sesi/jadwal-minggu').catch(() => ({ data: [] })), api('/tahun-ajaran?limit=100').catch(() => ({ data: [] }))]);
+    const uniq = a => [...new Set(a)], wali = k.data.filter(x => x.wali).map(x => x.nama), ta = tl.data.find(x => x.aktif);
+    akad = { judul: 'Info Mengajar', sub: 'Perwalian dan jadwal mengajar Anda', ikon: 'school', baris: [
+      ['groups', 'Wali Kelas', wali.length ? wali.join(', ') : 'Bukan wali kelas'], ['class', 'Kelas Diajar', uniq(j.data.map(x => x.kelas)).join(', ') || null],
+      ['menu_book', 'Mata Pelajaran', uniq(j.data.map(x => x.mapel)).join(', ') || null], ['calendar_month', 'Semester', smtTeks(ta)], ['event', 'Tahun Ajaran', ta?.nama]] }; } catch (e) {} }
+  if (user.role === 'ADMIN' || user.role === 'KEPSEK') { try {
+    const [k, s, g, tl] = await Promise.all([api('/rekap/kelas-saya'), api('/siswa?limit=1'), api('/guru?limit=1'), api('/tahun-ajaran?limit=100')]);
+    const ta = tl.data.find(x => x.aktif);
+    akad = { judul: 'Info Sekolah', sub: 'Ringkasan tahun ajaran aktif', ikon: 'apartment', baris: [
+      ['event', 'Tahun Ajaran', ta?.nama], ['calendar_month', 'Semester', smtTeks(ta)], ['class', 'Jumlah Kelas', String(k.data.length)],
+      ['groups', 'Jumlah Siswa', String(s.meta?.total ?? '-')], ['badge', 'Jumlah Guru', String(g.meta?.total ?? '-')]] }; } catch (e) {} }
 
   $('pf').innerHTML = `
-    <section class="pf-card lg:col-span-7">
+    <section class="pf-card ${akad ? 'lg:col-span-6' : 'lg:col-span-12'}">
       <div class="pf-head">
         <span class="pf-head-ic bg-green-100 text-green-700"><span class="ms">person</span></span>
         <div>
@@ -61,8 +77,23 @@
       </div>
     </section>
 
-    <div class="lg:col-span-5 grid gap-6">
-      <section class="pf-card">
+    ${akad ? `<section class="pf-card lg:col-span-6 flex flex-col">
+      <div class="pf-head">
+        <span class="pf-head-ic bg-amber-100 text-amber-700"><span class="ms">${akad.ikon}</span></span>
+        <div>
+          <h2 class="text-base font-extrabold text-gray-900">${akad.judul}</h2>
+          <p class="text-xs text-gray-500">${akad.sub}</p>
+        </div>
+      </div>
+      <div class="p-4 grid gap-2 flex-1" style="grid-auto-rows:1fr">${akad.baris.map(([ik, k, v]) => `
+        <div class="flex items-center justify-between gap-4 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-100 text-sm">
+          <dt class="flex items-center gap-2 text-gray-500 font-medium shrink-0"><span class="ms text-slate-400" style="font-size:18px">${ik}</span>${k}</dt>
+          <dd class="font-bold text-gray-900 text-right">${v ? esc(v) : '-'}</dd>
+        </div>`).join('')}
+      </div>
+    </section>` : ''}
+
+      <section class="pf-card lg:col-span-12">
         <div class="pf-head">
           <span class="pf-head-ic bg-blue-100 text-blue-700"><span class="ms">lock</span></span>
           <div>
@@ -71,39 +102,23 @@
           </div>
         </div>
         <div class="p-5">
-          <div id="kb" class="grid gap-3">
-            <p class="text-sm text-gray-600">Disarankan mengganti password secara berkala. Setelah password diganti, sesi di perangkat lain otomatis keluar.</p>
-            <button type="button" class="btn btn-p w-full justify-center py-2.5 rounded-xl" id="bp"><span class="ms">lock_reset</span>Ganti Password</button>
+          <div id="kb" class="flex items-center justify-between gap-4 flex-wrap">
+            <p class="text-sm text-gray-600 flex-1" style="min-width:240px">Disarankan mengganti password secara berkala. Setelah password diganti, sesi di perangkat lain otomatis keluar.</p>
+            <button type="button" class="btn btn-p justify-center py-2.5 px-5 rounded-xl" id="bp"><span class="ms">lock_reset</span>Ganti Password</button>
           </div>
-          <form id="fp" class="grid gap-3.5" style="display:none" autocomplete="off">
+          <form id="fp" class="grid gap-3.5 md:grid-cols-3 items-end" style="display:none" autocomplete="off">
             ${[['lama', 'Password saat ini', 'current-password'], ['baru', 'Password baru (minimal 8 karakter)', 'new-password'], ['ulang', 'Ulangi password baru', 'new-password']].map(([n, l, ac]) =>
               `<label class="text-xs font-bold text-gray-700">${l}<span class="relative block mt-1"><input name="${n}" type="password" class="inp rounded-xl" style="padding-right:44px" autocomplete="${ac}" required>
                 <button type="button" data-mata tabindex="-1" aria-label="Tampilkan password" class="absolute inset-y-0 right-0 px-3 text-gray-400 hover:text-gray-600"><span class="ms" style="font-size:20px">visibility</span></button></span></label>`).join('')}
-            <p id="fe" class="text-xs text-red-600" style="display:none"></p>
-            <div class="flex gap-2 pt-1">
-              <button class="btn btn-p flex-1 justify-center py-2.5 rounded-xl" id="fs"><span class="ms">check</span>Simpan</button>
+            <p id="fe" class="text-xs text-red-600 md:col-span-3" style="display:none"></p>
+            <div class="flex gap-2 pt-1 md:col-span-3 md:justify-end">
+              <button class="btn btn-p justify-center py-2.5 px-6 rounded-xl" id="fs"><span class="ms">check</span>Simpan</button>
               <button type="button" class="btn rounded-xl" id="fb">Batal</button>
             </div>
           </form>
         </div>
       </section>
-
-      <section class="pf-card">
-        <div class="pf-head">
-          <span class="pf-head-ic bg-red-100 text-red-600"><span class="ms">logout</span></span>
-          <div>
-            <h2 class="text-base font-extrabold text-gray-900">Keluar dari Akun</h2>
-            <p class="text-xs text-gray-500">Akhiri sesi pada perangkat ini</p>
-          </div>
-        </div>
-        <div class="p-5 grid gap-3">
-          <p class="text-sm text-gray-600">Gunakan tombol ini bila Anda membuka akun di perangkat bersama atau komputer sekolah.</p>
-          <button type="button" class="btn btn-d w-full justify-center py-2.5 rounded-xl border-red-200 hover:bg-red-50" id="kl"><span class="ms">logout</span>Keluar Sekarang</button>
-        </div>
-      </section>
-    </div>`;
-
-  $('kl').onclick = () => document.getElementById('lo').click();
+`;
 
   // Ganti password langsung di halaman ini (tanpa pindah halaman)
   document.querySelectorAll('[data-mata]').forEach(bt => bt.onclick = () => { const i = bt.parentElement.querySelector('input'), s = i.type === 'password'; i.type = s ? 'text' : 'password'; bt.firstElementChild.textContent = s ? 'visibility_off' : 'visibility'; });

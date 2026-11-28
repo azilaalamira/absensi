@@ -26,12 +26,14 @@
       ['Monitoring', [['kepsek/dashboard-sekolah.html', 'Dashboard Sekolah', 'dashboard'], ['kepsek/rekap-sekolah.html', 'Rekap & Ekspor', 'table_chart'], ['kepsek/peringatan.html', 'Peringatan Dini', 'warning']]]],
   };
   const siswa = user.role === 'SISWA';
-  if (siswa) document.head.insertAdjacentHTML('beforeend', '<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@500&display=swap" rel="stylesheet">');
+  // Tampilan sidebar bertumpuk (logo di atas, tanpa header desktop, tombol Keluar di bawah nama): semua peran.
+  const tumpuk = true;
+  if (tumpuk) document.head.insertAdjacentHTML('beforeend', '<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@500&display=swap" rel="stylesheet">');
   const LABEL = { ADMIN: 'Panel Admin', GURU: 'Panel Guru', SISWA: 'Panel Siswa', KEPSEK: 'Panel Kepala Sekolah' };
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const cur = location.pathname.split('/').slice(-2).join('/');
-  const links = (NAV[user.role] || []).map(([g, items]) => (siswa ? '' : `<p class="sb-grp px-3 pt-4 pb-1 text-xs font-bold uppercase text-gray-400">${g}</p>`) +
-    items.map(([href, label, icon]) => `<a href="${urlHalaman(href)}" title="${h(label)}" class="flex items-center gap-3 px-3 ${siswa ? 'py-2.5' : 'py-2'} rounded-xl text-sm font-semibold ${cur.endsWith(href) ? 'bg-green-100 text-green-700' : 'text-gray-600 hover:bg-gray-100'}"><span class="ms shrink-0">${icon}</span><span class="sb-txt truncate">${label}</span></a>`).join('')).join('');
+  const links = (NAV[user.role] || []).map(([g, items]) =>
+    items.map(([href, label, icon]) => `<a href="${urlHalaman(href)}" title="${h(label)}" class="flex items-center gap-3 px-3 ${tumpuk ? 'py-2.5' : 'py-2'} rounded-xl text-sm font-semibold ${cur.endsWith(href) ? 'bg-green-100 text-green-700' : 'text-gray-600 hover:bg-gray-100'}"><span class="ms shrink-0">${icon}</span><span class="sb-txt truncate">${label}</span></a>`).join('')).join('');
 
   const LOGO_LOKAL = urlHalaman('assets/images/logo-smkn7.png'), LOGO_CADANGAN = 'https://lh3.googleusercontent.com/aida-public/AB6AXuBOSXFqjxT6hD8IN1X0AvL6cShtxTrQ6RZCr4GQ7Bl5qCg31GfoB4N8HY6MEBJaKnbclNuV1KUbPGtuby-7dggwD9QudA6o9BWaHd87BCIa3tLJkBKCULpUTIXLjaRsN9S-ZSiTWqMlRi5868lK7b_eEyKfZ2ZBGamaajSprQS3J13utcwdjkgU9gpRE9E-y7C8wczhzg88t5uLQ8FALHQQR2gXR51EFlOrt6S0VmUY2kic9Hf5pew1qe2NWQrl5UTuAA';
   const logo = c => `<img data-logo src="${LOGO_LOKAL}" alt="Logo SMKN 7 Makassar" class="${c}" style="object-fit:contain">`;
@@ -71,27 +73,27 @@
     <aside id="sb" class="fixed inset-y-0 left-0 z-30 w-64 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:self-start lg:flex-none flex flex-col bg-white border-r border-gray-200 transition-all duration-200">
       <button id="sb-tgl" type="button" aria-label="Lipat atau buka sidebar" class="hidden lg:flex items-center justify-center sb-tgl"><span class="ms" style="font-size:18px">chevron_left</span></button>
       <div class="sb-in flex-1 flex flex-col overflow-y-auto overflow-x-hidden p-4">
-        ${siswa ? `<div class="sb-head flex flex-col items-center text-center px-2 pb-4 border-b border-gray-100">${logo('sb-logo w-16 h-16')}
+        ${tumpuk ? `<div class="sb-head flex flex-col items-center text-center px-2 pb-4 border-b border-gray-100">${logo('sb-logo w-16 h-16')}
           <span class="sb-brand mt-1 text-[9px] font-extrabold tracking-wide text-gray-800 leading-none whitespace-nowrap">SMKN 7 MAKASSAR</span>
           <div class="sb-brand mt-3 leading-none" style="font-family:'Montserrat',sans-serif"><span class="text-[26px] font-extrabold tracking-tight"><span style="color:#1E3A8A">SI</span><span style="color:#15803D">HAD</span><span style="color:#B45309">IR</span></span>
             <span class="block mt-0.5 text-[5px] font-medium text-slate-500 tracking-wide whitespace-nowrap" style="font-family:'Poppins',sans-serif">Sistem Informasi Kehadiran Siswa</span></div></div>`
         : `<div class="sb-head flex items-center gap-3 px-2 pb-3 border-b border-gray-100">${logo('sb-logo w-11 h-11 shrink-0')}
           <div class="sb-brand"><b class="text-lg leading-none">SIHADIR</b><p class="text-xs text-gray-500 mt-0.5">${LABEL[user.role] || ''}</p></div></div>`}
-        <nav class="flex-1 ${siswa ? 'pt-5 flex flex-col gap-2.5' : ''}">${links}</nav>
+        <nav class="flex-1 ${tumpuk ? 'pt-5 flex flex-col gap-2.5' : ''}">${links}</nav>
         <div class="mt-4 pt-3 border-t border-gray-100 px-1">
           <a href="${urlHalaman('profil.html')}" title="Profil saya: foto, data diri, ganti password" class="sb-prof flex items-center gap-3 p-2 -mx-1 rounded-xl ${cur.endsWith('profil.html') ? 'bg-green-100' : 'hover:bg-gray-100'}">
             <span data-av data-ini="${h(inisial)}" class="w-10 h-10 rounded-full bg-green-100 text-green-700 font-extrabold text-sm flex items-center justify-center shrink-0 overflow-hidden">${h(inisial)}</span>
             <span class="sb-txt min-w-0 flex-1"><span class="block text-sm font-bold truncate">${h(user.name)}</span><span class="block text-xs text-gray-500">${(LABEL[user.role] || '').replace('Panel ', '')}</span></span>
             <span class="sb-txt ms text-gray-400" style="font-size:18px">chevron_right</span></a>
-          ${siswa ? `<button id="lo" title="Keluar" class="mt-3 w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-gray-600 hover:bg-red-50 hover:text-red-600"><span class="ms shrink-0">logout</span><span class="sb-txt">Keluar</span></button>` : ''}
+          ${tumpuk ? `<button id="lo" title="Keluar" class="mt-3 w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-gray-600 hover:bg-red-50 hover:text-red-600"><span class="ms shrink-0">logout</span><span class="sb-txt">Keluar</span></button>` : ''}
         </div>
       </div>
     </aside>
     <div id="ov" class="fixed inset-0 z-20 bg-black/40 hidden lg:hidden"></div>
     <div class="flex-1 min-w-0">
-      <header class="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-gray-200 px-4 lg:px-8 h-14 flex items-center justify-between ${siswa ? 'lg:hidden' : ''}">
+      <header class="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-gray-200 px-4 lg:px-8 h-14 flex items-center justify-between ${tumpuk ? 'lg:hidden' : ''}">
         <button id="mn" class="lg:hidden btn" aria-label="Menu"><span class="ms">menu</span></button>
-        ${siswa ? '<b class="text-base" style="font-family:\'Montserrat\',sans-serif"><span style="color:#1E3A8A">SI</span><span style="color:#15803D">HAD</span><span style="color:#B45309">IR</span></b><span></span>'
+        ${tumpuk ? '<b class="text-base" style="font-family:\'Montserrat\',sans-serif"><span style="color:#1E3A8A">SI</span><span style="color:#15803D">HAD</span><span style="color:#B45309">IR</span></b><span></span>'
           : `<span id="ta" class="hidden lg:block text-sm text-gray-500">&nbsp;</span>
         <div class="flex items-center gap-3"><span class="hidden sm:block text-sm font-semibold">${h(user.name)}</span>
           <button id="lo" class="btn"><span class="ms">logout</span>Keluar</button></div>`}
@@ -104,17 +106,32 @@
   pasangLogo();
 
   const main = document.getElementById('main');
-  if (siswa && page.dataset.profil) {
+  if (page.dataset.profil) {
     main.insertAdjacentHTML('beforeend', `<section class="sp-hero"><div class="flex items-center gap-4 min-w-0"><div class="sp-av" data-av data-ini="${h(inisial)}">${h(inisial)}</div>
-      <div class="min-w-0"><h1>${h(user.name)}</h1><p class="sp-sek">SMK NEGERI 7 MAKASSAR</p><p class="sp-info"><span class="ms" style="font-size:18px">school</span><span id="pf-kelas">Memuat data kelas...</span></p></div></div>
+      <div class="min-w-0"><h1>${h(user.name)}</h1><p class="sp-sek">SMK NEGERI 7 MAKASSAR</p><p class="sp-info"><span class="ms" style="font-size:18px">school</span><span id="pf-kelas">${siswa ? 'Memuat data kelas...' : user.role === 'GURU' ? 'Memuat data...' : (LABEL[user.role] || '').replace('Panel ', '')}</span></p></div></div>
       <div class="sp-smt"><small>SEMESTER</small><b id="pf-smt">-</b><span id="pf-ta">&nbsp;</span></div></section>`);
-    // Promise bersama agar halaman (beranda) memakai data yang sama tanpa memanggil dua kali.
-    window.profilSiswa = api('/saya/profil');
-    window.profilSiswa.then(p => {
-      document.getElementById('pf-kelas').textContent = p.kelas ? `Kelas ${p.kelas.nama}${p.kelas.jurusan ? ' \u2014 ' + p.kelas.jurusan : ''}` : 'Belum terdaftar di kelas';
-      document.getElementById('pf-smt').textContent = p.tahunAjaran ? (p.tahunAjaran.semester === 'GANJIL' ? 'Ganjil' : 'Genap') : '-';
-      document.getElementById('pf-ta').textContent = p.tahunAjaran ? 'Tahun Ajaran ' + p.tahunAjaran.nama : 'Belum ada tahun ajaran aktif';
-    }).catch(e => { document.getElementById('pf-kelas').textContent = 'Data kelas tidak dapat dimuat'; });
+    const isiTA = ta => {
+      document.getElementById('pf-smt').textContent = ta ? (ta.semester === 'GANJIL' ? 'Ganjil' : 'Genap') : '-';
+      document.getElementById('pf-ta').textContent = ta ? 'Tahun Ajaran ' + ta.nama : 'Belum ada tahun ajaran aktif';
+    };
+    if (siswa) {
+      // Promise bersama agar halaman (beranda) memakai data yang sama tanpa memanggil dua kali.
+      window.profilSiswa = api('/saya/profil');
+      window.profilSiswa.then(p => {
+        document.getElementById('pf-kelas').textContent = p.kelas ? `Kelas ${p.kelas.nama}${p.kelas.jurusan ? ' \u2014 ' + p.kelas.jurusan : ''}` : 'Belum terdaftar di kelas';
+        isiTA(p.tahunAjaran);
+      }).catch(e => { document.getElementById('pf-kelas').textContent = 'Data kelas tidak dapat dimuat'; });
+    } else if (user.role === 'GURU') {
+      Promise.all([api('/rekap/kelas-saya'), api('/tahun-ajaran?limit=100')]).then(([k, t]) => {
+        const wali = k.data.filter(x => x.wali).map(x => x.nama), ajar = k.data.filter(x => !x.wali).length;
+        document.getElementById('pf-kelas').textContent = (wali.length ? 'Wali Kelas ' + wali.join(', ') : 'Guru Mata Pelajaran') + (ajar ? ` \u2022 Mengajar di ${ajar} kelas${wali.length ? ' lain' : ''}` : '');
+        isiTA(t.data.find(x => x.aktif));
+      }).catch(e => { document.getElementById('pf-kelas').textContent = 'Data tidak dapat dimuat'; });
+    } else {
+      // Admin / kepala sekolah: peran + tahun ajaran aktif.
+      document.getElementById('pf-kelas').textContent = user.role === 'ADMIN' ? 'Administrator Sistem' : 'Kepala Sekolah';
+      api('/tahun-ajaran?limit=100').then(t => isiTA(t.data.find(x => x.aktif))).catch(() => isiTA(null));
+    }
   } else main.insertAdjacentHTML('beforeend', `<section class="hero"><h1>${page.dataset.title}</h1><p>${page.dataset.desc || ''}</p>
     <div class="chips"><span><span class="ms">event</span>${h(hari)}</span><span><span class="ms">badge</span>${(LABEL[user.role] || '').replace('Panel ', '')}</span><span id="hta"><span class="ms">school</span>SMKN 7 Makassar</span></div></section>`);
   main.appendChild(page);
@@ -144,7 +161,7 @@
   if (!siswa) api('/tahun-ajaran?limit=100').then(r => {
     const a = r.data.find(t => t.aktif), el = document.getElementById('ta');
     const hta = document.getElementById('hta'); if (a && hta) hta.innerHTML = `<span class="ms">calendar_month</span>TA ${h(a.nama)} &middot; ${a.semester === 'GANJIL' ? 'Ganjil' : 'Genap'}`;
-    el.innerHTML = a ? `TA ${h(a.nama)} &middot; ${a.semester === 'GANJIL' ? 'Ganjil' : 'Genap'}` : '<span class="text-yellow-700 font-semibold">Belum ada tahun ajaran aktif</span>';
+    if (el) el.innerHTML = a ? `TA ${h(a.nama)} &middot; ${a.semester === 'GANJIL' ? 'Ganjil' : 'Genap'}` : '<span class="text-yellow-700 font-semibold">Belum ada tahun ajaran aktif</span>';
   }).catch(() => {});
 
   let t;
