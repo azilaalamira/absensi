@@ -21,7 +21,9 @@ const HAPUS_SAJA = process.argv.includes('--hapus');
 const PASSWORD = process.env.DEMO_PASSWORD || 'Demo12345';
 const HARI_MUNDUR = 21;            // riwayat sesi yang dibuat: 3 minggu terakhir (hari sekolah)
 const HARI = ['SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT'];
-const SLOT = [['07:00', '08:30'], ['08:30', '10:00'], ['10:15', '11:45']];
+// Jumlah mapel per hari dibuat berbeda (3 atau 4) supaya sistem terbukti fleksibel; jadwal asli nanti diisi admin lewat menu Jadwal.
+const SLOT = [['07:00', '08:30'], ['08:30', '10:00'], ['10:15', '11:45'], ['11:45', '13:15']];
+const MAPEL_PER_HARI = [4, 3, 4, 3, 3]; // Senin..Jumat
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 
 // Generator acak yang bisa diulang: data selalu sama setiap dijalankan (selama tanggalnya sama).
@@ -97,7 +99,8 @@ const PROFIL = [
 const kelas = [];
 let n = 0;
 for (let k = 0; k < 3; k++) {
-  const kl = await prisma.kelas.create({ data: { nama: NAMA_KELAS[k][0], tingkat: NAMA_KELAS[k][1], waliGuruId: guru[k].id, tahunAjaranId: ta.id } });
+  const JURUSAN = ['Pengembangan Perangkat Lunak dan Gim', 'Teknik Jaringan Komputer dan Telekomunikasi', 'Pengembangan Perangkat Lunak dan Gim'];
+  const kl = await prisma.kelas.create({ data: { nama: NAMA_KELAS[k][0], tingkat: NAMA_KELAS[k][1], jurusan: JURUSAN[k], waliGuruId: guru[k].id, tahunAjaranId: ta.id } });
   const siswa = [];
   for (let i = 0; i < 10; i++, n++) {
     const nis = `demo-s${k + 1}${String(i + 1).padStart(2, '0')}`, jk = n % 2 === 0 ? 'L' : 'P';
@@ -113,10 +116,10 @@ for (let k = 0; k < 3; k++) {
   await prisma.siswa.create({ data: { nis: 'demo-baru', nama: 'Siswa Baru (belum ganti password)', jk: 'L', kelasId: kelas[0].id, userId: u.id } });
 }
 
-// Jadwal mingguan Senin-Jumat, 3 jam per hari per kelas; guru tidak pernah bentrok antar kelas
+// Jadwal mingguan Senin-Jumat, 3-4 mapel per hari per kelas; guru tidak pernah bentrok antar kelas
 const jadwal = []; // { id, kelasIdx, hari, slot, mapelIdx, jamMulai, jamSelesai }
-for (let k = 0; k < 3; k++) HARI.forEach((hari, d) => SLOT.forEach(([mulai, selesai], s) => {
-  const m = (d * 3 + s + k * 2) % 6; jadwal.push({ kelasIdx: k, hari, slot: s, mapelIdx: m, jamMulai: mulai, jamSelesai: selesai, ruang: `R.${k + 1}0${s + 1}` });
+for (let k = 0; k < 3; k++) HARI.forEach((hari, d) => SLOT.slice(0, MAPEL_PER_HARI[d]).forEach(([mulai, selesai], s) => {
+  const m = (d * 4 + s + k * 2) % 6; jadwal.push({ kelasIdx: k, hari, slot: s, mapelIdx: m, jamMulai: mulai, jamSelesai: selesai, ruang: `R.${k + 1}0${s + 1}` });
 }));
 for (const j of jadwal) j.id = (await prisma.jadwal.create({ data: { kelasId: kelas[j.kelasIdx].id, mapelId: mapel[j.mapelIdx].id, guruId: guru[j.mapelIdx].id, hari: j.hari, jamMulai: j.jamMulai, jamSelesai: j.jamSelesai, ruang: j.ruang } })).id;
 
@@ -141,7 +144,7 @@ for (let t = awal > taMulai ? awal : taMulai; t < hariIni && t <= taSelesai; t =
 }
 const ke = i => hariAjar[Math.max(0, hariAjar.length - i)]; // i hari ajar dari belakang
 
-// Pengajuan di masa lalu per kelas: siswa #9 SAKIT disetujui, #10 IZIN ditolak, #4 IZIN dibatalkan
+// Pengajuan di masa lalu per kelas: siswa #9 SAKIT disetujui, #2 IZIN disetujui, #10 IZIN ditolak, #4 IZIN dibatalkan
 const lampiranDemo = []; let nLamp = 0;
 await fs.mkdir(dirUnggah(), { recursive: true });
 const buatLampiran = async () => { const p = `demo-${Date.now()}-${++nLamp}.png`; await fs.writeFile(path.join(dirUnggah(), p), PNG); return { namaFile: 'surat-dokter.png', tipe: 'image/png', ukuran: PNG.length, path: p }; };
@@ -153,6 +156,7 @@ for (let k = 0; k < 3 && hariAjar.length; k++) {
   const wali = guru[k].userId, s = kelas[k].siswa;
   const caps = [
     { siswa: s[8], jenis: 'SAKIT', status: 'DISETUJUI', tgl: ke(8), alasan: SAKIT_ALASAN[k], catatan: 'Semoga lekas sembuh.', lampiran: true },
+    { siswa: s[1], jenis: 'IZIN', status: 'DISETUJUI', tgl: ke(6), alasan: 'Mengikuti lomba tingkat kota (surat tugas dari sekolah)', catatan: 'Izin disetujui, semoga sukses.', lampiran: true },
     { siswa: s[9], jenis: 'IZIN', status: 'DITOLAK', tgl: ke(5), alasan: 'Ada keperluan keluarga', catatan: 'Tidak ada surat orang tua. Silakan ajukan ulang dengan keterangan yang jelas.', lampiran: false },
     { siswa: s[3], jenis: 'IZIN', status: 'DIBATALKAN', tgl: ke(3), alasan: 'Mengurus dokumen di kelurahan', catatan: null, lampiran: false }];
   for (const c of caps) {
@@ -167,7 +171,7 @@ for (let k = 0; k < 3 && hariAjar.length; k++) {
 
 // Sesi tertutup + kehadiran
 const durasi = peng.durasiSesiMenit, tol = peng.toleransiMenit;
-let jmlSesi = 0, jmlKehadiran = 0;
+let jmlSesi = 0, jmlKehadiran = 0; const awalHari = new Map(); // status mapel pertama per siswa per tanggal
 for (const tgl of hariAjar) {
   for (const j of jadwal.filter(x => x.hari === HARI_NAMA[hariKe(tgl)])) {
     const buka = waktu(tgl, keMenit(j.jamMulai));
@@ -175,7 +179,12 @@ for (const tgl of hariAjar) {
     const data = [];
     kelas[j.kelasIdx].siswa.forEach((sw, i) => {
       const o = override.get(`${sw.id}|${tgl}`);
-      let status = o?.status || pilih(PROFIL[i]), sumber = o?.sumber || (status === 'ALPA' ? 'SISTEM' : 'QR'), catatan = o?.catatan || null, waktuAbsen = null;
+      // Aturan sekolah: TERLAMBAT hanya di mapel pertama hari itu. Mapel berikutnya: Hadir, atau Alpa (bolos) bila tidak absen.
+      const kunci = `${sw.id}|${tgl}`, pertama = j.slot === 0;
+      let dasar;
+      if (pertama) { dasar = pilih(PROFIL[i]); awalHari.set(kunci, dasar); }
+      else { const a = awalHari.get(kunci), pa = PROFIL[i].ALPA || 0; dasar = a === 'ALPA' ? (acak() < 0.7 ? 'ALPA' : 'HADIR') : (acak() < pa * 0.6 ? 'ALPA' : 'HADIR'); }
+      let status = o?.status || dasar, sumber = o?.sumber || (status === 'ALPA' ? 'SISTEM' : 'QR'), catatan = o?.catatan || null, waktuAbsen = null;
       if (status === 'ALPA' && !o && acak() < 0.12) { status = 'HADIR'; sumber = 'MANUAL'; catatan = 'Siswa tanpa HP, ditandai hadir oleh guru'; }
       if (status === 'ALPA' && sumber === 'SISTEM') catatan = catatan || 'Tidak absen saat sesi ditutup';
       if (status === 'HADIR') waktuAbsen = new Date(buka.getTime() + antara(0, Math.min(tol, durasi - 1)) * 60000 + antara(0, 59) * 1000);

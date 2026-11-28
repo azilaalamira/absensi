@@ -20,6 +20,18 @@ const profil = async user => {
   return s;
 };
 
+// Profil siswa untuk beranda: identitas, kelas + jurusan, dan semester berjalan (tahun ajaran aktif; bila belum ada, tahun ajaran milik kelas).
+saya.get('/profil', wrap(async (req, res) => {
+  const s = await profil(req.user), peng = await ambilPengaturan();
+  const [kelas, aktif] = await Promise.all([
+    s.kelasId ? prisma.kelas.findUnique({ where: { id: s.kelasId }, include: { waliGuru: true, tahunAjaran: true } }) : null,
+    prisma.tahunAjaran.findFirst({ where: { aktif: true } })]);
+  const ta = aktif || kelas?.tahunAjaran || null;
+  res.json({ nama: s.nama, nis: s.nis, jk: s.jk, zonaWaktu: peng.zonaWaktu,
+    kelas: kelas && { id: kelas.id, nama: kelas.nama, tingkat: kelas.tingkat, jurusan: kelas.jurusan, waliKelas: kelas.waliGuru?.nama || null },
+    tahunAjaran: ta && { id: ta.id, nama: ta.nama, semester: ta.semester, mulai: ta.mulai.toISOString().slice(0, 10), selesai: ta.selesai.toISOString().slice(0, 10) } });
+}));
+
 // Jadwal kelas hari ini + status absen tiap mapel: BELUM_DIBUKA | AKTIF (bisa absen) | HADIR | TERLAMBAT | IZIN | SAKIT | ALPA | DITUTUP
 saya.get('/jadwal-hari-ini', wrap(async (req, res) => {
   const siswa = await profil(req.user), peng = await ambilPengaturan(), w = waktuSekolah(peng.zonaWaktu), tanggal = tglDate(w.tanggal);
@@ -95,7 +107,10 @@ absen.post('/', auth, roles('SISWA'), batas, wrap(async (req, res) => {
   await periksaPerangkat(siswa, peng, req.body?.perangkat);
 
   // Waktu dari server (bukan perangkat siswa), dibandingkan dengan jam mulai + toleransi di zona waktu sekolah
-  const now = new Date(), terlambat = waktuSekolah(peng.zonaWaktu, now).menit > keMenit(sesi.jadwal.jamMulai) + peng.toleransiMenit;
+  // Status Terlambat hanya berlaku di mapel PERTAMA hari itu (siswa mungkin belum tiba di sekolah). Mapel berikutnya: absen dalam durasi sesi = Hadir, tidak absen = Alpa (bolos).
+  const awalHari = await prisma.jadwal.findFirst({ where: { kelasId: sesi.jadwal.kelasId, hari: sesi.jadwal.hari }, orderBy: { jamMulai: 'asc' }, select: { jamMulai: true } });
+  const mapelPertama = !awalHari || awalHari.jamMulai === sesi.jadwal.jamMulai;
+  const now = new Date(), terlambat = mapelPertama && waktuSekolah(peng.zonaWaktu, now).menit > keMenit(sesi.jadwal.jamMulai) + peng.toleransiMenit;
   try {
     const k = await prisma.kehadiran.create({ data: { sesiId, siswaId: siswa.id, status: terlambat ? 'TERLAMBAT' : 'HADIR', waktuAbsen: now, sumber: 'QR', jarakMeter: lokasi ? lokasi.jarak : null } });
     res.status(201).json(tampil(k));

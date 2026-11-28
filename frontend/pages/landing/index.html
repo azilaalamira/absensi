@@ -3,7 +3,8 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
 <title>SMK Negeri 7 Makassar - Sistem Informasi Kehadiran &amp; Monitoring Siswa</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com" rel="preconnect">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
@@ -61,8 +62,8 @@
       animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; }
+      to { opacity: 1; } /* tanpa transform: transform membuat footer fixed ikut bergeser ke bawah halaman */
     }
 
     .tanggal {
@@ -88,7 +89,7 @@
   </style>
 <style>
     /* Tambahan navbar dropdown + jarak tautan agar tidak tertutup header sticky */
-    #Beranda, #fitur, #alur, #bantuan, #role-section, #dev-team { scroll-margin-top: 5rem; }
+    #Beranda, #fitur, #alur, #bantuan, #role-section, #dev-team { scroll-margin-top: 6rem; }
     .dd { position: relative; }
     .dd-menu { display: none; position: absolute; left: 0; top: 100%; padding-top: 0.5rem; min-width: 14rem; z-index: 50; }
     .dd-menu > div { background: #fff; border: 1px solid #E2E8F0; border-radius: 1rem; box-shadow: 0 10px 25px -5px rgba(15,23,42,.12); padding: 0.5rem; }
@@ -108,20 +109,20 @@
     details.m-grup[open] .m-chev { transform: rotate(180deg); }
   </style>
 </head>
-<body class="bg-[#F8FAFC] text-[#1F2937] min-h-screen flex flex-col antialiased selection:bg-green-100 selection:text-green-800 overflow-x-hidden">
+<body style="padding-bottom:48px" class="bg-[#F8FAFC] text-[#1F2937] min-h-screen flex flex-col antialiased selection:bg-green-100 selection:text-green-800 overflow-x-hidden">
 <!-- 1. VIEW: LANDING PAGE (DEFAULT VIEW - BERDIRI SENDIRI, TERPISAH) -->
 <!-- ========================================================================= -->
 <section class="app-view flex-grow flex flex-col justify-between fade-enter" id="view-landing">
 <span id="Beranda"></span>
 <!-- Navbar Landing -->
-<header class="bg-white border-b border-[#E2E8F0] sticky top-0 z-30"><div class="max-w-[1770px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-12 h-16 flex items-center justify-between">
-<div class="flex items-center gap-3">
-<img alt="Logo SMKN 7 Makassar" class="w-10 h-10 sm:w-11 sm:h-11 object-contain shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOSXFqjxT6hD8IN1X0AvL6cShtxTrQ6RZCr4GQ7Bl5qCg31GfoB4N8HY6MEBJaKnbclNuV1KUbPGtuby-7dggwD9QudA6o9BWaHd87BCIa3tLJkBKCULpUTIXLjaRsN9S-ZSiTWqMlRi5868lK7b_eEyKfZ2ZBGamaajSprQS3J13utcwdjkgU9gpRE9E-y7C8wczhzg88t5uLQ8FALHQQR2gXR51EFlOrt6S0VmUY2kic9Hf5pew1qe2NWQrl5UTuAA">
-<div>
-<h1 class="text-base sm:text-lg font-extrabold text-[#1F2937] leading-none tracking-tight">SMKN 7 <span class="text-[#22C55E]">Makassar</span></h1>
-<p class="text-[9px] sm:text-[10px] font-semibold text-[#64748B] tracking-wider uppercase mt-0.5">Presensi Digital Civitas Sekolah</p>
-</div>
-</div>
+<header class="bg-white border-b border-[#E2E8F0] sticky top-0 z-30"><div class="max-w-[1770px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-12 h-[72px] flex items-center justify-between">
+<a href="#Beranda" class="flex items-center gap-3 sm:gap-4 shrink-0" aria-label="SIHADIR - SMKN 7 Makassar">
+<span class="flex flex-col items-center shrink-0">
+<img alt="Logo SMKN 7 Makassar" class="w-9 h-9 sm:w-10 sm:h-10 object-contain" src="../web/assets/images/logo-smkn7.png" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuBOSXFqjxT6hD8IN1X0AvL6cShtxTrQ6RZCr4GQ7Bl5qCg31GfoB4N8HY6MEBJaKnbclNuV1KUbPGtuby-7dggwD9QudA6o9BWaHd87BCIa3tLJkBKCULpUTIXLjaRsN9S-ZSiTWqMlRi5868lK7b_eEyKfZ2ZBGamaajSprQS3J13utcwdjkgU9gpRE9E-y7C8wczhzg88t5uLQ8FALHQQR2gXR51EFlOrt6S0VmUY2kic9Hf5pew1qe2NWQrl5UTuAA'}else{this.style.visibility='hidden'}">
+<span class="mt-0.5 text-[8px] sm:text-[9px] font-extrabold tracking-wide text-[#1F2937] leading-none whitespace-nowrap">SMKN 7 MAKASSAR</span>
+</span>
+<span class="flex flex-col items-center text-center leading-none" style="font-family:'Montserrat',sans-serif"><span class="text-lg sm:text-[22px] font-extrabold tracking-tight" style="line-height:1"><span class="text-[#1E3A8A]">SI</span><span class="text-[#15803D]">HAD</span><span class="text-[#B45309]">IR</span></span><span class="-mt-0.5 text-[4px] sm:text-[5px] font-medium text-[#64748B] tracking-wide whitespace-nowrap">Sistem Informasi Kehadiran Siswa</span></span>
+</a>
 <nav class="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-semibold text-[#64748B]">
 <a class="nav-item" data-spy="hero" href="#Beranda">Beranda</a>
 <div class="dd" data-spy="fitur alur">
@@ -189,29 +190,30 @@
 </button>
 </div>
 </div></header>
-<!-- Hero Content -->
-<main class="flex-grow"><div class="max-w-[1770px] mx-auto w-full px-3 sm:px-6 lg:px-8 2xl:px-12 py-4 sm:py-6 lg:py-8">
-<div class="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#E2E8F0] shadow-xl w-full">
+<!-- Hero Content: layar penuh (tanpa sudut melengkung), tinggi = layar dikurangi header dan footer -->
+<main class="flex-grow"><section id="hero" class="relative w-full overflow-hidden flex items-center" style="min-height: calc(100vh - 72px - 48px); font-family: 'Poppins', sans-serif;">
 <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCvpez168mEnp4_eZzFBU4_EDUFvlJ9SQ4oVNJCSrREeDnoeslKRvw78KOnPXBa6UYj4tHoNIGWFVl5wG4WqmDogYxg3XBKHZPGXyPjvtKe-8TCxYYn2gWfErEfS1av18Q3wC1cH_JUeB0yUK7zAPBO31Uo4ZlZnp-pcPFNOUvc_-LWzN-2zYSx17q9laz9VeLeHTQUB3aKZbYCOsbBgx2c0JPSTjJMbEfCwtdXY2vTS160GYpD9GCwpkEmG-AZTTf80w');"></div>
-<div class="absolute inset-0 bg-gradient-to-r from-slate-900/95 via-slate-900/85 to-slate-900/90 backdrop-blur-[2px]"></div>
-<div class="relative max-w-4xl 2xl:max-w-5xl mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-24 2xl:py-28 text-center space-y-4 sm:space-y-6">
-<div class="inline-flex items-center gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-[#22C55E]/20 text-[#22C55E] text-[10px] sm:text-xs font-bold border border-[#22C55E]/30 backdrop-blur-sm max-w-full truncate">
-<span class="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse shrink-0"></span>
-<span class="truncate">SISTEM INFORMASI PRESENSI TERPADU</span>
+<div class="absolute inset-0 bg-gradient-to-r from-[#04210F]/95 via-[#0B3B26]/80 to-slate-900/30"></div>
+<div class="relative w-full max-w-[1770px] mx-auto px-5 sm:px-8 lg:px-12 2xl:px-16 py-10 sm:py-14">
+<div class="max-w-2xl">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#22C55E]/20 text-[#4ADE80] text-[10px] sm:text-xs font-bold border border-[#22C55E]/30">
+<span class="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse shrink-0"></span><span>SIHADIR &middot; SISTEM INFORMASI KEHADIRAN SISWA</span>
 </div>
-<h2 class="text-2xl sm:text-4xl lg:text-5xl 2xl:text-6xl font-black text-white tracking-tight leading-[1.18]">Satu Sistem Kehadiran untuk <span class="text-[#22C55E]">Civitas SMK Negeri 7 Makassar</span></h2>
-<p class="text-xs sm:text-sm lg:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto px-1">
-Absensi per mata pelajaran dengan QR dinamis yang dibuka guru, pengajuan izin dan sakit yang disetujui wali kelas, serta dashboard dan rekap kehadiran untuk wali kelas, admin, dan kepala sekolah.
-</p>
-<div class="flex flex-col sm:flex-row gap-3 pt-2 sm:pt-3 justify-center items-center w-full">
-<button class="w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl bg-[#22C55E] hover:bg-[#16A34A] text-white font-bold text-xs sm:text-sm shadow-lg shadow-green-600/30 transition flex items-center justify-center gap-2" onclick="location.href='../web/login.html'">
-<span class="material-symbols-outlined text-base sm:text-lg">login</span>
-<span class="">Buka Portal Login Terpadu</span>
-</button>
+<h2 class="mt-4 sm:mt-5 text-3xl sm:text-4xl lg:text-5xl font-semibold text-white tracking-tight leading-[1.2]">Absensi Digital untuk <span class="text-[#4ADE80]">SMK Negeri 7 Makassar</span></h2>
+<p class="mt-4 sm:mt-5 text-sm sm:text-base text-slate-200 leading-relaxed max-w-xl">Catat kehadiran siswa di setiap mata pelajaran dengan QR dinamis, lengkap dengan izin, sakit, dan rekap untuk sekolah.</p>
+<div class="mt-6 sm:mt-8 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-4 pt-6 border-t border-white/20 max-w-2xl">
+<div><p class="text-lg sm:text-xl font-semibold text-white">4 Peran</p><p class="text-xs text-slate-300 leading-snug">Admin, guru, siswa, dan kepala sekolah</p></div>
+<div><p class="text-lg sm:text-xl font-semibold text-white">Per Mapel</p><p class="text-xs text-slate-300 leading-snug">Kehadiran dicatat tiap pelajaran</p></div>
+<div><p class="text-lg sm:text-xl font-semibold text-white">QR Dinamis</p><p class="text-xs text-slate-300 leading-snug">Berganti otomatis tiap 30 detik</p></div>
+<div><p class="text-lg sm:text-xl font-semibold text-white">Real-time</p><p class="text-xs text-slate-300 leading-snug">Rekap dan dashboard selalu terbaru</p></div>
+</div>
+<div class="mt-7 sm:mt-9 flex flex-col sm:flex-row gap-3">
+<button class="px-7 py-3.5 rounded-2xl bg-[#22C55E] hover:bg-[#16A34A] text-white font-semibold text-sm shadow-lg shadow-green-600/30 transition flex items-center justify-center gap-2" onclick="location.href='../web/login.html'"><span class="material-symbols-outlined text-lg">login</span><span>Masuk / Login</span></button>
+<a href="#fitur" class="px-7 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold text-sm backdrop-blur transition flex items-center justify-center gap-2"><span>Lihat Fitur</span><span class="material-symbols-outlined text-lg">arrow_forward</span></a>
 </div>
 </div>
 </div>
-</div></main>
+</section></main>
 <section class="max-w-[1770px] mx-auto w-full px-4 sm:px-6 lg:px-8 2xl:px-12 py-12 sm:py-16 border-t border-[#E2E8F0]" id="fitur">
 <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
 <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold mb-3">
@@ -524,13 +526,9 @@ Absensi per mata pelajaran dengan QR dinamis yang dibuka guru, pengajuan izin da
 </details>
 </div>
 </section>
-<footer class="bg-white border-t border-[#E2E8F0] py-6 px-4"><div class="max-w-[1770px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-12 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#64748B]">
-<p class="">© 2026 Presensi Digital SMK Negeri 7 Makassar.</p>
-<div class="flex items-center gap-4 flex-wrap justify-center">
-<span class="text-[#22C55E] font-semibold">Tahun Akademik 2026/2027</span>
-<span class="">•</span>
-<span class="">Sistem Uji PKL Terintegrasi</span>
-</div>
+<footer class="fixed bottom-0 inset-x-0 z-20 bg-[#0B2E1F]/95 backdrop-blur border-t border-white/10 text-white/80"><div class="max-w-[1770px] mx-auto px-5 sm:px-8 lg:px-12 2xl:px-16 h-12 flex items-center justify-between gap-3 text-[11px] sm:text-xs">
+<p class="truncate">&copy; 2026 <b class="text-white">SIHADIR</b> &mdash; SMK Negeri 7 Makassar. All rights reserved.</p>
+<div class="hidden sm:flex items-center gap-3 shrink-0"><span class="text-[#4ADE80] font-semibold">Tahun Akademik 2026/2027</span><span>&bull;</span><span>Sistem Uji PKL Terintegrasi</span></div>
 </div></footer>
 </section>
 
@@ -566,7 +564,7 @@ Absensi per mata pelajaran dengan QR dinamis yang dibuka guru, pengajuan izin da
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutupSemua(); });
 
   // Sorot menu sesuai bagian halaman yang sedang dibaca
-  var peta = { hero: document.querySelector('#view-landing main') };
+  var peta = { hero: document.getElementById('hero') };
   ['fitur', 'alur', 'role-section', 'dev-team', 'bantuan'].forEach(function (id) { peta[id] = document.getElementById(id); });
   var items = document.querySelectorAll('#view-landing header nav [data-spy]');
   function sorot(id) { items.forEach(function (el) { var ids = el.getAttribute('data-spy').split(' '); var btn = el.classList.contains('dd') ? el.querySelector('.dd-btn') : el; if (btn) btn.classList.toggle('nav-aktif', ids.indexOf(id) !== -1); }); }

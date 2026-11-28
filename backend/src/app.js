@@ -11,6 +11,7 @@ import { audit } from './routes/audit.js';
 import { pengajuan } from './routes/pengajuan.js';
 import { saya, absen } from './routes/saya.js';
 import { master } from './routes/master.js';
+import { foto } from './routes/foto.js';
 import { notFound, errorHandler } from './middleware/error.js';
 
 export const app = express();
@@ -27,6 +28,7 @@ app.use('/api/siswa/impor', imporSiswa); // harus sebelum master agar tidak dita
 app.use('/api/sesi', sesi);
 app.use('/api/saya', saya);
 app.use('/api/pengajuan', pengajuan);
+app.use('/api/foto', foto);
 app.use('/api/rekap', rekap);
 app.use('/api/dashboard', dashboard);
 app.use('/api/audit', audit);

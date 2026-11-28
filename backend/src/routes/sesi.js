@@ -123,6 +123,21 @@ sesi.post('/:id/tutup', wrap(async (req, res) => {
   res.json({ message: 'Sesi ditutup', ...hasil });
 }));
 
+// Batalkan sesi yang terbuka tidak sengaja: hanya guru pengampu/admin, hanya saat sesi masih DIBUKA dan belum ada siswa
+// yang tercatat Hadir/Terlambat. Sesi dihapus sehingga jadwal kembali "Belum dibuka". Tercatat di log audit.
+sesi.post('/:id/batal', wrap(async (req, res) => {
+  const s = await muat(idOf(req)); wajib(bolehKelola(req.user, s.jadwal), 'Hanya guru pengampu atau admin yang dapat membatalkan sesi');
+  if (s.status !== 'DIBUKA') throw new HttpError(409, 'Sesi sudah ditutup dan tidak bisa dibatalkan');
+  await prisma.$transaction(async tx => {
+    const sudah = await tx.kehadiran.count({ where: { sesiId: s.id, status: { in: ['HADIR', 'TERLAMBAT'] } } });
+    if (sudah) throw new HttpError(409, `Sesi tidak bisa dibatalkan karena sudah ada ${sudah} siswa yang absen. Tutup sesi seperti biasa.`);
+    const dibuang = await tx.kehadiran.deleteMany({ where: { sesiId: s.id } }); // hanya baris izin/sakit otomatis (terisi lagi saat sesi dibuka ulang)
+    await tx.sesiAbsensi.delete({ where: { id: s.id } });
+    await catat(tx, req.user.id, 'SESI_BATAL', 'SesiAbsensi', s.id, { jadwalId: s.jadwalId, tanggal: s.tanggal, dibukaPada: s.dibukaPada, kelas: s.jadwal.kelas.nama, mapel: s.jadwal.mapel.nama, baris: dibuang.count }, null);
+  });
+  res.json({ message: 'Sesi dibatalkan. Anda dapat membukanya kembali.' });
+}));
+
 // Tandai/koreksi kehadiran satu siswa pada sesi (mis. siswa tanpa HP, dispensasi, Alpa -> Hadir). Alasan wajib; tercatat di log audit.
 sesi.put('/:id/siswa/:siswaId', wrap(async (req, res) => {
   const s = await muat(idOf(req)), siswaId = idOf(req, 'siswaId'); wajib(bolehKoreksi(req.user, s.jadwal), 'Hanya guru pengampu, wali kelas, atau admin yang dapat mengoreksi');

@@ -9,6 +9,7 @@ import { lingkup, bolehKelas, batasJadwal, filterKehadiranGuru } from '../lib/ak
 import { rekapKelas, hitung, hitungPerSiswa, whereSesi } from '../lib/rekap.js';
 import { buatEkspor } from '../lib/ekspor.js';
 import { formatWaktu } from '../lib/waktu.js';
+import { susunHarian, batasiHarian } from '../lib/harian.js';
 
 /** Rekap & ekspor. ADMIN/KEPSEK: seluruh sekolah. GURU: kelas perwalian (semua mapel) dan kelas yang diajar (hanya mapel miliknya). */
 export const rekap = Router();
@@ -73,6 +74,36 @@ rekap.get('/siswa/:id', wrap(async (req, res) => {
     ringkasan: r, riwayat: rows.map(k => ({ id: k.id, sesiId: k.sesiId, tanggal: k.sesi.tanggal, mapel: k.sesi.jadwal.mapel.nama, guru: k.sesi.jadwal.guru.nama, jamMulai: k.sesi.jadwal.jamMulai,
       status: k.status, waktuAbsen: k.waktuAbsen, waktuAbsenLokal: formatWaktu(k.waktuAbsen, peng.zonaWaktu) || null, sumber: k.sumber, catatan: k.catatan })),
     meta: { page, limit, total, totalPages: Math.ceil(total / limit) } });
+}));
+
+// Tampilan per hari satu siswa: tiap tanggal berisi kotak status per mapel (urut jam). Angka resmi tetap per sesi. Hanya sesi DITUTUP. Periode maks. 62 hari.
+rekap.get('/siswa/:id/harian', wrap(async (req, res) => {
+  const id = Number(req.params.id); if (!Number.isInteger(id)) throw new HttpError(400, 'ID tidak valid');
+  const [siswa, peng, a] = await Promise.all([prisma.siswa.findUnique({ where: { id }, include: { kelas: true } }), ambilPengaturan(), lingkup(req.user)]);
+  if (!siswa || (!a.semua && !(siswa.kelasId && bolehKelas(a, siswa.kelasId)))) throw new HttpError(404, 'Siswa tidak ditemukan');
+  const periode = await ambilPeriode(req.query, peng.zonaWaktu), tolak = batasiHarian(periode); if (tolak) throw new HttpError(400, tolak);
+  const rows = await prisma.kehadiran.findMany({ where: { siswaId: id, sesi: whereSesi(periode), ...(!a.semua && filterKehadiranGuru(a)) },
+    include: { sesi: { include: { jadwal: { include: { mapel: true, guru: true } } } } } });
+  const hari = susunHarian(rows, d => formatWaktu(d, peng.zonaWaktu).slice(11, 16));
+  res.json({ periode, siswa: { id: siswa.id, nis: siswa.nis, nama: siswa.nama, kelas: siswa.kelas && { id: siswa.kelas.id, nama: siswa.kelas.nama } },
+    hari: Object.keys(hari).sort().reverse().map(tanggal => ({ tanggal, ...hari[tanggal] })) });
+}));
+
+// Tampilan per hari satu kelas: baris = siswa, kolom = tanggal yang punya sesi tertutup, isi = kotak status per mapel. ?kelasId= &mapelId= + periode (maks. 62 hari)
+rekap.get('/kelas-harian', wrap(async (req, res) => {
+  const kelasId = intQ(req.query.kelasId, 'kelasId'), mapelId = intQ(req.query.mapelId, 'mapelId');
+  if (!kelasId) throw new HttpError(400, 'Data tidak valid', { kelasId: 'wajib diisi' });
+  const a = await lingkup(req.user); if (!bolehKelas(a, kelasId)) throw new HttpError(403, KELAS_TOLAK);
+  const [kelas, peng] = await Promise.all([prisma.kelas.findUnique({ where: { id: kelasId } }), ambilPengaturan()]);
+  if (!kelas) throw new HttpError(404, 'Kelas tidak ditemukan');
+  const periode = await ambilPeriode(req.query, peng.zonaWaktu), tolak = batasiHarian(periode); if (tolak) throw new HttpError(400, tolak);
+  const batas = batasJadwal(a, kelasId), sesi = whereSesi({ ...periode, kelasId, ...(mapelId && { mapelId }), ...(batas.guruId && { guruId: batas.guruId }) });
+  const rows = await prisma.kehadiran.findMany({ where: { sesi }, include: { sesi: { include: { jadwal: { include: { mapel: true, guru: true } } } } } });
+  const perSiswa = new Map(); for (const k of rows) { if (!perSiswa.has(k.siswaId)) perSiswa.set(k.siswaId, []); perSiswa.get(k.siswaId).push(k); }
+  const siswa = await prisma.siswa.findMany({ where: { OR: [{ kelasId, aktif: true }, { id: { in: [...perSiswa.keys()] } }] }, orderBy: { nama: 'asc' }, select: { id: true, nis: true, nama: true, aktif: true } });
+  const fmt = d => formatWaktu(d, peng.zonaWaktu).slice(11, 16), tanggal = new Set();
+  const data = siswa.map(s => { const hari = susunHarian(perSiswa.get(s.id) || [], fmt); Object.keys(hari).forEach(t => tanggal.add(t)); return { ...s, hari }; });
+  res.json({ periode, kelas: { id: kelas.id, nama: kelas.nama }, hanyaMapelSaya: !!batas.guruId, tanggal: [...tanggal].sort(), siswa: data });
 }));
 
 // Ekspor Excel. ?mode=ringkasan (default) | harian (kolom per tanggal) | detail (satu baris per sesi) &kelasId= (opsional) &mapelId= + periode

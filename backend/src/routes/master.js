@@ -52,7 +52,7 @@ const resources = {
   guru: { model: 'guru', spec: { nip: 's', nama: 's', email: 's?', aktif: 'b?' }, search: ['nip', 'nama', 'email'],
     extra: (d, tx) => akun(tx, d.nip, d.nama, 'GURU'), afterDelete: hapusAkun,
     afterUpdate: (b, r, tx) => sinkronAkun(b, r, tx, { kunci: 'nip', pindah: false }) },
-  kelas: { model: 'kelas', spec: { nama: 's', tingkat: 'e:X|XI|XII', waliGuruId: 'i?', tahunAjaranId: 'i' }, search: ['nama'], include: { waliGuru: true, tahunAjaran: true },
+  kelas: { model: 'kelas', spec: { nama: 's', tingkat: 'e:X|XI|XII', jurusan: 's?', waliGuruId: 'i?', tahunAjaranId: 'i' }, search: ['nama'], include: { waliGuru: true, tahunAjaran: true },
     afterUpdate: (b, r, tx) => b.waliGuruId !== r.waliGuruId && cabutTokenGuru(tx, [b.waliGuruId, r.waliGuruId].filter(Boolean)) },
   mapel: { model: 'mataPelajaran', spec: { kode: 's', nama: 's', jamPerMinggu: 'i' }, search: ['kode', 'nama'] },
   jadwal: { model: 'jadwal', spec: { kelasId: 'i', mapelId: 'i', guruId: 'i', hari: HARI, jamMulai: 't', jamSelesai: 't', ruang: 's?' }, include: { kelas: true, mapel: true, guru: true },

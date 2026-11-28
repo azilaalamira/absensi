@@ -1,220 +1,86 @@
-<!doctype html>
-<html lang="id">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Beranda - SIHADIR</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="../assets/css/app.css" />
-    <link rel="stylesheet" href="../assets/css/absensi.css" />
-    <link rel="stylesheet" href="../assets/css/dashboard.css" />
-  </head>
-  <body>
-    <div
-      id="page"
-      data-roles="SISWA"
-      data-title="Beranda"
-      data-desc="Ringkasan kehadiran dan jadwal mapel Anda hari ini."
-    >
-      <div id="bd" style="max-width: 880px">
-        <div class="d-hero">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <p class="text-sm text-gray-500" id="tg">&nbsp;</p>
-              <h2 class="text-2xl font-extrabold" id="sp">Halo</h2>
-            </div>
-            <span id="hs" class="st hidden"></span>
-          </div>
-          <div id="hr" class="mt-4"></div>
-        </div>
-        <div class="d-menu mt-4">
-          <a class="d-mn p" href="absen.html"
-            ><div class="chip"><span class="ms">qr_code_scanner</span></div>
-            <b>Pindai Presensi</b><small>Absen mapel dengan QR</small></a
-          >
-          <a class="d-mn" href="izin.html"
-            ><div class="chip c-biru">
-              <span class="ms">edit_document</span>
-            </div>
-            <b>Ajukan Izin</b><small>Sakit atau dispensasi</small></a
-          >
-          <a class="d-mn" href="riwayat.html"
-            ><div class="chip c-ungu"><span class="ms">history</span></div>
-            <b>Riwayat</b><small>Catatan per sesi</small></a
-          >
-          <a class="d-mn" href="absen.html"
-            ><div class="chip c-oranye">
-              <span class="ms">calendar_month</span>
-            </div>
-            <b>Jadwal Hari Ini</b><small>Mapel dan status sesi</small></a
-          >
-        </div>
-        <div id="pj" class="mt-4"></div>
-        <div class="d-sec">
-          <h2>Statistik bulan ini</h2>
-          <a class="tt" href="riwayat.html">Tingkat <span id="pc">-</span></a>
-        </div>
-        <div
-          id="st"
-          class="d-stats"
-          style="grid-template-columns: repeat(2, minmax(0, 1fr))"
-        ></div>
-        <p class="text-xs text-gray-500 mt-2">
-          Persentase = (Hadir + Terlambat) dibagi (Hadir + Terlambat + Alpa).
-          Izin dan Sakit tidak ikut dihitung.
-        </p>
-        <div class="d-sec">
-          <h2>Jadwal hari ini</h2>
-          <a class="tt" href="absen.html">Buka Absen</a>
-        </div>
-        <div
-          id="jd"
-          class="grid gap-3"
-          style="grid-template-columns: minmax(0, 1fr)"
-        >
-          <div class="d-kosong">Memuat...</div>
-        </div>
-        <div class="d-sec">
-          <h2>Riwayat kehadiran</h2>
-          <a class="tt" href="riwayat.html">Lihat Semua</a>
-        </div>
-        <div
-          id="rw"
-          class="grid gap-3"
-          style="grid-template-columns: minmax(0, 1fr)"
-        >
-          <div class="d-kosong">Memuat...</div>
-        </div>
-      </div>
-    </div>
-    <script src="../assets/js/api.js"></script>
-    <script src="../assets/js/ui.js"></script>
-    <script src="../assets/js/absensi.js"></script>
-    <script src="../assets/js/layout.js"></script>
-    <script>
-      (async () => {
-        const user = getUser();
-        if (!user || user.role !== "SISWA" || !localStorage.getItem("token"))
-          return;
-        const $ = (id) => document.getElementById(id),
-          ADA = ["HADIR", "TERLAMBAT", "IZIN", "SAKIT", "ALPA"];
-        const IKON = {
-          HADIR: ["check_circle", "c-hijau"],
-          TERLAMBAT: ["schedule", "c-oranye"],
-          IZIN: ["edit_document", "c-biru"],
-          SAKIT: ["medical_services", "c-ungu"],
-          ALPA: ["cancel", "c-merah"],
-        };
-        const persen = (p) => (p === null || p === undefined ? "-" : p + "%");
-        const bulan = new Date().toLocaleDateString("sv-SE").slice(0, 7);
-        let zona = "";
-        try {
-          zona = (await api("/pengaturan")).zonaWaktu || "";
-        } catch (e) {}
-        $("sp").textContent =
-          "Halo, " + String(user.name || "").split(" ")[0] + "!";
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Beranda - SIHADIR</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/app.css"><link rel="stylesheet" href="../assets/css/absensi.css"><link rel="stylesheet" href="../assets/css/dashboard.css"></head>
+<body><div id="page" data-roles="SISWA" data-title="Beranda" data-desc="Ringkasan kehadiran dan jadwal mapel Anda hari ini." data-profil="1">
+<style>
+.ss{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}@media(max-width:900px){.ss{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sc{background:#fff;border-radius:18px;padding:16px 16px 14px;box-shadow:0 4px 18px -8px rgba(15,23,42,.18);border-bottom:4px solid var(--w);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sc .lb{font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748B;text-transform:uppercase}.sc .n{font-size:30px;font-weight:800;line-height:1.1;margin-top:6px;color:#0F172A}.sc .sb{font-size:11px;color:#94A3B8;margin-top:2px}
+.sc .ik{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--w);flex:none}.sc .ik .ms{font-size:28px}
+</style>
+<div id="bd">
+  <div class="d-hero">
+    <div class="flex items-start justify-between gap-3"><div><p class="text-sm text-gray-500" id="tg">&nbsp;</p><h2 class="text-2xl font-extrabold" id="sp">Halo</h2></div><span id="hs" class="st hidden"></span></div>
+    <div id="hr" class="mt-4"></div>
+  </div>
+  <div class="d-menu mt-4">
+    <a class="d-mn p" href="absen.html"><div class="chip"><span class="ms">qr_code_scanner</span></div><b>Pindai Presensi</b><small>Absen mapel dengan QR</small></a>
+    <a class="d-mn" href="izin.html"><div class="chip c-biru"><span class="ms">edit_document</span></div><b>Ajukan Izin</b><small>Sakit atau dispensasi</small></a>
+    <a class="d-mn" href="riwayat.html"><div class="chip c-ungu"><span class="ms">history</span></div><b>Riwayat</b><small>Catatan per sesi</small></a>
+    <a class="d-mn" href="absen.html"><div class="chip c-oranye"><span class="ms">calendar_month</span></div><b>Jadwal Hari Ini</b><small>Mapel dan status sesi</small></a>
+  </div>
+  <div id="pj" class="mt-4"></div>
+  <div class="d-sec"><div><h2>Kehadiran semester ini</h2><p class="text-xs text-gray-500" id="ss-ket">Memuat...</p></div><a class="tt" href="riwayat.html">Tingkat kehadiran <span id="pc">-</span></a></div>
+  <div id="st" class="ss"></div>
+  <p class="text-xs text-gray-500 mt-2">Dihitung dari mapel yang sudah ditutup sejak awal semester dan otomatis mulai dari nol saat semester berganti. Hadir sudah termasuk terlambat. Persentase = (Hadir + Terlambat) dibagi (Hadir + Terlambat + Alpa); Izin dan Sakit tidak ikut dihitung.</p>
+  <div class="d-sec"><h2>Jadwal hari ini</h2><a class="tt" href="absen.html">Buka Absen</a></div>
+  <div id="jd" class="grid gap-3" style="grid-template-columns:minmax(0,1fr)"><div class="d-kosong">Memuat...</div></div>
+  <div class="d-sec"><h2>Riwayat kehadiran</h2><a class="tt" href="riwayat.html">Lihat Semua</a></div>
+  <div id="rw" class="grid gap-3" style="grid-template-columns:minmax(0,1fr)"><div class="d-kosong">Memuat...</div></div>
+</div></div>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/absensi.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script>
+(async () => {
+  const user = getUser();
+  if (!user || user.role !== 'SISWA' || !localStorage.getItem('token')) return;
+  const $ = id => document.getElementById(id), ADA = ['HADIR', 'TERLAMBAT', 'IZIN', 'SAKIT', 'ALPA'];
+  const IKON = { HADIR: ['check_circle', 'c-hijau'], TERLAMBAT: ['schedule', 'c-oranye'], IZIN: ['edit_document', 'c-biru'], SAKIT: ['medical_services', 'c-ungu'], ALPA: ['cancel', 'c-merah'] };
+  const persen = p => (p === null || p === undefined ? '-' : p + '%');
+  const bulan = new Date().toLocaleDateString('sv-SE').slice(0, 7);
+  const P = window.profilSiswa ? await window.profilSiswa.catch(() => null) : null; // profil + semester berjalan dari layout
+  const zona = (P && P.zonaWaktu) || '';
+  $('sp').textContent = 'Halo, ' + String(user.name || '').split(' ')[0] + '!';
 
-        async function hariIni() {
-          try {
-            const r = await api("/saya/jadwal-hari-ini");
-            $("tg").textContent = fmtHariPanjang(r.tanggal);
-            if (r.hariLibur) {
-              $("hr").innerHTML =
-                `<p class="font-bold">Hari ini libur: ${esc(r.hariLibur)}</p><p class="text-sm text-gray-500">Tidak ada sesi absensi.</p>`;
-              $("jd").innerHTML = '<div class="d-kosong">Hari libur.</div>';
-              return;
-            }
-            const d = r.data,
-              sudah = d.filter((j) => ADA.includes(j.status)),
-              aktif = d.find((j) => j.bisaAbsen);
-            if (!d.length) {
-              $("hr").innerHTML =
-                '<p class="font-bold">Tidak ada jadwal mapel hari ini</p>';
-              $("jd").innerHTML =
-                '<div class="d-kosong">Tidak ada jadwal hari ini.</div>';
-              return;
-            }
-            $("hr").innerHTML = aktif
-              ? `<div class="d-warn" style="background:#fff"><span class="ic"><span class="ms">qr_code_scanner</span></span><div class="flex-1"><div class="kk">SESI DIBUKA</div><p class="font-extrabold">${esc(aktif.mapel)}</p><p class="text-sm text-gray-600">${esc(aktif.jamMulai)}-${esc(aktif.jamSelesai)} &middot; ${esc(aktif.guru)}</p>
+  async function hariIni() {
+    try {
+      const r = await api('/saya/jadwal-hari-ini'); $('tg').textContent = fmtHariPanjang(r.tanggal);
+      if (r.hariLibur) { $('hr').innerHTML = `<p class="font-bold">Hari ini libur: ${esc(r.hariLibur)}</p><p class="text-sm text-gray-500">Tidak ada sesi absensi.</p>`; $('jd').innerHTML = '<div class="d-kosong">Hari libur.</div>'; return; }
+      const d = r.data, sudah = d.filter(j => ADA.includes(j.status)), aktif = d.find(j => j.bisaAbsen);
+      if (!d.length) { $('hr').innerHTML = '<p class="font-bold">Tidak ada jadwal mapel hari ini</p>'; $('jd').innerHTML = '<div class="d-kosong">Tidak ada jadwal hari ini.</div>'; return; }
+      $('hr').innerHTML = aktif
+        ? `<div class="d-warn" style="background:#fff"><span class="ic"><span class="ms">qr_code_scanner</span></span><div class="flex-1"><div class="kk">SESI DIBUKA</div><p class="font-extrabold">${esc(aktif.mapel)}</p><p class="text-sm text-gray-600">${esc(aktif.jamMulai)}-${esc(aktif.jamSelesai)} &middot; ${esc(aktif.guru)}</p>
             <a href="absen.html" class="btn btn-p mt-3" style="text-decoration:none">Absen sekarang</a></div></div>`
-              : `<p class="text-sm text-gray-500">Presensi mapel hari ini</p><p class="text-3xl font-extrabold mt-1">${sudah.length}<span class="text-base font-bold text-gray-400"> / ${d.length} mapel tercatat</span></p><div class="d-bar mt-3"><i style="width:${(sudah.length / d.length) * 100}%;background:#16A34A"></i></div>`;
-            $("jd").innerHTML = d
-              .map((j) => {
-                const ada = ADA.includes(j.status),
-                  ik = IKON[j.status] || ["schedule", ""];
-                return `<div class="d-rw"><span class="ik ${ik[1]}" ${ik[1] ? "" : 'style="background:#F1F5F9;color:#64748B"'}><span class="ms">${ik[0]}</span></span>
-          <div class="flex-1 min-w-0"><b class="block">${esc(j.mapel)}</b><span class="text-xs text-gray-500">${esc(j.jamMulai)}-${esc(j.jamSelesai)} &middot; ${esc(j.guru)}${j.ruang ? " &middot; " + esc(j.ruang) : ""}</span></div>
-          <div class="text-right">${ada ? lencana(j.status) : j.bisaAbsen ? '<span class="st st-DIBUKA">Sesi aktif</span>' : '<span class="st">' + (j.status === "DITUTUP" ? "Ditutup" : "Belum") + "</span>"}${j.waktuAbsen ? `<div class="text-xs text-gray-400 mt-1">${fmtJam(j.waktuAbsen, zona)}</div>` : ""}</div></div>`;
-              })
-              .join("");
-          } catch (e) {
-            $("hr").innerHTML =
-              `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`;
-            $("jd").innerHTML = "";
-          }
-        }
-        async function statistik() {
-          try {
-            const r = await api("/saya/rekap?bulan=" + bulan),
-              s = r.ringkasan;
-            $("pc").textContent = persen(s.persen);
-            $("st").innerHTML = [
-              ["Hadir", s.hadir, "check_circle", "hijau", "t-hijau"],
-              ["Terlambat", s.terlambat, "schedule", "oranye", "t-oranye"],
-              [
-                "Izin & sakit",
-                s.izin + s.sakit,
-                "medical_services",
-                "biru",
-                "",
-              ],
-              ["Alpa", s.alpa, "cancel", "merah", s.alpa ? "t-merah" : ""],
-            ]
-              .map(
-                ([l, n, ik, w, t]) =>
-                  `<div class="d-stat"><div class="lb">${esc(l)}</div><span class="chip c-${w}"><span class="ms">${ik}</span></span><div class="big ${t}">${n}</div><div class="sub">sesi mapel</div></div>`,
-              )
-              .join("");
-            const A = {
-              PERSEN_RENDAH: (a) => `Persentase kehadiran di bawah ${a}%`,
-              SERING_TERLAMBAT: () => "Terlalu sering terlambat",
-              ALPA_BERULANG: () => "Alpa berulang",
-            };
-            $("pj").innerHTML = r.perhatian.length
-              ? `<div class="d-warn"><span class="ic"><span class="ms">priority_high</span></span><div><div class="kk">PERLU PERHATIAN</div><p class="font-bold">${r.perhatian.map((k) => esc((A[k] || (() => k))(r.ambangKehadiran))).join("; ")}</p><p class="text-sm text-gray-600">Hubungi wali kelas bila ada kendala.</p></div></div>`
-              : "";
-          } catch (e) {
-            $("st").innerHTML =
-              `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`;
-          }
-        }
-        async function riwayat() {
-          try {
-            const r = await api("/saya/riwayat?page=1&limit=5");
-            $("rw").innerHTML = r.data.length
-              ? r.data
-                  .map((k) => {
-                    const ik = IKON[k.status] || ["help", ""];
-                    return `<div class="d-rw"><span class="ik ${ik[1]}"><span class="ms">${ik[0]}</span></span><div class="flex-1 min-w-0"><b class="block">${esc(k.mapel)}</b><span class="text-xs text-gray-500">${fmtTanggal(k.tanggal)} &middot; ${esc(k.jamMulai)}${k.waktuAbsen ? " &middot; absen " + fmtJam(k.waktuAbsen, zona) : ""}</span></div>${lencana(k.status)}</div>`;
-                  })
-                  .join("")
-              : '<div class="d-kosong">Belum ada catatan kehadiran.</div>';
-          } catch (e) {
-            $("rw").innerHTML =
-              `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`;
-          }
-        }
-        hariIni();
-        statistik();
-        riwayat();
-        setInterval(() => {
-          if (!document.hidden) hariIni();
-        }, 20000);
-      })();
-    </script>
-  </body>
-</html>
+        : `<p class="text-sm text-gray-500">Presensi mapel hari ini</p><p class="text-3xl font-extrabold mt-1">${sudah.length}<span class="text-base font-bold text-gray-400"> / ${d.length} mapel tercatat</span></p><div class="d-bar mt-3"><i style="width:${sudah.length / d.length * 100}%;background:#16A34A"></i></div>`;
+      $('jd').innerHTML = d.map(j => { const ada = ADA.includes(j.status), ik = IKON[j.status] || ['schedule', ''];
+        return `<div class="d-rw"><span class="ik ${ik[1]}" ${ik[1] ? '' : 'style="background:#F1F5F9;color:#64748B"'}><span class="ms">${ik[0]}</span></span>
+          <div class="flex-1 min-w-0"><b class="block">${esc(j.mapel)}</b><span class="text-xs text-gray-500">${esc(j.jamMulai)}-${esc(j.jamSelesai)} &middot; ${esc(j.guru)}${j.ruang ? ' &middot; ' + esc(j.ruang) : ''}</span></div>
+          <div class="text-right">${ada ? lencana(j.status) : j.bisaAbsen ? '<span class="st st-DIBUKA">Sesi aktif</span>' : '<span class="st">' + (j.status === 'DITUTUP' ? 'Ditutup' : 'Belum') + '</span>'}${j.waktuAbsen ? `<div class="text-xs text-gray-400 mt-1">${fmtJam(j.waktuAbsen, zona)}</div>` : ''}</div></div>`; }).join('');
+    } catch (e) { $('hr').innerHTML = `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`; $('jd').innerHTML = ''; }
+  }
+  async function statistik() {
+    try {
+      const ta = P && P.tahunAjaran, r = await api('/saya/rekap?' + (ta ? 'tahunAjaranId=' + ta.id : 'bulan=' + bulan)), s = r.ringkasan, hadir = s.hadir + s.terlambat;
+      $('pc').textContent = persen(s.persen);
+      $('ss-ket').textContent = ta ? `Semester ${ta.semester === 'GANJIL' ? 'Ganjil' : 'Genap'} ${ta.nama} \u00b7 ${fmtTanggal(ta.mulai)} s.d. ${fmtTanggal(ta.selesai)}` : 'Belum ada tahun ajaran aktif, menampilkan bulan ini';
+      $('st').innerHTML = [['Hadir', hadir, 'check_circle', '#16A34A', s.terlambat ? `termasuk ${s.terlambat} terlambat` : 'sesi mapel'], ['Izin', s.izin, 'event_busy', '#F59E0B', 'sesi mapel'], ['Sakit', s.sakit, 'medical_services', '#8B5CF6', 'sesi mapel'], ['Tidak hadir', s.alpa, 'person_off', '#EF4444', 'alpa / bolos']]
+        .map(([l, n, ik, w, sb]) => `<div class="sc" style="--w:${w}"><div><div class="lb">${esc(l)}</div><div class="n">${n}</div><div class="sb">${esc(sb)}</div></div><span class="ik"><span class="ms">${ik}</span></span></div>`).join('');
+      const A = { PERSEN_RENDAH: a => `Persentase kehadiran di bawah ${a}%`, SERING_TERLAMBAT: () => 'Terlalu sering terlambat', ALPA_BERULANG: () => 'Alpa berulang' };
+      $('pj').innerHTML = r.perhatian.length ? `<div class="d-warn"><span class="ic"><span class="ms">priority_high</span></span><div><div class="kk">PERLU PERHATIAN</div><p class="font-bold">${r.perhatian.map(k => esc((A[k] || (() => k))(r.ambangKehadiran))).join('; ')}</p><p class="text-sm text-gray-600">Hubungi wali kelas bila ada kendala.</p></div></div>` : '';
+    } catch (e) { $('st').innerHTML = `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`; }
+  }
+  async function riwayat() {
+    try {
+      const r = await api('/saya/riwayat?page=1&limit=5');
+      $('rw').innerHTML = r.data.length ? r.data.map(k => { const ik = IKON[k.status] || ['help', ''];
+        return `<div class="d-rw"><span class="ik ${ik[1]}"><span class="ms">${ik[0]}</span></span><div class="flex-1 min-w-0"><b class="block">${esc(k.mapel)}</b><span class="text-xs text-gray-500">${fmtTanggal(k.tanggal)} &middot; ${esc(k.jamMulai)}${k.waktuAbsen ? ' &middot; absen ' + fmtJam(k.waktuAbsen, zona) : ''}</span></div>${lencana(k.status)}</div>`; }).join('')
+        : '<div class="d-kosong">Belum ada catatan kehadiran.</div>';
+    } catch (e) { $('rw').innerHTML = `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`; }
+  }
+  hariIni(); statistik(); riwayat();
+  setInterval(() => { if (!document.hidden) hariIni(); }, 20000);
+})();
+</script></body></html>
