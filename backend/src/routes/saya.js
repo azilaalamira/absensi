@@ -55,12 +55,15 @@ saya.get('/jadwal', wrap(async (req, res) => {
   res.json({ kelas: kelas.nama, data: rows.map(j => ({ hari: j.hari, jamMulai: j.jamMulai, jamSelesai: j.jamSelesai, mapel: j.mapel.nama, guru: j.guru.nama, ruang: j.ruang })) });
 }));
 
-// Riwayat kehadiran milik sendiri per sesi mapel. ?dari=YYYY-MM-DD&sampai=YYYY-MM-DD&page=&limit=
+// Riwayat kehadiran milik sendiri per sesi mapel. ?dari=YYYY-MM-DD&sampai=YYYY-MM-DD&status=&mapelId=&page=&limit=
 saya.get('/riwayat', wrap(async (req, res) => {
   const siswa = await profil(req.user);
   const page = Math.max(1, parseInt(req.query.page) || 1), limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
   const tgl = v => (/^\d{4}-\d{2}-\d{2}$/.test(v || '') ? tglDate(v) : null), dari = tgl(req.query.dari), sampai = tgl(req.query.sampai);
-  const where = { siswaId: siswa.id, ...((dari || sampai) && { sesi: { tanggal: { ...(dari && { gte: dari }), ...(sampai && { lte: sampai }) } } }) };
+  const status = String(req.query.status || ''), ADA = ['HADIR', 'TERLAMBAT', 'IZIN', 'SAKIT', 'ALPA'];
+  const mapelId = parseInt(req.query.mapelId) || null;
+  const sesiWhere = { ...((dari || sampai) && { tanggal: { ...(dari && { gte: dari }), ...(sampai && { lte: sampai }) } }), ...(mapelId && { jadwal: { mapelId } }) };
+  const where = { siswaId: siswa.id, ...(ADA.includes(status) && { status }), ...(Object.keys(sesiWhere).length && { sesi: sesiWhere }) };
   const [rows, total] = await Promise.all([
     prisma.kehadiran.findMany({ where, include: { sesi: { include: { jadwal: { include: { mapel: true } } } } }, orderBy: [{ sesi: { tanggal: 'desc' } }, { id: 'desc' }], skip: (page - 1) * limit, take: limit }),
     prisma.kehadiran.count({ where })]);

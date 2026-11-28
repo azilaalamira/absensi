@@ -1,9 +1,14 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profil Saya - SIHADIR</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/app.css"><link rel="stylesheet" href="assets/css/absensi.css"><link rel="stylesheet" href="assets/css/dashboard.css"></head>
+<link rel="stylesheet" href="assets/css/app.css"><link rel="stylesheet" href="assets/css/absensi.css"><link rel="stylesheet" href="assets/css/dashboard.css">
+<style>
+.pf-card{background:#fff;border:1px solid #e2e8f0;border-radius:22px;box-shadow:0 2px 12px -4px rgba(15,23,42,.08);overflow:hidden}
+.pf-head{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid #f1f5f9;background:#f8fafc}
+.pf-head-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+</style></head>
 <body><div id="page" data-roles="ADMIN,GURU,KEPSEK,SISWA" data-title="Profil Saya" data-desc="Data akun Anda, kelas atau perwalian, dan pengaturan keamanan.">
-<div id="pf" style="max-width:760px"><div class="d-kosong">Memuat...</div></div>
+<div id="pf" class="grid gap-6 lg:grid-cols-12 items-start"><div class="d-kosong lg:col-span-12">Memuat...</div></div>
 </div>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/ui.js"></script>
@@ -15,36 +20,95 @@
   const ROLE = { ADMIN: 'Administrator', GURU: 'Guru', KEPSEK: 'Kepala Sekolah', SISWA: 'Siswa' };
   const ini = String(user.name || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
   let me = {}; try { me = await api('/auth/me'); } catch (e) {}
-  const baris = [['Nama', esc(me.nama || user.name)], ['Username', esc(me.username || '-')], ['Peran', ROLE[user.role] || user.role]];
-  if (user.role === 'SISWA') { try { const j = await api('/saya/jadwal'); baris.push(['Kelas', esc(j.kelas || '-')]); } catch (e) {} }
-  if (user.role === 'GURU') { try { const k = await api('/rekap/kelas-saya'), w = k.data.filter(x => x.wali); baris.push(['Wali kelas', w.length ? w.map(x => esc(x.nama)).join(', ') : 'Bukan wali kelas']); } catch (e) {} }
-  try { const t = (await api('/tahun-ajaran?limit=100')).data.find(x => x.aktif); if (t) baris.push(['Tahun ajaran aktif', `${esc(t.nama)} &middot; ${t.semester === 'GANJIL' ? 'Ganjil' : 'Genap'}`]); } catch (e) {}
-  $('pf').innerHTML = `<div class="d-kartu"><div class="flex items-center gap-5 flex-wrap"><span data-av data-ini="${esc(ini)}" class="d-av" style="width:96px;height:96px;font-size:30px;background:#DCFCE7;color:#15803D;overflow:hidden;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none">${esc(ini)}</span>
-      <div class="min-w-0"><div class="text-xl font-extrabold">${esc(user.name)}</div><span class="st st-HADIR mt-1">${ROLE[user.role] || ''}</span>
-        <div class="flex flex-wrap gap-2 mt-3"><input type="file" id="ff" accept="image/jpeg,image/png,image/webp" class="hidden">
-          <button type="button" class="btn btn-p" id="gf"><span class="ms">photo_camera</span>Ganti foto</button><button type="button" class="btn" id="hf" style="display:none"><span class="ms">delete</span>Hapus foto</button></div>
-        <p class="text-xs text-gray-500 mt-2">JPG, PNG, atau WebP. Foto dipotong persegi otomatis dan akan tampil di sidebar dan beranda.</p></div></div>
-    <dl class="mt-5" style="display:grid;gap:0">${baris.map(([k, v]) => `<div class="flex justify-between gap-4 py-3 border-t border-gray-100 text-sm"><dt class="text-gray-500">${k}</dt><dd class="font-semibold text-right">${v}</dd></div>`).join('')}</dl></div>
-    <div class="d-kartu mt-4" id="kb"><div class="d-hd"><div><b class="text-lg">Keamanan akun</b><p class="text-sm text-gray-500 mt-1">Ganti password secara berkala.</p></div>
-      <button type="button" class="btn btn-p" id="bp"><span class="ms">lock_reset</span>Ganti password</button></div></div>
-    <div id="kp" class="mt-4" style="display:none;border-radius:16px;overflow:hidden;background:#fff;border:1px solid #E5E7EB;box-shadow:0 1px 3px rgba(0,0,0,.05)">
-      <div class="flex items-center gap-2 px-5 py-3 text-white font-bold" style="background:linear-gradient(120deg,#14532D,#15803D)"><span class="ms">lock</span>Ganti Password</div>
-      <form id="fp" class="p-5 grid gap-4" autocomplete="off">
-        <p class="text-sm text-gray-500">Ganti password secara berkala. Setelah diganti, perangkat lain otomatis keluar.</p>
-        ${[['lama', 'Password saat ini', 'current-password'], ['baru', 'Password baru (minimal 8 karakter)', 'new-password'], ['ulang', 'Ulangi password baru', 'new-password']].map(([n, l, ac]) =>
-          `<label class="text-sm font-semibold">${l}<span class="relative block mt-1"><input name="${n}" type="password" class="inp" style="padding-right:44px" autocomplete="${ac}" required>
-            <button type="button" data-mata tabindex="-1" aria-label="Tampilkan password" class="absolute inset-y-0 right-0 px-3 text-gray-400 hover:text-gray-600"><span class="ms" style="font-size:20px">visibility</span></button></span></label>`).join('')}
-        <p id="fe" class="text-sm text-red-600" style="display:none"></p>
-        <div class="flex gap-2 flex-wrap"><button class="btn btn-p" id="fs"><span class="ms">lock_reset</span>Simpan password</button><button type="button" class="btn" id="fb">Batal</button></div>
-      </form></div>
-    <div class="d-kartu mt-4"><div class="d-hd"><div><b class="text-lg">Keluar dari akun</b><p class="text-sm text-gray-500 mt-1">Gunakan bila memakai perangkat bersama.</p></div>
-      <button type="button" class="btn" id="kl"><span class="ms">logout</span>Keluar</button></div></div>`;
+  const baris = [
+    ['badge', 'Nama Lengkap', esc(me.nama || user.name)],
+    ['alternate_email', 'Username', esc(me.username || '-')],
+    ['verified_user', 'Peran', ROLE[user.role] || user.role],
+  ];
+  if (user.role === 'SISWA') { try { const j = await api('/saya/jadwal'); baris.push(['school', 'Kelas', esc(j.kelas || '-')]); } catch (e) {} }
+  if (user.role === 'GURU') { try { const k = await api('/rekap/kelas-saya'), w = k.data.filter(x => x.wali); baris.push(['school', 'Wali Kelas', w.length ? w.map(x => esc(x.nama)).join(', ') : 'Bukan wali kelas']); } catch (e) {} }
+  try { const t = (await api('/tahun-ajaran?limit=100')).data.find(x => x.aktif); if (t) baris.push(['calendar_month', 'Tahun Ajaran Aktif', `${esc(t.nama)} &middot; ${t.semester === 'GANJIL' ? 'Ganjil' : 'Genap'}`]); } catch (e) {}
+
+  $('pf').innerHTML = `
+    <section class="pf-card lg:col-span-7">
+      <div class="pf-head">
+        <span class="pf-head-ic bg-green-100 text-green-700"><span class="ms">person</span></span>
+        <div>
+          <h2 class="text-base font-extrabold text-gray-900">Informasi Akun</h2>
+          <p class="text-xs text-gray-500">Foto profil dan data identitas Anda</p>
+        </div>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="flex items-center gap-5 flex-wrap pb-5 border-b border-slate-100">
+          <span data-av data-ini="${esc(ini)}" class="w-24 h-24 rounded-full bg-green-100 text-green-700 font-extrabold text-3xl flex items-center justify-center shrink-0 overflow-hidden border-4 border-green-50 shadow-sm">${esc(ini)}</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xl font-extrabold text-gray-900">${esc(user.name)}</div>
+            <span class="st st-HADIR mt-1">${ROLE[user.role] || ''}</span>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <input type="file" id="ff" accept="image/jpeg,image/png,image/webp" class="hidden">
+              <button type="button" class="btn btn-p" id="gf"><span class="ms">photo_camera</span>Ganti Foto</button>
+              <button type="button" class="btn btn-d" id="hf" style="display:none"><span class="ms">delete</span>Hapus Foto</button>
+            </div>
+            <p class="text-xs text-gray-400 mt-2">JPG, PNG, atau WebP. Foto otomatis dipotong persegi dan tampil di sidebar serta beranda.</p>
+          </div>
+        </div>
+        <dl class="mt-4 grid gap-2.5">${baris.map(([ik, k, v]) => `
+          <div class="flex items-center justify-between gap-4 px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-100 text-sm">
+            <dt class="flex items-center gap-2 text-gray-500 font-medium"><span class="ms text-slate-400" style="font-size:18px">${ik}</span>${k}</dt>
+            <dd class="font-bold text-gray-900 text-right">${v}</dd>
+          </div>`).join('')}
+        </dl>
+      </div>
+    </section>
+
+    <div class="lg:col-span-5 grid gap-6">
+      <section class="pf-card">
+        <div class="pf-head">
+          <span class="pf-head-ic bg-blue-100 text-blue-700"><span class="ms">lock</span></span>
+          <div>
+            <h2 class="text-base font-extrabold text-gray-900">Keamanan Akun</h2>
+            <p class="text-xs text-gray-500">Ganti password secara berkala</p>
+          </div>
+        </div>
+        <div class="p-5">
+          <div id="kb" class="grid gap-3">
+            <p class="text-sm text-gray-600">Disarankan mengganti password secara berkala. Setelah password diganti, sesi di perangkat lain otomatis keluar.</p>
+            <button type="button" class="btn btn-p w-full justify-center py-2.5 rounded-xl" id="bp"><span class="ms">lock_reset</span>Ganti Password</button>
+          </div>
+          <form id="fp" class="grid gap-3.5" style="display:none" autocomplete="off">
+            ${[['lama', 'Password saat ini', 'current-password'], ['baru', 'Password baru (minimal 8 karakter)', 'new-password'], ['ulang', 'Ulangi password baru', 'new-password']].map(([n, l, ac]) =>
+              `<label class="text-xs font-bold text-gray-700">${l}<span class="relative block mt-1"><input name="${n}" type="password" class="inp rounded-xl" style="padding-right:44px" autocomplete="${ac}" required>
+                <button type="button" data-mata tabindex="-1" aria-label="Tampilkan password" class="absolute inset-y-0 right-0 px-3 text-gray-400 hover:text-gray-600"><span class="ms" style="font-size:20px">visibility</span></button></span></label>`).join('')}
+            <p id="fe" class="text-xs text-red-600" style="display:none"></p>
+            <div class="flex gap-2 pt-1">
+              <button class="btn btn-p flex-1 justify-center py-2.5 rounded-xl" id="fs"><span class="ms">check</span>Simpan</button>
+              <button type="button" class="btn rounded-xl" id="fb">Batal</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="pf-card">
+        <div class="pf-head">
+          <span class="pf-head-ic bg-red-100 text-red-600"><span class="ms">logout</span></span>
+          <div>
+            <h2 class="text-base font-extrabold text-gray-900">Keluar dari Akun</h2>
+            <p class="text-xs text-gray-500">Akhiri sesi pada perangkat ini</p>
+          </div>
+        </div>
+        <div class="p-5 grid gap-3">
+          <p class="text-sm text-gray-600">Gunakan tombol ini bila Anda membuka akun di perangkat bersama atau komputer sekolah.</p>
+          <button type="button" class="btn btn-d w-full justify-center py-2.5 rounded-xl border-red-200 hover:bg-red-50" id="kl"><span class="ms">logout</span>Keluar Sekarang</button>
+        </div>
+      </section>
+    </div>`;
+
   $('kl').onclick = () => document.getElementById('lo').click();
 
   // Ganti password langsung di halaman ini (tanpa pindah halaman)
   document.querySelectorAll('[data-mata]').forEach(bt => bt.onclick = () => { const i = bt.parentElement.querySelector('input'), s = i.type === 'password'; i.type = s ? 'text' : 'password'; bt.firstElementChild.textContent = s ? 'visibility_off' : 'visibility'; });
-  const tutupForm = () => { $('kp').style.display = 'none'; $('kb').style.display = ''; $('fp').reset(); $('fe').style.display = 'none'; };
-  $('bp').onclick = () => { $('kb').style.display = 'none'; $('kp').style.display = ''; $('fp').querySelector('input').focus(); };
+  const tutupForm = () => { $('fp').style.display = 'none'; $('kb').style.display = ''; $('fp').reset(); $('fe').style.display = 'none'; };
+  $('bp').onclick = () => { $('kb').style.display = 'none'; $('fp').style.display = ''; $('fp').querySelector('input').focus(); };
   $('fb').onclick = tutupForm;
   $('fp').onsubmit = async e => {
     e.preventDefault(); const fe = $('fe'); fe.style.display = 'none';

@@ -11,6 +11,83 @@
     />
     <link rel="stylesheet" href="../assets/css/app.css" />
     <link rel="stylesheet" href="../assets/css/absensi.css" />
+    <style>
+      .iz-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        box-shadow: 0 2px 12px -4px rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+      }
+      .iz-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 22px;
+        border-bottom: 1px solid #f1f5f9;
+        background: #f8fafc;
+      }
+      .iz-head-ic {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+      .iz-jenis {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 15px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 14px;
+        background: #f8fafc;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .iz-jenis:hover {
+        border-color: #cbd5e1;
+        background: #fff;
+      }
+      .iz-jenis:has(input:checked) {
+        border-color: #16a34a;
+        background: #f0fdf4;
+        box-shadow: 0 4px 12px -6px rgba(22, 163, 74, 0.35);
+      }
+      .iz-jenis .iz-jic {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        flex: none;
+        background: #e2e8f0;
+        color: #475569;
+      }
+      .iz-jenis:has(input:checked) .iz-jic {
+        background: #16a34a;
+        color: #fff;
+      }
+      .iz-drop {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 6px;
+        padding: 22px 16px;
+        border: 1.5px dashed #cbd5e1;
+        border-radius: 16px;
+        background: #f8fafc;
+        cursor: pointer;
+        transition: border-color 0.15s, background 0.15s;
+      }
+      .iz-drop:hover {
+        border-color: #16a34a;
+        background: #f0fdf4;
+      }
+    </style>
   </head>
   <body>
     <div
@@ -19,84 +96,174 @@
       data-title="Ajukan Izin atau Sakit"
       data-desc="Kirim pengajuan untuk hari ini. Wali kelas akan menyetujui atau menolaknya."
     >
-      <div class="grid gap-6 lg:grid-cols-2 items-start">
-        <form id="fm" class="card p-5 grid gap-4" novalidate>
-          <h2 class="text-lg font-extrabold">Pengajuan baru</h2>
-          <fieldset class="grid gap-2">
-            <legend class="text-sm font-semibold mb-1">Jenis</legend>
-            <div class="flex gap-2">
-              <label class="btn" style="cursor: pointer"
-                ><input type="radio" name="jenis" value="IZIN" checked />
-                Izin</label
-              >
-              <label class="btn" style="cursor: pointer"
-                ><input type="radio" name="jenis" value="SAKIT" /> Sakit</label
-              >
+      <div class="grid gap-6 lg:grid-cols-12 items-start">
+        <form id="fm" class="iz-card lg:col-span-7" novalidate>
+          <div class="iz-head">
+            <span class="iz-head-ic bg-green-100 text-green-700"
+              ><span class="ms">edit_document</span></span
+            >
+            <div>
+              <h2 class="text-base font-extrabold text-gray-900">
+                Pengajuan Baru
+              </h2>
+              <p class="text-xs text-gray-500">
+                Isi alasan dan lampirkan bukti pendukung bila ada.
+              </p>
             </div>
-          </fieldset>
-          <label class="text-sm font-semibold"
-            >Alasan
-            <textarea
-              name="alasan"
-              class="inp mt-1"
-              rows="4"
-              maxlength="1000"
-              required
-              placeholder="Jelaskan singkat, misalnya: demam sejak semalam dan disarankan istirahat."
-            ></textarea>
-            <span
-              id="hit"
-              class="block text-right text-xs font-normal text-gray-400"
-              >0 / 1000</span
-            ></label
-          >
-          <div class="grid gap-2">
-            <label class="text-sm font-semibold" for="lm"
-              >Lampiran
-              <span class="font-normal text-gray-500"
-                >(surat dokter, surat orang tua, dan sejenisnya)</span
+          </div>
+
+          <div class="p-5 sm:p-6 grid gap-5">
+            <fieldset class="grid gap-2">
+              <legend class="text-sm font-bold text-gray-800 mb-1">
+                Jenis Pengajuan
+              </legend>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="iz-jenis">
+                  <input
+                    type="radio"
+                    name="jenis"
+                    value="IZIN"
+                    class="sr-only"
+                    checked
+                  />
+                  <span class="iz-jic"><span class="ms">event_busy</span></span>
+                  <div class="min-w-0">
+                    <b class="block text-sm text-gray-900">Izin</b>
+                    <span class="block text-xs text-gray-500"
+                      >Keperluan pribadi / dispensasi</span
+                    >
+                  </div>
+                </label>
+                <label class="iz-jenis">
+                  <input
+                    type="radio"
+                    name="jenis"
+                    value="SAKIT"
+                    class="sr-only"
+                  />
+                  <span class="iz-jic"
+                    ><span class="ms">medical_services</span></span
+                  >
+                  <div class="min-w-0">
+                    <b class="block text-sm text-gray-900">Sakit</b>
+                    <span class="block text-xs text-gray-500"
+                      >Kondisi kurang sehat / istirahat</span
+                    >
+                  </div>
+                </label>
+              </div>
+            </fieldset>
+
+            <label class="grid gap-1.5 text-sm font-bold text-gray-800"
+              >Alasan
+              <textarea
+                name="alasan"
+                class="inp rounded-xl"
+                rows="4"
+                maxlength="1000"
+                required
+                placeholder="Jelaskan singkat, misalnya: demam sejak semalam dan disarankan istirahat."
+              ></textarea>
+              <span
+                id="hit"
+                class="block text-right text-xs font-normal text-gray-400"
+                >0 / 1000</span
               ></label
             >
-            <input
-              id="lm"
-              name="lampiran"
-              type="file"
-              multiple
-              accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
-              class="inp"
-            />
-            <p class="text-xs text-gray-500">
-              JPG, PNG, atau PDF. Maksimal 3 berkas, masing-masing 2 MB. Untuk
-              pengajuan sakit, sekolah dapat mewajibkan lampiran.
-            </p>
-            <div id="pil" class="grid gap-1 text-sm"></div>
-          </div>
-          <p
-            class="text-sm bg-blue-50 border border-blue-200 text-blue-800 rounded-xl p-3"
-          >
-            Pengajuan hanya berlaku untuk <b>hari ini</b>. Selama masih
-            menunggu, Anda dapat membatalkannya.
-          </p>
-          <p id="er" class="text-sm text-red-600 hidden" role="alert"></p>
-          <div class="flex justify-end">
-            <button class="btn btn-p" id="kirim">
-              <span class="ms">send</span>Kirim pengajuan
+
+            <div class="grid gap-2">
+              <span class="text-sm font-bold text-gray-800"
+                >Lampiran
+                <span class="font-normal text-gray-500"
+                  >(surat dokter, surat orang tua, dan sejenisnya)</span
+                ></span
+              >
+              <label for="lm" class="iz-drop">
+                <span
+                  class="w-11 h-11 rounded-full bg-green-100 text-green-700 grid place-items-center mb-1"
+                  ><span class="ms">cloud_upload</span></span
+                >
+                <span class="text-sm font-bold text-gray-800"
+                  >Klik untuk memilih berkas lampiran</span
+                >
+                <span class="text-xs text-gray-500"
+                  >JPG, PNG, atau PDF &middot; Maksimal 3 berkas (2 MB per
+                  berkas)</span
+                >
+              </label>
+              <input
+                id="lm"
+                name="lampiran"
+                type="file"
+                multiple
+                accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                class="sr-only"
+              />
+              <div id="pil" class="grid gap-1.5 text-sm"></div>
+            </div>
+
+            <div
+              class="flex items-start gap-2.5 text-xs sm:text-sm bg-blue-50 border border-blue-200 text-blue-800 rounded-xl p-3.5"
+            >
+              <span class="ms shrink-0" style="font-size: 18px">info</span>
+              <span
+                >Pengajuan hanya berlaku untuk <b>hari ini</b>. Selama statusnya
+                masih menunggu, Anda dapat membatalkannya.</span
+              >
+            </div>
+
+            <p id="er" class="text-sm text-red-600 hidden" role="alert"></p>
+            <div
+              id="ada-fm"
+              class="hidden flex items-start gap-2.5 text-xs sm:text-sm bg-orange-50 border border-orange-200 text-orange-800 rounded-xl p-3.5"
+            ></div>
+
+            <button
+              class="btn btn-p w-full justify-center py-2.5 rounded-xl text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              id="kirim"
+            >
+              <span class="ms">send</span>Kirim Pengajuan
             </button>
           </div>
         </form>
-        <section>
-          <h2 class="text-lg font-extrabold mb-3">Pengajuan saya</h2>
-          <div
-            id="ada"
-            class="hidden card p-3 mb-3 bg-orange-50 border-orange-200 text-orange-800 text-sm"
-          ></div>
-          <div id="df" class="grid gap-3">
-            <div class="text-center text-gray-400 py-10">Memuat...</div>
+
+        <section class="iz-card lg:col-span-5">
+          <div class="iz-head justify-between">
+            <div class="flex items-center gap-3">
+              <span class="iz-head-ic bg-blue-100 text-blue-700"
+                ><span class="ms">history</span></span
+              >
+              <div>
+                <h2 class="text-base font-extrabold text-gray-900">
+                  Pengajuan Saya
+                </h2>
+                <p class="text-xs text-gray-500">
+                  Riwayat dan status persetujuan
+                </p>
+              </div>
+            </div>
           </div>
-          <div
-            id="pg"
-            class="flex items-center justify-between mt-3 text-sm text-gray-500"
-          ></div>
+          <div class="p-5">
+            <div id="flt" class="flex flex-wrap gap-1.5 mb-3">
+              <button type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-green-600 text-white" data-st="">Semua</button>
+              <button type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200" data-st="MENUNGGU">Menunggu</button>
+              <button type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200" data-st="DISETUJUI">Disetujui</button>
+              <button type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200" data-st="DITOLAK">Ditolak</button>
+            </div>
+            <div
+              id="ada"
+              class="hidden card p-3 mb-3 bg-orange-50 border-orange-200 text-orange-800 text-xs sm:text-sm"
+            ></div>
+            <div id="df" class="grid gap-3">
+              <div class="text-center text-gray-400 py-10 text-sm">
+                Memuat...
+              </div>
+            </div>
+            <div
+              id="pg"
+              class="flex items-center justify-between mt-4 text-xs sm:text-sm text-gray-500"
+            ></div>
+          </div>
         </section>
       </div>
     </div>
@@ -117,8 +284,12 @@
           EXT = /\.(jpe?g|png|pdf)$/i;
         let rows = [],
           page = 1,
+          statusFilter = "",
+          aktifHariIni = null,
           tanda = "",
-          sibuk = false;
+          sibuk = false,
+          berkasDipilih = [],
+          previewUrls = [];
 
         const galat = (t) => {
           $("er").textContent = t;
@@ -126,38 +297,79 @@
         };
         const hariIniLokal = () => new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD menurut perangkat; hanya untuk pemberitahuan, server yang memutuskan
 
-        // ---- Form
-        const f = $("fm");
+        // ---- Form & Lampiran (preview + hapus per berkas)
+        const f = $("fm"),
+          drop = document.querySelector(".iz-drop");
         f.alasan.oninput = () => {
           $("hit").textContent = f.alasan.value.length + " / 1000";
         };
-        function periksaBerkas() {
-          const b = [...f.lampiran.files];
-          if (b.length > MAKS_BERKAS)
-            return `Maksimal ${MAKS_BERKAS} lampiran.`;
-          for (const x of b) {
-            if (!EXT.test(x.name))
-              return `"${x.name}" bukan JPG, PNG, atau PDF.`;
-            if (x.size > MAKS_BYTE) return `"${x.name}" lebih dari 2 MB.`;
-          }
-          return "";
+        function renderBerkas() {
+          previewUrls.forEach((u) => URL.revokeObjectURL(u));
+          previewUrls = [];
+          $("pil").innerHTML = berkasDipilih
+            .map((x, i) => {
+              const img = /^image\//i.test(x.type) || /\.(jpe?g|png)$/i.test(x.name);
+              const u = img ? URL.createObjectURL(x) : "";
+              if (u) previewUrls.push(u);
+              return `<div class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 border border-slate-200">
+                ${u ? `<img src="${u}" alt="${esc(x.name)}" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200">` : `<span class="w-10 h-10 rounded-lg bg-red-50 text-red-600 grid place-items-center shrink-0"><span class="ms">picture_as_pdf</span></span>`}
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold text-gray-800 truncate">${esc(x.name)}</div>
+                  <div class="text-[11px] text-gray-400">${ukuranTeks(x.size)}</div>
+                </div>
+                <button type="button" data-hapus-file="${i}" title="Hapus berkas" class="w-7 h-7 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 grid place-items-center shrink-0"><span class="ms" style="font-size:18px">close</span></button>
+              </div>`;
+            })
+            .join("");
         }
-        f.lampiran.onchange = () => {
-          const s = periksaBerkas();
-          galat(s);
-          $("pil").innerHTML = s
-            ? ""
-            : [...f.lampiran.files]
-                .map(
-                  (x) =>
-                    `<p class="flex items-center gap-1"><span class="ms" style="font-size:18px">${/pdf$/i.test(x.name) ? "picture_as_pdf" : "image"}</span>${esc(x.name)} <span class="text-gray-400">(${ukuranTeks(x.size)})</span></p>`,
-                )
-                .join("");
-          if (s) f.lampiran.value = "";
+        function tambahBerkas(files) {
+          galat("");
+          const masuk = [...files];
+          for (const x of masuk) {
+            if (berkasDipilih.length >= MAKS_BERKAS) {
+              galat(`Maksimal ${MAKS_BERKAS} lampiran.`);
+              break;
+            }
+            if (!EXT.test(x.name)) {
+              galat(`"${x.name}" bukan JPG, PNG, atau PDF.`);
+              continue;
+            }
+            if (x.size > MAKS_BYTE) {
+              galat(`"${x.name}" lebih dari 2 MB.`);
+              continue;
+            }
+            berkasDipilih.push(x);
+          }
+          f.lampiran.value = "";
+          renderBerkas();
+        }
+        f.lampiran.onchange = () => tambahBerkas(f.lampiran.files);
+        if (drop) {
+          drop.ondragover = (e) => {
+            e.preventDefault();
+            drop.style.borderColor = "#16a34a";
+            drop.style.background = "#f0fdf4";
+          };
+          drop.ondragleave = () => {
+            drop.style.borderColor = "";
+            drop.style.background = "";
+          };
+          drop.ondrop = (e) => {
+            e.preventDefault();
+            drop.style.borderColor = "";
+            drop.style.background = "";
+            if (e.dataTransfer?.files?.length) tambahBerkas(e.dataTransfer.files);
+          };
+        }
+        $("pil").onclick = (e) => {
+          const b = e.target.closest("button[data-hapus-file]");
+          if (!b) return;
+          berkasDipilih.splice(+b.dataset.hapusFile, 1);
+          renderBerkas();
         };
         f.onsubmit = async (e) => {
           e.preventDefault();
-          if (sibuk) return;
+          if (sibuk || aktifHariIni) return;
           galat("");
           const alasan = f.alasan.value.trim();
           if (!alasan) {
@@ -165,50 +377,68 @@
             f.alasan.focus();
             return;
           }
-          const s = periksaBerkas();
-          if (s) {
-            galat(s);
-            return;
-          }
           const fd = new FormData();
           fd.append("jenis", f.jenis.value);
           fd.append("alasan", alasan);
-          [...f.lampiran.files].forEach((x) => fd.append("lampiran", x));
+          berkasDipilih.forEach((x) => fd.append("lampiran", x));
           sibuk = true;
           $("kirim").disabled = true;
           try {
             await api("/pengajuan", { method: "POST", body: fd });
             toast("Pengajuan terkirim. Menunggu persetujuan wali kelas.");
             f.reset();
+            berkasDipilih = [];
+            renderBerkas();
             $("hit").textContent = "0 / 1000";
-            $("pil").innerHTML = "";
             page = 1;
+            statusFilter = "";
             tanda = "";
+            perbaruiTab();
             await muat();
           } catch (x) {
             galat(errText(x));
           } finally {
             sibuk = false;
-            $("kirim").disabled = false;
+            $("kirim").disabled = !!aktifHariIni;
           }
+        };
+
+        function perbaruiTab() {
+          $("flt")
+            .querySelectorAll("button[data-st]")
+            .forEach((b) => {
+              const on = b.dataset.st === statusFilter;
+              b.className = on
+                ? "px-3 py-1 rounded-full text-xs font-bold bg-green-600 text-white"
+                : "px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200";
+            });
+        }
+        $("flt").onclick = (e) => {
+          const b = e.target.closest("button[data-st]");
+          if (!b || b.dataset.st === statusFilter) return;
+          statusFilter = b.dataset.st;
+          page = 1;
+          tanda = "";
+          perbaruiTab();
+          muat();
         };
 
         // ---- Daftar pengajuan saya
         function render(m) {
-          const hari = hariIniLokal(),
-            aktif = rows.find(
-              (p) =>
-                (p.status === "MENUNGGU" || p.status === "DISETUJUI") &&
-                String(p.tanggalMulai).slice(0, 10) === hari,
-            );
-          $("ada").classList.toggle("hidden", !aktif);
-          $("ada").innerHTML = aktif
-            ? `Anda sudah punya pengajuan hari ini (<b>${esc(STATUS_PENG[aktif.status].toLowerCase())}</b>). Pengajuan baru untuk hari yang sama akan ditolak sistem.`
+          const pesanAktif = aktifHariIni
+            ? `Anda sudah punya pengajuan hari ini (<b>${esc(STATUS_PENG[aktifHariIni.status].toLowerCase())}</b>). Pengajuan baru untuk hari yang sama tidak dapat dikirim.`
             : "";
+          $("ada").classList.toggle("hidden", !aktifHariIni);
+          $("ada").innerHTML = pesanAktif;
+          $("ada-fm").classList.toggle("hidden", !aktifHariIni);
+          $("ada-fm").innerHTML = aktifHariIni
+            ? `<span class="ms shrink-0" style="font-size:18px">warning</span><span>${pesanAktif}</span>`
+            : "";
+          if (!sibuk) $("kirim").disabled = !!aktifHariIni;
           $("df").innerHTML = rows.length
             ? rows
                 .map(
-                  (p) => `<div class="card p-4 grid gap-2">
+                  (p) => `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 grid gap-2">
       <div class="flex flex-wrap items-center justify-between gap-2"><span class="flex gap-2">${lencanaJenis(p.jenis)}${lencanaPeng(p.status)}</span><span class="text-sm text-gray-500">${fmtTanggal(p.tanggalMulai)}</span></div>
       <p class="text-sm whitespace-pre-wrap break-words">${esc(p.alasan)}</p>
       ${p.lampiran.length ? `<div class="flex flex-wrap gap-2">${tombolLampiran(p)}</div>` : ""}
@@ -217,7 +447,7 @@
     </div>`,
                 )
                 .join("")
-            : '<div class="card text-center text-gray-400 py-10">Belum ada pengajuan.</div>';
+            : `<div class="text-center text-gray-400 py-10 text-sm">${statusFilter ? "Tidak ada pengajuan dengan status ini." : "Belum ada pengajuan."}</div>`;
           const last = Math.max(1, m.totalPages);
           $("pg").innerHTML =
             m.total > LIMIT
@@ -226,8 +456,19 @@
         }
         async function muat(diam) {
           try {
-            const r = await api(`/pengajuan?page=${page}&limit=${LIMIT}`),
-              t = JSON.stringify(r);
+            const q = statusFilter ? `&status=${encodeURIComponent(statusFilter)}` : "";
+            const r = await api(`/pengajuan?page=${page}&limit=${LIMIT}${q}`),
+              hari = hariIniLokal();
+            const sumberCek = statusFilter
+              ? (await api(`/pengajuan?page=1&limit=5`)).data
+              : r.data;
+            aktifHariIni =
+              sumberCek.find(
+                (p) =>
+                  (p.status === "MENUNGGU" || p.status === "DISETUJUI") &&
+                  String(p.tanggalMulai).slice(0, 10) === hari,
+              ) || null;
+            const t = JSON.stringify({ r, a: aktifHariIni?.id || 0, s: aktifHariIni?.status || "" });
             if (diam && t === tanda) return;
             tanda = t;
             rows = r.data;

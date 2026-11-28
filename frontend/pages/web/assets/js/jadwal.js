@@ -4,17 +4,59 @@ function mulaiJadwal({ url, kolom }) {
   const root = document.getElementById('jdw'), user = getUser();
   if (!root || !user || !localStorage.getItem('token')) return;
   const HARI = ['SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'], NAMA = { SENIN: 'Senin', SELASA: 'Selasa', RABU: 'Rabu', KAMIS: 'Kamis', JUMAT: 'Jumat', SABTU: 'Sabtu' };
-  const hariIni = HARI[new Date().getDay() - 1] || '';
+  const keMenit = s => { const [j, m] = String(s || '').split(':').map(Number); return (j || 0) * 60 + (m || 0); };
+  let pilih = 'SEMUA';
   root.innerHTML = '<div class="d-kosong">Memuat jadwal...</div>';
+
   api(url).then(r => {
     const per = {}; HARI.forEach(h => { per[h] = []; }); r.data.forEach(j => per[j.hari] && per[j.hari].push(j));
     const total = r.data.length;
     if (!total) { root.innerHTML = '<div class="d-kosong">Belum ada jadwal pada tahun ajaran aktif.</div>'; return; }
     const pakai = HARI.filter(h => per[h].length || h !== 'SABTU');
-    root.innerHTML = `${r.kelas ? `<p class="text-sm text-gray-500 mb-3">Kelas <b>${esc(r.kelas)}</b> &middot; ${total} jam pelajaran per minggu</p>` : `<p class="text-sm text-gray-500 mb-3">${total} jam mengajar per minggu</p>`}
-      <div class="d-grid2" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${pakai.map(h => `<div class="d-kartu" ${h === hariIni ? 'style="border:2px solid #16A34A"' : ''}>
-        <div class="d-hd"><b class="text-lg">${NAMA[h]}</b>${h === hariIni ? '<span class="st st-HADIR">Hari ini</span>' : `<span class="text-xs text-gray-400">${per[h].length} sesi</span>`}</div>
-        <div class="d-sesi">${per[h].length ? per[h].map(j => `<div class="d-ses"><span class="jm">${esc(j.jamMulai)}-${esc(j.jamSelesai)}</span><div class="mp"><b>${esc(j.mapel)}</b><span>${esc(j[kolom] || '')}${j.ruang ? ' &middot; ' + esc(j.ruang) : ''}</span></div></div>`).join('')
-          : '<p class="text-sm text-gray-400 text-center py-3">Tidak ada pelajaran.</p>'}</div></div>`).join('')}</div>`;
+
+    const kartuHari = (h, hariIni, menit) => {
+      const aktif = h === hariIni;
+      return `<div class="d-kartu" style="${aktif ? 'border:2px solid #16A34A;box-shadow:0 8px 24px -10px rgba(22,163,74,.28)' : ''}">
+        <div class="d-hd" style="padding-bottom:10px;border-bottom:1px solid #f1f5f9">
+          <div class="flex items-center gap-2"><b class="text-lg">${NAMA[h]}</b>${aktif ? '<span class="st st-HADIR">Hari ini</span>' : ''}</div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full ${aktif ? 'bg-green-50 text-green-700' : 'bg-slate-100 text-slate-500'}">${per[h].length} sesi</span>
+        </div>
+        <div class="d-sesi">${per[h].length ? per[h].map(j => {
+          const berlangsung = aktif && menit >= keMenit(j.jamMulai) && menit < keMenit(j.jamSelesai);
+          return `<div class="d-ses" style="${berlangsung ? 'background:#f0fdf4;border:1.5px solid #22c55e' : 'background:#f8fafc'}">
+            <span class="jm" style="background:#fff;border:1px solid ${berlangsung ? '#86efac' : '#e2e8f0'};color:${berlangsung ? '#15803d' : '#334155'};border-radius:10px;padding:6px 10px;text-align:center;min-width:104px">${esc(j.jamMulai)}&ndash;${esc(j.jamSelesai)}</span>
+            <div class="mp">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <b>${esc(j.mapel)}</b>
+                ${berlangsung ? '<span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-green-600 text-white"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>Sedang berlangsung</span>' : ''}
+              </div>
+              <span class="inline-flex items-center gap-1 mt-0.5"><span class="ms" style="font-size:14px;color:#64748b">${kolom === 'guru' ? 'person' : 'groups'}</span>${esc(j[kolom] || '-')}${j.ruang ? ` &middot; <span class="ms" style="font-size:14px;color:#64748b">meeting_room</span>${esc(j.ruang)}` : ''}</span>
+            </div>
+          </div>`;
+        }).join('') : '<p class="text-sm text-gray-400 text-center py-6">Tidak ada pelajaran.</p>'}</div>
+      </div>`;
+    };
+
+    const render = () => {
+      const now = new Date(), hariIni = HARI[now.getDay() - 1] || '', menit = now.getHours() * 60 + now.getMinutes();
+      const daftar = pilih === 'SEMUA' ? pakai : [pilih];
+      const opsi = [['SEMUA', 'Semua Hari'], ...(hariIni && pakai.includes(hariIni) ? [[hariIni, 'Hari Ini (' + NAMA[hariIni] + ')']] : []), ...pakai.filter(h => h !== hariIni).map(h => [h, NAMA[h]])];
+      root.innerHTML = `
+        <div class="flex flex-wrap items-center justify-end gap-3 mb-4">
+          <div class="d-pills">${opsi.map(([k, lbl]) => `<button type="button" class="d-pill${pilih === k ? ' on' : ''}" data-h="${k}">${lbl}</button>`).join('')}</div>
+        </div>
+        <div class="d-grid2" style="grid-template-columns:${daftar.length === 1 ? 'minmax(0,680px)' : 'repeat(auto-fill,minmax(min(100%,310px),1fr))'}">
+          ${daftar.map(h => kartuHari(h, hariIni, menit)).join('')}
+        </div>`;
+    };
+
+    render();
+    setInterval(() => { if (!document.hidden) render(); }, 30000);
+    root.onclick = e => {
+      const b = e.target.closest('button[data-h]');
+      if (!b) return;
+      pilih = b.dataset.h;
+      render();
+    };
   }).catch(e => { root.innerHTML = `<p class="text-center text-red-600 py-6">${esc(errText(e))}</p>`; });
 }

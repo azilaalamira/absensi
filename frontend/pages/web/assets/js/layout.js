@@ -30,8 +30,8 @@
   const LABEL = { ADMIN: 'Panel Admin', GURU: 'Panel Guru', SISWA: 'Panel Siswa', KEPSEK: 'Panel Kepala Sekolah' };
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const cur = location.pathname.split('/').slice(-2).join('/');
-  const links = (NAV[user.role] || []).map(([g, items]) => `<p class="px-3 pt-4 pb-1 text-xs font-bold uppercase text-gray-400">${g}</p>` +
-    items.map(([href, label, icon]) => `<a href="${urlHalaman(href)}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold ${cur.endsWith(href) ? 'bg-green-100 text-green-700' : 'text-gray-600 hover:bg-gray-100'}"><span class="ms">${icon}</span>${label}</a>`).join('')).join('');
+  const links = (NAV[user.role] || []).map(([g, items]) => (siswa ? '' : `<p class="sb-grp px-3 pt-4 pb-1 text-xs font-bold uppercase text-gray-400">${g}</p>`) +
+    items.map(([href, label, icon]) => `<a href="${urlHalaman(href)}" title="${h(label)}" class="flex items-center gap-3 px-3 ${siswa ? 'py-2.5' : 'py-2'} rounded-xl text-sm font-semibold ${cur.endsWith(href) ? 'bg-green-100 text-green-700' : 'text-gray-600 hover:bg-gray-100'}"><span class="ms shrink-0">${icon}</span><span class="sb-txt truncate">${label}</span></a>`).join('')).join('');
 
   const LOGO_LOKAL = urlHalaman('assets/images/logo-smkn7.png'), LOGO_CADANGAN = 'https://lh3.googleusercontent.com/aida-public/AB6AXuBOSXFqjxT6hD8IN1X0AvL6cShtxTrQ6RZCr4GQ7Bl5qCg31GfoB4N8HY6MEBJaKnbclNuV1KUbPGtuby-7dggwD9QudA6o9BWaHd87BCIa3tLJkBKCULpUTIXLjaRsN9S-ZSiTWqMlRi5868lK7b_eEyKfZ2ZBGamaajSprQS3J13utcwdjkgU9gpRE9E-y7C8wczhzg88t5uLQ8FALHQQR2gXR51EFlOrt6S0VmUY2kic9Hf5pew1qe2NWQrl5UTuAA';
   const logo = c => `<img data-logo src="${LOGO_LOKAL}" alt="Logo SMKN 7 Makassar" class="${c}" style="object-fit:contain">`;
@@ -47,29 +47,44 @@
     .hero .chips .ms{font-size:16px}
     @media(max-width:640px){.hero{padding:18px;border-radius:20px}.hero h1{font-size:21px}}
     #sb a:focus-visible{outline:2px solid #16A34A}
-    .sp-hero{position:relative;overflow:hidden;border-radius:24px;padding:22px 28px;margin-bottom:24px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:linear-gradient(120deg,#14532D 0%,#15803D 60%,#22C55E 140%);box-shadow:0 10px 30px -12px rgba(21,128,61,.6)}
+    .sp-hero{position:relative;overflow:hidden;border-radius:24px;padding:28px 34px;margin-bottom:24px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:linear-gradient(120deg,#14532D 0%,#15803D 60%,#22C55E 140%);box-shadow:0 10px 30px -12px rgba(21,128,61,.6)}
     .sp-hero::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.07);right:-60px;top:-110px}
-    .sp-hero>*{position:relative}.sp-av{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:30px;font-weight:800;border:4px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
-    .sp-hero h1{font-size:22px;font-weight:800;line-height:1.2;text-transform:uppercase}.sp-sek{font-weight:700;opacity:.95;margin-top:2px}.sp-info{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;opacity:.95}
-    .sp-smt{text-align:right}.sp-smt small{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;opacity:.85}.sp-smt b{display:block;font-size:24px;font-weight:800;line-height:1.2;margin-top:2px}.sp-smt span{font-size:13px;opacity:.9}
+    .sp-hero>*{position:relative}.sp-av{width:94px;height:94px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:34px;font-weight:800;border:4px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+    .sp-hero h1{font-size:25px;font-weight:800;line-height:1.2;text-transform:uppercase}.sp-sek{font-weight:700;opacity:.95;margin-top:2px}.sp-info{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;opacity:.95}
+    .sp-smt{text-align:right}.sp-smt small{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;opacity:.85}.sp-smt b{display:block;font-size:27px;font-weight:800;line-height:1.2;margin-top:2px}.sp-smt span{font-size:13px;opacity:.9}
     @media(max-width:640px){.sp-hero{padding:18px;border-radius:20px}.sp-av{width:64px;height:64px}.sp-hero h1{font-size:17px}.sp-smt{text-align:left}}
+    .sb-tgl{position:absolute;right:-13px;top:50%;transform:translateY(-50%);width:26px;height:36px;border-radius:10px;background:#fff;border:1px solid #e2e8f0;color:#64748b;box-shadow:0 2px 8px rgba(15,23,42,.08);cursor:pointer;z-index:40;transition:color .15s,background .15s}
+    .sb-tgl:hover{color:#15803d;background:#f0fdf4}
+    .sb-tgl .ms{transition:transform .2s}
+    @media(min-width:1024px){
+      #sb.sb-col{width:76px}
+      #sb.sb-col .sb-in{padding:16px 10px}
+      #sb.sb-col .sb-txt,#sb.sb-col .sb-grp,#sb.sb-col .sb-brand{display:none}
+      #sb.sb-col nav a,#sb.sb-col .sb-prof,#sb.sb-col #lo{justify-content:center;padding-left:0;padding-right:0;gap:0}
+      #sb.sb-col .sb-head{justify-content:center;padding-left:0;padding-right:0;gap:0}
+      #sb.sb-col .sb-logo{width:40px;height:40px}
+      #sb.sb-col .sb-tgl .ms{transform:rotate(180deg)}
+    }
   </style>`);
   document.body.insertAdjacentHTML('afterbegin', `
   <div class="flex min-h-screen">
-    <aside id="sb" class="fixed inset-y-0 left-0 z-30 w-64 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:self-start lg:flex-none overflow-y-auto flex flex-col bg-white border-r border-gray-200 p-4 transition-transform">
-      ${siswa ? `<div class="flex flex-col items-center text-center px-2 pb-4 border-b border-gray-100">${logo('w-16 h-16')}
-        <span class="mt-1 text-[9px] font-extrabold tracking-wide text-gray-800 leading-none whitespace-nowrap">SMKN 7 MAKASSAR</span>
-        <div class="mt-3 leading-none" style="font-family:'Montserrat',sans-serif"><span class="text-[26px] font-extrabold tracking-tight"><span style="color:#1E3A8A">SI</span><span style="color:#15803D">HAD</span><span style="color:#B45309">IR</span></span>
-          <span class="block mt-0.5 text-[5px] font-medium text-slate-500 tracking-wide whitespace-nowrap" style="font-family:'Poppins',sans-serif">Sistem Informasi Kehadiran Siswa</span></div></div>`
-      : `<div class="flex items-center gap-3 px-2 pb-3 border-b border-gray-100">${logo('w-11 h-11 shrink-0')}
-        <div><b class="text-lg leading-none">SIHADIR</b><p class="text-xs text-gray-500 mt-0.5">${LABEL[user.role] || ''}</p></div></div>`}
-      <nav class="flex-1">${links}</nav>
-      <div class="mt-4 pt-3 border-t border-gray-100 px-1">
-        <a href="${urlHalaman('profil.html')}" title="Profil saya: foto, data diri, ganti password" class="flex items-center gap-3 p-2 -mx-1 rounded-xl ${cur.endsWith('profil.html') ? 'bg-green-100' : 'hover:bg-gray-100'}">
-          <span data-av data-ini="${h(inisial)}" class="w-10 h-10 rounded-full bg-green-100 text-green-700 font-extrabold text-sm flex items-center justify-center shrink-0 overflow-hidden">${h(inisial)}</span>
-          <span class="min-w-0 flex-1"><span class="block text-sm font-bold truncate">${h(user.name)}</span><span class="block text-xs text-gray-500">${(LABEL[user.role] || '').replace('Panel ', '')}</span></span>
-          <span class="ms text-gray-400" style="font-size:18px">chevron_right</span></a>
-        ${siswa ? `<button id="lo" class="mt-3 w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-gray-600 hover:bg-red-50 hover:text-red-600"><span class="ms">logout</span>Keluar</button>` : ''}
+    <aside id="sb" class="fixed inset-y-0 left-0 z-30 w-64 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:self-start lg:flex-none flex flex-col bg-white border-r border-gray-200 transition-all duration-200">
+      <button id="sb-tgl" type="button" aria-label="Lipat atau buka sidebar" class="hidden lg:flex items-center justify-center sb-tgl"><span class="ms" style="font-size:18px">chevron_left</span></button>
+      <div class="sb-in flex-1 flex flex-col overflow-y-auto overflow-x-hidden p-4">
+        ${siswa ? `<div class="sb-head flex flex-col items-center text-center px-2 pb-4 border-b border-gray-100">${logo('sb-logo w-16 h-16')}
+          <span class="sb-brand mt-1 text-[9px] font-extrabold tracking-wide text-gray-800 leading-none whitespace-nowrap">SMKN 7 MAKASSAR</span>
+          <div class="sb-brand mt-3 leading-none" style="font-family:'Montserrat',sans-serif"><span class="text-[26px] font-extrabold tracking-tight"><span style="color:#1E3A8A">SI</span><span style="color:#15803D">HAD</span><span style="color:#B45309">IR</span></span>
+            <span class="block mt-0.5 text-[5px] font-medium text-slate-500 tracking-wide whitespace-nowrap" style="font-family:'Poppins',sans-serif">Sistem Informasi Kehadiran Siswa</span></div></div>`
+        : `<div class="sb-head flex items-center gap-3 px-2 pb-3 border-b border-gray-100">${logo('sb-logo w-11 h-11 shrink-0')}
+          <div class="sb-brand"><b class="text-lg leading-none">SIHADIR</b><p class="text-xs text-gray-500 mt-0.5">${LABEL[user.role] || ''}</p></div></div>`}
+        <nav class="flex-1 ${siswa ? 'pt-5 flex flex-col gap-2.5' : ''}">${links}</nav>
+        <div class="mt-4 pt-3 border-t border-gray-100 px-1">
+          <a href="${urlHalaman('profil.html')}" title="Profil saya: foto, data diri, ganti password" class="sb-prof flex items-center gap-3 p-2 -mx-1 rounded-xl ${cur.endsWith('profil.html') ? 'bg-green-100' : 'hover:bg-gray-100'}">
+            <span data-av data-ini="${h(inisial)}" class="w-10 h-10 rounded-full bg-green-100 text-green-700 font-extrabold text-sm flex items-center justify-center shrink-0 overflow-hidden">${h(inisial)}</span>
+            <span class="sb-txt min-w-0 flex-1"><span class="block text-sm font-bold truncate">${h(user.name)}</span><span class="block text-xs text-gray-500">${(LABEL[user.role] || '').replace('Panel ', '')}</span></span>
+            <span class="sb-txt ms text-gray-400" style="font-size:18px">chevron_right</span></a>
+          ${siswa ? `<button id="lo" title="Keluar" class="mt-3 w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-gray-600 hover:bg-red-50 hover:text-red-600"><span class="ms shrink-0">logout</span><span class="sb-txt">Keluar</span></button>` : ''}
+        </div>
       </div>
     </aside>
     <div id="ov" class="fixed inset-0 z-20 bg-black/40 hidden lg:hidden"></div>
@@ -116,7 +131,9 @@
   window.addEventListener('foto-berubah', muatFoto); // dikirim halaman Profil Saya setelah ganti/hapus foto
   muatFoto();
 
-  const sb = document.getElementById('sb'), ov = document.getElementById('ov');
+  const sb = document.getElementById('sb'), ov = document.getElementById('ov'), sbTgl = document.getElementById('sb-tgl');
+  if (localStorage.getItem('sb_col') === '1') sb.classList.add('sb-col');
+  if (sbTgl) sbTgl.onclick = () => { const col = sb.classList.toggle('sb-col'); localStorage.setItem('sb_col', col ? '1' : '0'); };
   const drawer = open => { sb.classList.toggle('-translate-x-full', !open); ov.classList.toggle('hidden', !open); };
   document.getElementById('mn').onclick = () => drawer(true);
   ov.onclick = () => drawer(false);

@@ -1,12 +1,21 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jadwal & Absen Mapel - EduPresensi</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/app.css"><link rel="stylesheet" href="../assets/css/absensi.css"></head>
+<link rel="stylesheet" href="../assets/css/app.css"><link rel="stylesheet" href="../assets/css/absensi.css">
+<style>
+.ab-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.ab-tgl{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:9px 14px;font-size:14px;font-weight:700;color:#1f2937;box-shadow:0 1px 4px rgba(15,23,42,.04)}
+.ab-empty{grid-column:1/-1;background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:42px 24px;text-align:center;box-shadow:0 2px 12px -4px rgba(15,23,42,.08)}
+.ab-empty-ic{width:64px;height:64px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;background:#f0fdf4;color:#15803d}
+.ab-empty-ic.libur{background:#fef3c7;color:#b45309}
+</style></head>
 <body><div id="page" data-roles="SISWA" data-title="Jadwal &amp; Absen Mapel" data-desc="Absen dilakukan di setiap mata pelajaran. Saat guru membuka sesi, pindai QR di layar kelas dengan kamera HP."><div id="hasil" class="mb-4"></div>
-<p id="tgl" class="font-bold mb-3"></p>
-<div id="libur" class="hidden card p-4 mb-4 bg-yellow-50 border-yellow-200 text-yellow-800 font-semibold"></div>
-<div id="jd" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"><div class="spin mx-auto my-10 col-span-full"></div></div>
-<p class="text-xs text-gray-500 mt-6">Daftar diperbarui otomatis. Status dan batas terlambat ditentukan oleh server berdasarkan jadwal dan waktu sekolah, bukan jam HP Anda.</p></div>
+<div class="ab-top">
+  <div class="ab-tgl"><span class="ms text-green-700" style="font-size:19px">calendar_today</span><span id="tgl">Memuat tanggal...</span></div>
+</div>
+<div id="libur" class="hidden"></div>
+<div id="jd" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"><div class="spin mx-auto my-10 col-span-full"></div></div>
+<p class="text-xs text-gray-500 mt-6">Daftar diperbarui otomatis setiap 10 detik. Status dan batas terlambat ditentukan oleh server berdasarkan jadwal dan waktu sekolah, bukan jam HP Anda.</p></div>
 <script src="../assets/js/api.js"></script>
 <script src="../assets/js/ui.js"></script>
 <script src="../assets/js/absensi.js"></script>
@@ -55,7 +64,9 @@
   const menit = j => { const [h, m] = j.split(':'); return +h * 60 + +m; };
   function gambar(r) {
     $('tgl').textContent = r.tanggal ? fmtHariPanjang(r.tanggal) : '';
-    $('libur').classList.toggle('hidden', !r.hariLibur); if (r.hariLibur) $('libur').textContent = `Tidak ada pelajaran hari ini: ${r.hariLibur}`;
+    const kosongHtml = r.hariLibur
+      ? `<div class="ab-empty"><div class="ab-empty-ic libur"><span class="ms" style="font-size:32px">beach_access</span></div><h3 class="text-lg font-extrabold text-gray-900">Hari Libur: ${esc(r.hariLibur)}</h3><p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">Tidak ada sesi pelajaran maupun absensi pada hari ini.</p><a href="jadwal.html" class="btn btn-p mt-5"><span class="ms" style="font-size:18px">calendar_month</span>Lihat Jadwal Mingguan</a></div>`
+      : `<div class="ab-empty"><div class="ab-empty-ic"><span class="ms" style="font-size:32px">event_available</span></div><h3 class="text-lg font-extrabold text-gray-900">Tidak Ada Jadwal Hari Ini</h3><p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">Tidak ada jadwal mata pelajaran untuk hari ini. Anda dapat melihat jadwal pelajaran hari lain di menu Jadwal Pelajaran.</p><a href="jadwal.html" class="btn btn-p mt-5"><span class="ms" style="font-size:18px">calendar_month</span>Lihat Jadwal Mingguan</a></div>`;
     $('jd').innerHTML = r.data.length ? r.data.map(j => {
       const st = j.status === 'BELUM_DIBUKA' && menitSekarang() >= menit(j.jamMulai) ? 'MENUNGGU_GURU' : j.status;
       const ada = ['HADIR', 'TERLAMBAT', 'IZIN', 'SAKIT', 'ALPA'].includes(j.status);
@@ -65,9 +76,9 @@
         : ada ? `<p class="text-sm text-gray-500">${j.waktuAbsen ? 'Tercatat pukul ' + fmtJam(j.waktuAbsen) : 'Dicatat oleh sistem/guru'}</p>`
         : j.status === 'DITUTUP' ? '<p class="text-sm text-gray-500">Sesi sudah ditutup.</p>'
         : st === 'MENUNGGU_GURU' ? '<p class="text-sm text-gray-500">Menunggu guru membuka sesi.</p>' : '<p class="text-sm text-gray-500">Sesi belum dibuka.</p>';
-      return `<div class="jd ${kelas}"><div class="flex items-start justify-between gap-2"><div><p class="jam">${esc(j.jamMulai)} - ${esc(j.jamSelesai)}</p><p class="font-bold">${esc(j.mapel)}</p>
-        <p class="text-sm text-gray-500">${esc(j.guru)}${j.ruang ? ' &middot; ' + esc(j.ruang) : ''}</p></div>${lencana(st)}</div>${info}</div>`;
-    }).join('') : `<p class="text-gray-500 col-span-full">${r.hariLibur ? '' : 'Tidak ada jadwal pelajaran hari ini.'}</p>`;
+      return `<div class="jd ${kelas}" style="border-radius:18px"><div class="flex items-start justify-between gap-2"><div><span class="inline-block text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 mb-1.5">${esc(j.jamMulai)} &ndash; ${esc(j.jamSelesai)}</span><p class="font-extrabold text-gray-900">${esc(j.mapel)}</p>
+        <p class="text-xs text-gray-500 mt-0.5">${esc(j.guru)}${j.ruang ? ' &middot; ' + esc(j.ruang) : ''}</p></div>${lencana(st)}</div>${info}</div>`;
+    }).join('') : kosongHtml;
   }
   async function muat(paksa) {
     try {

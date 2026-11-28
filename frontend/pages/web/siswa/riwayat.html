@@ -11,6 +11,21 @@
     />
     <link rel="stylesheet" href="../assets/css/app.css" />
     <link rel="stylesheet" href="../assets/css/absensi.css" />
+    <style>
+      .ss{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+      @media(max-width:900px){.ss{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      .sc{background:#fff;border-radius:18px;padding:16px 16px 14px;box-shadow:0 4px 18px -8px rgba(15,23,42,.18);border-bottom:4px solid var(--w);display:flex;align-items:center;justify-content:space-between;gap:10px}
+      .sc .lb{font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748B;text-transform:uppercase}
+      .sc .n{font-size:30px;font-weight:800;line-height:1.1;margin-top:6px;color:#0F172A}
+      .sc .sb{font-size:11px;color:#94A3B8;margin-top:2px}
+      .sc .ik{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--w);flex:none}
+      .sc .ik .ms{font-size:26px}
+      .rw-card{background:#fff;border:1px solid #e2e8f0;border-radius:22px;box-shadow:0 2px 12px -4px rgba(15,23,42,.08);overflow:hidden}
+      .rw-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #f1f5f9;background:#f8fafc}
+      .rw-head-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+      .rw-bar{width:68px;height:6px;border-radius:999px;background:#e2e8f0;overflow:hidden;display:inline-block;vertical-align:middle}
+      .rw-bar>i{display:block;height:100%;border-radius:999px}
+    </style>
   </head>
   <body>
     <div
@@ -19,62 +34,138 @@
       data-title="Riwayat Kehadiran"
       data-desc="Rekap dan catatan kehadiran Anda di setiap mata pelajaran."
     >
-      <div class="flex flex-wrap items-end gap-3 mb-4">
-        <label class="text-sm font-semibold"
-          >Bulan<input
-            id="bln"
-            type="month"
-            class="inp mt-1"
-            style="max-width: 200px"
-        /></label>
+      <!-- Toolbar Periode (Semester Ini / Per Bulan) + Tingkat Kehadiran -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="inline-flex bg-white border border-slate-200 rounded-2xl p-1 shadow-sm">
+            <button type="button" id="md-smt" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-green-600 text-white transition-colors">Semester Ini</button>
+            <button type="button" id="md-bln" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors">Per Bulan</button>
+          </div>
+          <span id="smt-info" class="hidden inline-flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-3.5 py-2 shadow-sm text-xs font-bold text-slate-600">
+            <span class="ms text-green-700" style="font-size:18px">school</span>
+            <span id="smt-txt">Memuat semester...</span>
+          </span>
+          <label
+            id="bln-wrap"
+            class="hidden inline-flex items-center gap-2.5 bg-white border border-slate-200 rounded-2xl px-4 py-2 shadow-sm text-sm font-bold text-gray-700"
+          >
+            <span class="ms text-green-700" style="font-size: 20px"
+              >calendar_month</span
+            >
+            <span>Bulan</span>
+            <input
+              id="bln"
+              type="month"
+              class="border-0 bg-transparent font-extrabold text-gray-900 focus:outline-none cursor-pointer"
+            />
+          </label>
+        </div>
+        <div
+          class="inline-flex items-center gap-2.5 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm"
+        >
+          <span class="text-xs font-bold uppercase tracking-wider text-gray-500"
+            >Kehadiran</span
+          >
+          <span id="pc" class="text-lg font-extrabold text-green-700">-</span>
+        </div>
       </div>
+
+      <!-- Peringatan -->
       <div
         id="pj"
-        class="hidden card p-4 mb-4 bg-orange-50 border-orange-200 text-orange-800 text-sm"
+        class="hidden flex items-start gap-2.5 rounded-2xl p-4 mb-4 bg-orange-50 border border-orange-200 text-orange-800 text-sm"
       ></div>
-      <div id="rk" class="flex flex-wrap gap-2 mb-2"></div>
-      <p class="text-xs text-gray-500 mb-5">
-        Persentase = (Hadir + Terlambat) dibagi (Hadir + Terlambat + Alpa). Izin
-        dan Sakit tidak ikut dihitung.
-      </p>
-      <h2 class="text-lg font-extrabold mb-2">Per mata pelajaran</h2>
-      <div class="card overflow-x-auto mb-6">
-        <table class="tbl">
-          <thead>
-            <tr>
-              <th>Mata pelajaran</th>
-              <th>Hadir</th>
-              <th>Terlambat</th>
-              <th>Izin</th>
-              <th>Sakit</th>
-              <th>Alpa</th>
-              <th>Persen</th>
-            </tr>
-          </thead>
-          <tbody id="pm"></tbody>
-        </table>
-      </div>
-      <h2 class="text-lg font-extrabold mb-2">Catatan per sesi</h2>
-      <div class="card overflow-x-auto">
-        <table class="tbl">
-          <thead>
-            <tr>
-              <th>Tanggal</th>
-              <th>Mata pelajaran</th>
-              <th>Jam</th>
-              <th>Status</th>
-              <th>Absen</th>
-              <th>Keterangan</th>
-            </tr>
-          </thead>
-          <tbody id="tb"></tbody>
-        </table>
-      </div>
-      <div
-        id="pg"
-        class="flex items-center justify-between mt-3 text-sm text-gray-500"
-      ></div>
+
+      <!-- Kartu Statistik -->
+      <div id="rk" class="ss mb-6"></div>
+
+      <!-- Tabel Per Mata Pelajaran -->
+      <section class="rw-card mb-6">
+        <div class="rw-head">
+          <div class="flex items-center gap-3">
+            <span class="rw-head-ic bg-green-100 text-green-700"
+              ><span class="ms">menu_book</span></span
+            >
+            <div>
+              <h2 class="text-base font-extrabold text-gray-900">
+                Rekap Per Mata Pelajaran
+              </h2>
+              <p id="pm-ket" class="text-xs text-gray-500">
+                Rincian status kehadiran tiap mapel pada periode terpilih
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Mata pelajaran</th>
+                <th>Hadir</th>
+                <th>Terlambat</th>
+                <th>Izin</th>
+                <th>Sakit</th>
+                <th>Alpa</th>
+                <th>Persen</th>
+              </tr>
+            </thead>
+            <tbody id="pm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tabel Catatan Per Sesi -->
+      <section class="rw-card">
+        <div class="rw-head">
+          <div class="flex items-center gap-3">
+            <span class="rw-head-ic bg-blue-100 text-blue-700"
+              ><span class="ms">history</span></span
+            >
+            <div>
+              <h2 class="text-base font-extrabold text-gray-900">
+                Catatan Per Sesi
+              </h2>
+              <p class="text-xs text-gray-500">
+                Riwayat absensi per pertemuan
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="mp-flt" aria-label="Filter mata pelajaran" class="bg-white border border-slate-200 rounded-full px-3 py-1 text-xs font-bold text-slate-700 focus:outline-none focus:border-green-600 cursor-pointer">
+              <option value="">Semua Mapel</option>
+            </select>
+            <div id="flt" class="flex flex-wrap gap-1.5">
+              <button type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-green-600 text-white" data-st="">Semua</button>
+              <button type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200" data-st="HADIR">Hadir</button>
+              <button type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200" data-st="TERLAMBAT">Terlambat</button>
+              <button type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200" data-st="IZIN">Izin</button>
+              <button type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200" data-st="SAKIT">Sakit</button>
+              <button type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200" data-st="ALPA">Alpa</button>
+            </div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Mata pelajaran</th>
+                <th>Jam</th>
+                <th>Status</th>
+                <th>Absen</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="tb"></tbody>
+          </table>
+        </div>
+        <div
+          id="pg"
+          class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-t border-slate-100 bg-slate-50 text-xs sm:text-sm text-gray-500"
+        ></div>
+      </section>
     </div>
+
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/ui.js"></script>
     <script src="../assets/js/absensi.js"></script>
@@ -92,10 +183,40 @@
           ALPA_BERULANG: () => "Alpa berulang",
         };
         const now = new Date();
-        let bulan = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`,
-          page = 1;
+        const profil = await api("/saya/profil").catch(() => null);
+        const ta = profil && profil.tahunAjaran;
+        let mode = ta ? "SEMESTER" : "BULAN",
+          bulan = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`,
+          page = 1,
+          stFilter = "",
+          mpFilter = "",
+          sesiRows = [],
+          sesiMeta = { total: 0, page: 1, totalPages: 1 };
         $("bln").value = bulan;
+        if (!ta) $("md-smt").classList.add("hidden");
+        const syncModeUI = () => {
+          const smt = mode === "SEMESTER" && ta;
+          $("md-smt").className = smt
+            ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-green-600 text-white transition-colors"
+            : "px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors";
+          $("md-bln").className = !smt
+            ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-green-600 text-white transition-colors"
+            : "px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors";
+          $("smt-info").classList.toggle("hidden", !smt);
+          $("bln-wrap").classList.toggle("hidden", smt);
+          if (smt) {
+            $("smt-txt").textContent = `Semester ${ta.semester === "GANJIL" ? "Ganjil" : "Genap"} ${ta.nama}`;
+            $("pm-ket").textContent = `Rincian status kehadiran tiap mapel pada Semester ${ta.semester === "GANJIL" ? "Ganjil" : "Genap"} ${ta.nama}`;
+          } else {
+            $("pm-ket").textContent = "Rincian status kehadiran tiap mapel pada bulan terpilih";
+          }
+        };
+        syncModeUI();
         const persen = (p) => (p === null || p === undefined ? "-" : p + "%");
+        const hitungPct = (h, t, i, s, a) => {
+          const tot = h + t + i + s + a;
+          return tot > 0 ? Math.round(((h + t) / tot) * 100) : null;
+        };
         const batas = (b) => {
           const [y, m] = b.split("-").map(Number);
           return [
@@ -106,68 +227,140 @@
 
         async function rekap() {
           try {
-            const r = await api("/saya/rekap?bulan=" + bulan),
-              s = r.ringkasan;
-            const kt = [
-              ["HADIR", s.hadir],
-              ["TERLAMBAT", s.terlambat],
-              ["IZIN", s.izin],
-              ["SAKIT", s.sakit],
-              ["ALPA", s.alpa],
-            ];
-            $("rk").innerHTML =
-              kt
-                .map(
-                  ([k, n]) =>
-                    `<div class="cnt st st-${k}">${n}<small>${esc(STATUS_LABEL[k])}</small></div>`,
-                )
-                .join("") +
-              `<div class="cnt st" style="background:#fff;border:1px solid #E2E8F0;color:#1F2937">${persen(s.persen)}<small>Kehadiran</small></div>`;
+            const qRekap = mode === "SEMESTER" && ta ? "tahunAjaranId=" + ta.id : "bulan=" + bulan;
+            const r = await api("/saya/rekap?" + qRekap),
+              s = r.ringkasan,
+              hadir = s.hadir + s.terlambat,
+              ambang = r.ambangKehadiran || 75,
+              pctTotal = hitungPct(s.hadir, s.terlambat, s.izin, s.sakit, s.alpa);
+            $("pc").textContent = persen(pctTotal);
+            $("rk").innerHTML = [
+              ["Hadir", hadir, "check_circle", "#16A34A", s.terlambat ? `termasuk ${s.terlambat} terlambat` : "sesi mapel"],
+              ["Izin", s.izin, "event_busy", "#F59E0B", "sesi mapel"],
+              ["Sakit", s.sakit, "medical_services", "#8B5CF6", "sesi mapel"],
+              ["Tidak hadir", s.alpa, "person_off", "#EF4444", "alpa / bolos"],
+            ]
+              .map(
+                ([l, n, ik, w, sb]) =>
+                  `<div class="sc" style="--w:${w}"><div><div class="lb">${esc(l)}</div><div class="n">${n}</div><div class="sb">${esc(sb)}</div></div><span class="ik"><span class="ms">${ik}</span></span></div>`,
+              )
+              .join("");
+
             $("pj").classList.toggle("hidden", !r.perhatian.length);
             $("pj").innerHTML = r.perhatian.length
-              ? "<b>Perlu perhatian:</b> " +
-                r.perhatian
-                  .map((k) => esc((ALASAN[k] || (() => k))(r.ambangKehadiran)))
-                  .join("; ") +
-                ". Hubungi wali kelas bila ada kendala."
+              ? `<span class="ms shrink-0" style="font-size:20px">warning</span><div><b>Perlu perhatian:</b> ${r.perhatian.map((k) => esc((ALASAN[k] || (() => k))(r.ambangKehadiran))).join("; ")}. Hubungi wali kelas bila ada kendala.</div>`
               : "";
+
+            // Sinkronkan opsi dropdown mata pelajaran
+            const curMp = mpFilter;
+            $("mp-flt").innerHTML =
+              '<option value="">Semua Mapel</option>' +
+              r.perMapel
+                .map((m) => `<option value="${m.mapelId}">${esc(m.mapel)}</option>`)
+                .join("");
+            if (r.perMapel.some((m) => String(m.mapelId) === curMp)) {
+              $("mp-flt").value = curMp;
+            } else {
+              mpFilter = "";
+              $("mp-flt").value = "";
+            }
+
             $("pm").innerHTML = r.perMapel.length
               ? r.perMapel
-                  .map(
-                    (m) =>
-                      `<tr><td class="font-semibold">${esc(m.mapel)}</td><td>${m.hadir}</td><td>${m.terlambat}</td><td>${m.izin}</td><td>${m.sakit}</td><td>${m.alpa}</td><td class="font-bold">${persen(m.persen)}</td></tr>`,
-                  )
+                  .map((m) => {
+                    const p = hitungPct(m.hadir, m.terlambat, m.izin, m.sakit, m.alpa),
+                      w = p === null || p === undefined ? "#94a3b8" : p >= ambang ? "#16a34a" : p >= 60 ? "#f59e0b" : "#ef4444";
+                    return `<tr>
+                      <td class="font-bold text-gray-900">${esc(m.mapel)}</td>
+                      <td>${m.hadir}</td>
+                      <td>${m.terlambat}</td>
+                      <td>${m.izin}</td>
+                      <td>${m.sakit}</td>
+                      <td>${m.alpa}</td>
+                      <td>
+                        <div class="flex items-center gap-2">
+                          <span class="rw-bar"><i style="width:${p ?? 0}%;background:${w}"></i></span>
+                          <span class="font-extrabold" style="color:${w}">${persen(p)}</span>
+                        </div>
+                      </td>
+                    </tr>`;
+                  })
                   .join("")
-              : '<tr><td colspan="7" class="text-center text-gray-400 py-8">Belum ada data pada bulan ini.</td></tr>';
+              : '<tr><td colspan="7" class="text-center text-gray-400 py-8">Belum ada data pada periode ini.</td></tr>';
           } catch (e) {
             toast(errText(e));
           }
         }
+
+        function renderSesi() {
+          $("tb").innerHTML = sesiRows.length
+            ? sesiRows
+                .map(
+                  (k) => `<tr><td class="whitespace-nowrap">${fmtTanggal(k.tanggal)}</td><td class="font-semibold text-gray-900">${esc(k.mapel)}</td><td>${esc(k.jamMulai)}</td><td>${lencana(k.status)}</td>
+        <td>${k.waktuAbsen ? fmtJam(k.waktuAbsen) : "-"}</td><td class="text-xs text-gray-500">${esc(SUMBER_LABEL[k.sumber] || "")}${k.catatan ? "<br>" + esc(k.catatan) : ""}</td></tr>`,
+                )
+                .join("")
+            : `<tr><td colspan="6" class="text-center text-gray-400 py-10">${stFilter || mpFilter ? "Tidak ada catatan yang sesuai filter pada periode ini." : "Belum ada catatan kehadiran pada periode ini."}</td></tr>`;
+          const last = Math.max(1, sesiMeta.totalPages);
+          $("pg").innerHTML =
+            `<span>${sesiMeta.total} catatan &middot; halaman ${sesiMeta.page} dari ${last}</span><span class="flex gap-2"><button class="btn" data-p="${page - 1}" ${page <= 1 ? "disabled" : ""}>Sebelumnya</button><button class="btn" data-p="${page + 1}" ${page >= last ? "disabled" : ""}>Berikutnya</button></span>`;
+        }
+
         async function riwayat() {
-          const [dari, sampai] = batas(bulan);
+          const [dari, sampai] = mode === "SEMESTER" && ta ? [ta.mulai, ta.selesai] : batas(bulan);
+          const qSt = stFilter ? `&status=${encodeURIComponent(stFilter)}` : "";
+          const qMp = mpFilter ? `&mapelId=${encodeURIComponent(mpFilter)}` : "";
           try {
             const r = await api(
-                `/saya/riwayat?dari=${dari}&sampai=${sampai}&page=${page}&limit=${LIMIT}`,
-              ),
-              m = r.meta;
-            $("tb").innerHTML = r.data.length
-              ? r.data
-                  .map(
-                    (
-                      k,
-                    ) => `<tr><td class="whitespace-nowrap">${fmtTanggal(k.tanggal)}</td><td>${esc(k.mapel)}</td><td>${esc(k.jamMulai)}</td><td>${lencana(k.status)}</td>
-        <td>${k.waktuAbsen ? fmtJam(k.waktuAbsen) : "-"}</td><td class="text-xs text-gray-500">${esc(SUMBER_LABEL[k.sumber] || "")}${k.catatan ? "<br>" + esc(k.catatan) : ""}</td></tr>`,
-                  )
-                  .join("")
-              : '<tr><td colspan="6" class="text-center text-gray-400 py-10">Belum ada catatan kehadiran pada bulan ini.</td></tr>';
-            const last = Math.max(1, m.totalPages);
-            $("pg").innerHTML =
-              `<span>${m.total} catatan &middot; halaman ${m.page} dari ${last}</span><span class="flex gap-2"><button class="btn" data-p="${page - 1}" ${page <= 1 ? "disabled" : ""}>Sebelumnya</button><button class="btn" data-p="${page + 1}" ${page >= last ? "disabled" : ""}>Berikutnya</button></span>`;
+              `/saya/riwayat?dari=${dari}&sampai=${sampai}${qSt}${qMp}&page=${page}&limit=${LIMIT}`,
+            );
+            sesiRows = r.data;
+            sesiMeta = r.meta;
+            renderSesi();
           } catch (e) {
             $("tb").innerHTML =
               `<tr><td colspan="6" class="text-center text-red-600 py-10">${esc(errText(e))}</td></tr>`;
           }
         }
+
+        $("md-smt").onclick = () => {
+          if (mode === "SEMESTER" || !ta) return;
+          mode = "SEMESTER";
+          page = 1;
+          syncModeUI();
+          rekap();
+          riwayat();
+        };
+        $("md-bln").onclick = () => {
+          if (mode === "BULAN") return;
+          mode = "BULAN";
+          page = 1;
+          syncModeUI();
+          rekap();
+          riwayat();
+        };
+        $("mp-flt").onchange = (e) => {
+          mpFilter = e.target.value;
+          page = 1;
+          riwayat();
+        };
+
+        $("flt").onclick = (e) => {
+          const b = e.target.closest("button[data-st]");
+          if (!b || b.dataset.st === stFilter) return;
+          stFilter = b.dataset.st;
+          page = 1;
+          $("flt")
+            .querySelectorAll("button[data-st]")
+            .forEach((x) => {
+              const on = x.dataset.st === stFilter;
+              x.className = on
+                ? "px-3 py-1 rounded-full text-xs font-bold bg-green-600 text-white"
+                : "px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200";
+            });
+          riwayat();
+        };
+
         $("bln").onchange = (e) => {
           if (!e.target.value) return;
           bulan = e.target.value;

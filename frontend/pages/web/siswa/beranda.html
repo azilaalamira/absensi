@@ -1,33 +1,171 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Beranda - SIHADIR</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/app.css"><link rel="stylesheet" href="../assets/css/absensi.css"><link rel="stylesheet" href="../assets/css/dashboard.css"></head>
-<body><div id="page" data-roles="SISWA" data-title="Beranda" data-desc="Ringkasan kehadiran dan jadwal mapel Anda hari ini." data-profil="1">
+<link rel="stylesheet" href="../assets/css/app.css"><link rel="stylesheet" href="../assets/css/absensi.css"><link rel="stylesheet" href="../assets/css/dashboard.css">
 <style>
-.ss{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}@media(max-width:900px){.ss{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ── Statistik kartu ── */
+.ss{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.ss{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sc{background:#fff;border-radius:18px;padding:16px 16px 14px;box-shadow:0 4px 18px -8px rgba(15,23,42,.18);border-bottom:4px solid var(--w);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sc .lb{font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748B;text-transform:uppercase}.sc .n{font-size:30px;font-weight:800;line-height:1.1;margin-top:6px;color:#0F172A}.sc .sb{font-size:11px;color:#94A3B8;margin-top:2px}
 .sc .ik{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--w);flex:none}.sc .ik .ms{font-size:28px}
+
+/* ── Layout utama: kiri (jadwal + aksi cepat) + kanan (pie) ── */
+.beranda-top{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start}
+@media(max-width:900px){.beranda-top{grid-template-columns:1fr}}
+.beranda-left{display:flex;flex-direction:column;gap:16px;min-width:0}
+.beranda-right{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+/* ── Kartu jadwal hari ini ── */
+.jadwal-box{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:20px;min-height:270px;display:flex;flex-direction:column;box-shadow:0 2px 12px -4px rgba(15,23,42,.1)}
+.jadwal-box-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.jadwal-box-header h3{font-size:16px;font-weight:800;color:#1f2937;display:flex;align-items:center;gap:8px}
+.jadwal-box-header h3 .ms{font-size:20px;color:#15803d}
+.jadwal-box-header a{font-size:12px;font-weight:700;color:#15803d;text-decoration:none}
+.jadwal-box .d-kosong{flex:1;display:flex;align-items:center;justify-content:center;min-height:170px}
+
+/* Sesi aktif / absen sekarang */
+.sesi-aktif-box{background:linear-gradient(135deg,#f0fdf4,#dcfce7 60%);border:1.5px solid #86efac;border-radius:16px;padding:16px;display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.sesi-aktif-box .sesi-ic{flex:none;width:46px;height:46px;background:#15803d;border-radius:14px;display:grid;place-items:center;color:#fff}
+.sesi-aktif-box .sesi-ic .ms{font-size:26px}
+.sesi-aktif-box .sesi-label{font-size:10px;font-weight:800;letter-spacing:.08em;color:#15803d;text-transform:uppercase;margin-bottom:2px}
+.sesi-aktif-box .sesi-nama{font-size:17px;font-weight:800;color:#14532d;line-height:1.2}
+.sesi-aktif-box .sesi-info{font-size:12px;color:#166534;margin-top:3px}
+.btn-absen-sek{display:inline-flex;align-items:center;gap:6px;background:#15803d;color:#fff;border:0;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;margin-top:12px}
+.btn-absen-sek .ms{font-size:18px}
+
+/* Item jadwal per sesi */
+.sesi-list{display:grid;gap:8px}
+.sesi-item{display:flex;align-items:center;gap:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:11px 13px}
+.sesi-item.aktif{background:#f0fdf4;border-color:#86efac}
+.sesi-ik{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#e2e8f0;color:#64748b}
+.sesi-ik .ms{font-size:19px}
+.sesi-ik.c-hijau{background:#dcfce7;color:#15803d}
+.sesi-ik.c-oranye{background:#ffedd5;color:#c2410c}
+.sesi-ik.c-biru{background:#dbeafe;color:#1d4ed8}
+.sesi-ik.c-ungu{background:#f3e8ff;color:#7e22ce}
+.sesi-ik.c-merah{background:#fee2e2;color:#b91c1c}
+.sesi-nama{font-weight:700;font-size:14px;color:#1f2937;line-height:1.2}
+.sesi-sub{font-size:11px;color:#64748b;margin-top:1px}
+.sesi-badge{margin-left:auto;flex:none}
+
+/* ── Pie chart distribusi ── */
+.pie-box{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:18px 22px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1);display:flex;flex-direction:column;align-items:center}
+.pie-box h3{font-size:13px;font-weight:800;color:#1f2937;text-transform:uppercase;letter-spacing:.05em;margin-bottom:14px;align-self:flex-start}
+.pie-wrap{position:relative;width:170px;height:170px;margin:0 auto 16px}
+.pie-wrap canvas{width:170px!important;height:170px!important}
+.pie-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.pie-pct{font-size:26px;font-weight:800;color:#1f2937;line-height:1}
+.pie-lbl{font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-top:3px}
+.pie-legend{display:grid;gap:10px;width:100%}
+.pie-legend-item{display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.pie-dot{width:11px;height:11px;border-radius:50%;flex:none;margin-right:8px}
+.pie-legend-label{display:flex;align-items:center;color:#374151;font-weight:500}
+.pie-legend-val{font-weight:800;color:#1f2937}
+.pie-ket{font-size:10px;color:#94a3b8;text-align:center;margin-top:14px;line-height:1.5}
+
+/* ── Aksi Cepat (kotak menyatu 2x2 di bawah jadwal) ── */
+.aksi-box{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:20px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1)}
+.aksi-sec-label{font-size:13px;font-weight:800;letter-spacing:.05em;color:#1f2937;text-transform:uppercase;margin-bottom:14px}
+.aksi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.aksi-grid{grid-template-columns:1fr}}
+.aksi-mn{display:flex;align-items:center;gap:12px;text-decoration:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:13px 15px;color:#1f2937;transition:box-shadow .15s,border-color .15s}
+.aksi-mn:hover{box-shadow:0 4px 14px -6px rgba(15,23,42,.18);border-color:#cbd5e1}
+.aksi-mn.p{background:#15803d;border-color:#15803d;color:#fff}
+.aksi-mn .chip{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none}
+.aksi-mn.p .chip{background:rgba(255,255,255,.2);color:#fff}
+.aksi-mn b{display:block;font-size:14px;line-height:1.2}
+.aksi-mn small{display:block;font-size:11px;opacity:.75;margin-top:2px}
+
+/* ── Riwayat Kehadiran (kotak di bawah Aksi Cepat) ── */
+.riwayat-box{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:20px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1)}
+.riwayat-box-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.riwayat-box-header h3{font-size:13px;font-weight:800;letter-spacing:.05em;color:#1f2937;text-transform:uppercase}
+.riwayat-box-header a{font-size:12px;font-weight:700;color:#15803d;text-decoration:none}
+
+/* ── Kotak samping (Kehadiran per Mapel & Pengajuan Izin) ── */
+.side-box{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:18px 20px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1)}
+.side-box-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.side-box-header h3{font-size:13px;font-weight:800;letter-spacing:.05em;color:#1f2937;text-transform:uppercase}
+.side-box-header a{font-size:12px;font-weight:700;color:#15803d;text-decoration:none}
+.pm-item{padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0}
+.pm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:#1f2937;margin-bottom:6px}
+.pm-bar{height:6px;border-radius:999px;background:#e2e8f0;overflow:hidden}
+.pm-bar>i{display:block;height:100%;border-radius:999px}
 </style>
+</head>
+<body><div id="page" data-roles="SISWA" data-title="Beranda" data-desc="Ringkasan kehadiran dan jadwal mapel Anda hari ini." data-profil="1">
 <div id="bd">
-  <div class="d-hero">
-    <div class="flex items-start justify-between gap-3"><div><p class="text-sm text-gray-500" id="tg">&nbsp;</p><h2 class="text-2xl font-extrabold" id="sp">Halo</h2></div><span id="hs" class="st hidden"></span></div>
-    <div id="hr" class="mt-4"></div>
-  </div>
-  <div class="d-menu mt-4">
-    <a class="d-mn p" href="absen.html"><div class="chip"><span class="ms">qr_code_scanner</span></div><b>Pindai Presensi</b><small>Absen mapel dengan QR</small></a>
-    <a class="d-mn" href="izin.html"><div class="chip c-biru"><span class="ms">edit_document</span></div><b>Ajukan Izin</b><small>Sakit atau dispensasi</small></a>
-    <a class="d-mn" href="riwayat.html"><div class="chip c-ungu"><span class="ms">history</span></div><b>Riwayat</b><small>Catatan per sesi</small></a>
-    <a class="d-mn" href="absen.html"><div class="chip c-oranye"><span class="ms">calendar_month</span></div><b>Jadwal Hari Ini</b><small>Mapel dan status sesi</small></a>
-  </div>
-  <div id="pj" class="mt-4"></div>
-  <div class="d-sec"><div><h2>Kehadiran semester ini</h2><p class="text-xs text-gray-500" id="ss-ket">Memuat...</p></div><a class="tt" href="riwayat.html">Tingkat kehadiran <span id="pc">-</span></a></div>
+
+  <!-- Statistik kartu (Hadir / Izin / Sakit / Tidak Hadir) -->
   <div id="st" class="ss"></div>
-  <p class="text-xs text-gray-500 mt-2">Dihitung dari mapel yang sudah ditutup sejak awal semester dan otomatis mulai dari nol saat semester berganti. Hadir sudah termasuk terlambat. Persentase = (Hadir + Terlambat) dibagi (Hadir + Terlambat + Alpa); Izin dan Sakit tidak ikut dihitung.</p>
-  <div class="d-sec"><h2>Jadwal hari ini</h2><a class="tt" href="absen.html">Buka Absen</a></div>
-  <div id="jd" class="grid gap-3" style="grid-template-columns:minmax(0,1fr)"><div class="d-kosong">Memuat...</div></div>
-  <div class="d-sec"><h2>Riwayat kehadiran</h2><a class="tt" href="riwayat.html">Lihat Semua</a></div>
-  <div id="rw" class="grid gap-3" style="grid-template-columns:minmax(0,1fr)"><div class="d-kosong">Memuat...</div></div>
+
+  <!-- Perhatian / alert -->
+  <div id="pj" class="mt-4"></div>
+
+  <!-- Jadwal Hari Ini + Aksi Cepat (kiri) & Pie Chart (kanan) -->
+  <div class="beranda-top mt-4">
+
+    <div class="beranda-left">
+      <!-- Kartu Jadwal Hari Ini -->
+      <div class="jadwal-box">
+        <div class="jadwal-box-header">
+          <h3><span class="ms">calendar_month</span> Jadwal Hari Ini</h3>
+          <a href="absen.html">Buka Absen →</a>
+        </div>
+        <div id="jd-aktif"></div>
+        <div id="jd" class="sesi-list" style="flex:1"><div class="d-kosong">Memuat...</div></div>
+      </div>
+
+      <!-- Aksi Cepat (dalam satu kotak tepat di bawah Jadwal Hari Ini) -->
+      <div class="aksi-box">
+        <div class="aksi-sec-label">Aksi Cepat</div>
+        <div class="aksi-grid">
+          <a class="aksi-mn p" href="absen.html"><div class="chip"><span class="ms">qr_code_scanner</span></div><div><b>Pindai Presensi</b><small>Absen mapel dengan QR</small></div></a>
+          <a class="aksi-mn" href="izin.html"><div class="chip c-biru"><span class="ms">edit_document</span></div><div><b>Ajukan Izin</b><small>Sakit atau dispensasi</small></div></a>
+          <a class="aksi-mn" href="riwayat.html"><div class="chip c-ungu"><span class="ms">history</span></div><div><b>Riwayat</b><small>Catatan per sesi</small></div></a>
+          <a class="aksi-mn" href="absen.html"><div class="chip c-oranye"><span class="ms">calendar_month</span></div><div><b>Jadwal Hari Ini</b><small>Mapel dan status sesi</small></div></a>
+        </div>
+      </div>
+
+      <!-- Riwayat Kehadiran (kotak tepat di bawah Aksi Cepat, lebar sama) -->
+      <div class="riwayat-box">
+        <div class="riwayat-box-header">
+          <h3>Riwayat Kehadiran</h3>
+          <a href="riwayat.html">Lihat Semua</a>
+        </div>
+        <div id="rw" class="grid gap-3" style="grid-template-columns:minmax(0,1fr)"><div class="d-kosong">Memuat...</div></div>
+      </div>
+    </div>
+
+    <div class="beranda-right">
+      <!-- Pie Chart Distribusi Kehadiran -->
+      <div class="pie-box">
+        <h3>Distribusi Kehadiran</h3>
+        <div class="pie-wrap">
+          <canvas id="pie-cv"></canvas>
+          <div class="pie-center"><span class="pie-pct" id="pie-pct">-</span><span class="pie-lbl" id="pie-lbl">Hadir</span></div>
+        </div>
+        <div class="pie-legend">
+          <div class="pie-legend-item"><span class="pie-legend-label"><span class="pie-dot" style="background:#16a34a"></span>Hadir</span><span class="pie-legend-val" id="pl-hadir">-</span></div>
+          <div class="pie-legend-item"><span class="pie-legend-label"><span class="pie-dot" style="background:#f59e0b"></span>Izin</span><span class="pie-legend-val" id="pl-izin">-</span></div>
+          <div class="pie-legend-item"><span class="pie-legend-label"><span class="pie-dot" style="background:#8b5cf6"></span>Sakit</span><span class="pie-legend-val" id="pl-sakit">-</span></div>
+          <div class="pie-legend-item"><span class="pie-legend-label"><span class="pie-dot" style="background:#ef4444"></span>Tidak Hadir</span><span class="pie-legend-val" id="pl-alpa">-</span></div>
+        </div>
+        <p class="pie-ket" id="pie-ket">Memuat data semester...</p>
+      </div>
+
+      <!-- 1. Kehadiran per Mapel -->
+      <div class="side-box">
+        <div class="side-box-header">
+          <h3>Kehadiran per Mapel</h3>
+          <a href="riwayat.html">Detail</a>
+        </div>
+        <div id="pm-list" class="grid gap-2"><div class="text-xs text-gray-400 text-center py-4">Memuat...</div></div>
+      </div>
+    </div>
+  </div>
+
 </div></div>
 <script src="../assets/js/api.js"></script>
 <script src="../assets/js/ui.js"></script>
@@ -41,46 +179,129 @@
   const IKON = { HADIR: ['check_circle', 'c-hijau'], TERLAMBAT: ['schedule', 'c-oranye'], IZIN: ['edit_document', 'c-biru'], SAKIT: ['medical_services', 'c-ungu'], ALPA: ['cancel', 'c-merah'] };
   const persen = p => (p === null || p === undefined ? '-' : p + '%');
   const bulan = new Date().toLocaleDateString('sv-SE').slice(0, 7);
-  const P = window.profilSiswa ? await window.profilSiswa.catch(() => null) : null; // profil + semester berjalan dari layout
+  const P = window.profilSiswa ? await window.profilSiswa.catch(() => null) : null;
   const zona = (P && P.zonaWaktu) || '';
-  $('sp').textContent = 'Halo, ' + String(user.name || '').split(' ')[0] + '!';
 
+  /* ── Pie Chart (donut) ── */
+  function drawPie(hadir, izin, sakit, alpa, pct) {
+    const cv = $('pie-cv'), ctx = cv.getContext('2d');
+    const dpr = window.devicePixelRatio || 1, sz = 170;
+    cv.width = sz * dpr; cv.height = sz * dpr;
+    cv.style.width = sz + 'px'; cv.style.height = sz + 'px';
+    ctx.scale(dpr, dpr);
+    const total = hadir + izin + sakit + alpa || 1;
+    // warna harus sama persis dengan dot legend
+    const slices = [
+      { val: hadir, color: '#16a34a' }, // hijau  — Hadir
+      { val: izin,  color: '#f59e0b' }, // kuning — Izin
+      { val: sakit, color: '#8b5cf6' }, // ungu   — Sakit
+      { val: alpa,  color: '#ef4444' }, // merah  — Tidak Hadir
+    ];
+    const cx = sz / 2, cy = sz / 2, ro = 76, ri = 56;
+    // background ring abu
+    ctx.beginPath(); ctx.arc(cx, cy, ro, 0, Math.PI * 2); ctx.arc(cx, cy, ri, 0, Math.PI * 2, true);
+    ctx.fillStyle = '#f1f5f9'; ctx.fill();
+    let angle = -Math.PI / 2;
+    for (const s of slices) {
+      if (!s.val) { continue; }
+      const sweep = (s.val / total) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(cx + ro * Math.cos(angle), cy + ro * Math.sin(angle));
+      ctx.arc(cx, cy, ro, angle, angle + sweep);
+      ctx.arc(cx, cy, ri, angle + sweep, angle, true);
+      ctx.closePath();
+      ctx.fillStyle = s.color;
+      ctx.fill();
+      angle += sweep;
+    }
+    $('pie-pct').textContent = pct !== null && pct !== undefined ? pct + '%' : '-';
+  }
+
+  /* ── Jadwal hari ini ── */
   async function hariIni() {
     try {
-      const r = await api('/saya/jadwal-hari-ini'); $('tg').textContent = fmtHariPanjang(r.tanggal);
-      if (r.hariLibur) { $('hr').innerHTML = `<p class="font-bold">Hari ini libur: ${esc(r.hariLibur)}</p><p class="text-sm text-gray-500">Tidak ada sesi absensi.</p>`; $('jd').innerHTML = '<div class="d-kosong">Hari libur.</div>'; return; }
-      const d = r.data, sudah = d.filter(j => ADA.includes(j.status)), aktif = d.find(j => j.bisaAbsen);
-      if (!d.length) { $('hr').innerHTML = '<p class="font-bold">Tidak ada jadwal mapel hari ini</p>'; $('jd').innerHTML = '<div class="d-kosong">Tidak ada jadwal hari ini.</div>'; return; }
-      $('hr').innerHTML = aktif
-        ? `<div class="d-warn" style="background:#fff"><span class="ic"><span class="ms">qr_code_scanner</span></span><div class="flex-1"><div class="kk">SESI DIBUKA</div><p class="font-extrabold">${esc(aktif.mapel)}</p><p class="text-sm text-gray-600">${esc(aktif.jamMulai)}-${esc(aktif.jamSelesai)} &middot; ${esc(aktif.guru)}</p>
-            <a href="absen.html" class="btn btn-p mt-3" style="text-decoration:none">Absen sekarang</a></div></div>`
-        : `<p class="text-sm text-gray-500">Presensi mapel hari ini</p><p class="text-3xl font-extrabold mt-1">${sudah.length}<span class="text-base font-bold text-gray-400"> / ${d.length} mapel tercatat</span></p><div class="d-bar mt-3"><i style="width:${sudah.length / d.length * 100}%;background:#16A34A"></i></div>`;
-      $('jd').innerHTML = d.map(j => { const ada = ADA.includes(j.status), ik = IKON[j.status] || ['schedule', ''];
-        return `<div class="d-rw"><span class="ik ${ik[1]}" ${ik[1] ? '' : 'style="background:#F1F5F9;color:#64748B"'}><span class="ms">${ik[0]}</span></span>
-          <div class="flex-1 min-w-0"><b class="block">${esc(j.mapel)}</b><span class="text-xs text-gray-500">${esc(j.jamMulai)}-${esc(j.jamSelesai)} &middot; ${esc(j.guru)}${j.ruang ? ' &middot; ' + esc(j.ruang) : ''}</span></div>
-          <div class="text-right">${ada ? lencana(j.status) : j.bisaAbsen ? '<span class="st st-DIBUKA">Sesi aktif</span>' : '<span class="st">' + (j.status === 'DITUTUP' ? 'Ditutup' : 'Belum') + '</span>'}${j.waktuAbsen ? `<div class="text-xs text-gray-400 mt-1">${fmtJam(j.waktuAbsen, zona)}</div>` : ''}</div></div>`; }).join('');
-    } catch (e) { $('hr').innerHTML = `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`; $('jd').innerHTML = ''; }
+      const r = await api('/saya/jadwal-hari-ini');
+      if (r.hariLibur) {
+        $('jd-aktif').innerHTML = '';
+        $('jd').innerHTML = '<div class="d-kosong">Hari libur: ' + esc(r.hariLibur) + '</div>';
+        return;
+      }
+      const d = r.data, aktif = d.find(j => j.bisaAbsen);
+
+      // Banner sesi aktif
+      if (aktif) {
+        $('jd-aktif').innerHTML = `
+          <div class="sesi-aktif-box">
+            <div class="sesi-ic"><span class="ms">qr_code_scanner</span></div>
+            <div style="flex:1;min-width:0">
+              <div class="sesi-label">Sesi Dibuka</div>
+              <div class="sesi-nama">${esc(aktif.mapel)}</div>
+              <div class="sesi-info">${esc(aktif.jamMulai)}&ndash;${esc(aktif.jamSelesai)} &middot; ${esc(aktif.guru)}</div>
+              <a href="absen.html" class="btn-absen-sek"><span class="ms">qr_code_scanner</span>Absen Sekarang</a>
+            </div>
+          </div>`;
+      } else {
+        $('jd-aktif').innerHTML = '';
+      }
+
+      // Daftar sesi
+      if (!d.length) { $('jd').innerHTML = '<div class="d-kosong">Tidak ada jadwal hari ini.</div>'; return; }
+      $('jd').innerHTML = d.map(j => {
+        const ada = ADA.includes(j.status), ik = IKON[j.status] || ['schedule', ''];
+        const badge = ada ? lencana(j.status) : j.bisaAbsen ? '<span class="st st-DIBUKA">Sesi aktif</span>' : '<span class="st">' + (j.status === 'DITUTUP' ? 'Ditutup' : 'Belum') + '</span>';
+        return `<div class="sesi-item${j.bisaAbsen ? ' aktif' : ''}">
+          <span class="sesi-ik ${ik[1]}" ${ik[1] ? '' : 'style="background:#F1F5F9;color:#64748B"'}><span class="ms">${ik[0]}</span></span>
+          <div style="flex:1;min-width:0">
+            <div class="sesi-nama">${esc(j.mapel)}</div>
+            <div class="sesi-sub">${esc(j.jamMulai)}&ndash;${esc(j.jamSelesai)} &middot; ${esc(j.guru)}${j.ruang ? ' &middot; ' + esc(j.ruang) : ''}${j.waktuAbsen ? ' &middot; absen ' + fmtJam(j.waktuAbsen, zona) : ''}</div>
+          </div>
+          <div class="sesi-badge">${badge}</div>
+        </div>`;
+      }).join('');
+    } catch (e) { $('jd').innerHTML = `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`; }
   }
+
+  /* ── Statistik + Pie ── */
   async function statistik() {
     try {
       const ta = P && P.tahunAjaran, r = await api('/saya/rekap?' + (ta ? 'tahunAjaranId=' + ta.id : 'bulan=' + bulan)), s = r.ringkasan, hadir = s.hadir + s.terlambat;
-      $('pc').textContent = persen(s.persen);
-      $('ss-ket').textContent = ta ? `Semester ${ta.semester === 'GANJIL' ? 'Ganjil' : 'Genap'} ${ta.nama} \u00b7 ${fmtTanggal(ta.mulai)} s.d. ${fmtTanggal(ta.selesai)}` : 'Belum ada tahun ajaran aktif, menampilkan bulan ini';
+      // Pie — persentase dari total semua sesi (termasuk sakit & izin)
+      const totalSesi = hadir + s.izin + s.sakit + s.alpa;
+      const pctPie = totalSesi > 0 ? Math.round(hadir / totalSesi * 100) : null;
+      drawPie(hadir, s.izin, s.sakit, s.alpa, pctPie);
+      $('pl-hadir').textContent = hadir + ' sesi';
+      $('pl-izin').textContent = s.izin + ' sesi';
+      $('pl-sakit').textContent = s.sakit + ' sesi';
+      $('pl-alpa').textContent = s.alpa + ' sesi';
+      $('pie-ket').textContent = ta ? `Semester ${ta.semester === 'GANJIL' ? 'Ganjil' : 'Genap'} ${ta.nama}` : 'Bulan ini';
+      // Kartu statistik
       $('st').innerHTML = [['Hadir', hadir, 'check_circle', '#16A34A', s.terlambat ? `termasuk ${s.terlambat} terlambat` : 'sesi mapel'], ['Izin', s.izin, 'event_busy', '#F59E0B', 'sesi mapel'], ['Sakit', s.sakit, 'medical_services', '#8B5CF6', 'sesi mapel'], ['Tidak hadir', s.alpa, 'person_off', '#EF4444', 'alpa / bolos']]
         .map(([l, n, ik, w, sb]) => `<div class="sc" style="--w:${w}"><div><div class="lb">${esc(l)}</div><div class="n">${n}</div><div class="sb">${esc(sb)}</div></div><span class="ik"><span class="ms">${ik}</span></span></div>`).join('');
+      // Perhatian
       const A = { PERSEN_RENDAH: a => `Persentase kehadiran di bawah ${a}%`, SERING_TERLAMBAT: () => 'Terlalu sering terlambat', ALPA_BERULANG: () => 'Alpa berulang' };
       $('pj').innerHTML = r.perhatian.length ? `<div class="d-warn"><span class="ic"><span class="ms">priority_high</span></span><div><div class="kk">PERLU PERHATIAN</div><p class="font-bold">${r.perhatian.map(k => esc((A[k] || (() => k))(r.ambangKehadiran))).join('; ')}</p><p class="text-sm text-gray-600">Hubungi wali kelas bila ada kendala.</p></div></div>` : '';
+      // Kehadiran per Mapel (maksimal 4 mapel)
+      const pm = (r.perMapel || []).slice(0, 4), ambang = r.ambangKehadiran || 75;
+      $('pm-list').innerHTML = pm.length ? pm.map(m => {
+        const tot = m.hadir + m.terlambat + m.izin + m.sakit + m.alpa;
+        const p = tot > 0 ? Math.round((m.hadir + m.terlambat) / tot * 100) : null;
+        const w = p === null || p === undefined ? '#94a3b8' : p >= ambang ? '#16a34a' : p >= 60 ? '#f59e0b' : '#ef4444';
+        return `<div class="pm-item"><div class="pm-top"><span class="truncate">${esc(m.mapel)}</span><span style="color:${w}">${persen(p)}</span></div><div class="pm-bar"><i style="width:${p ?? 0}%;background:${w}"></i></div></div>`;
+      }).join('') : '<div class="text-xs text-gray-400 text-center py-4">Belum ada data mapel.</div>';
     } catch (e) { $('st').innerHTML = `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`; }
   }
+
+  /* ── Riwayat ── */
   async function riwayat() {
     try {
-      const r = await api('/saya/riwayat?page=1&limit=5');
+      const r = await api('/saya/riwayat?page=1&limit=1');
       $('rw').innerHTML = r.data.length ? r.data.map(k => { const ik = IKON[k.status] || ['help', ''];
         return `<div class="d-rw"><span class="ik ${ik[1]}"><span class="ms">${ik[0]}</span></span><div class="flex-1 min-w-0"><b class="block">${esc(k.mapel)}</b><span class="text-xs text-gray-500">${fmtTanggal(k.tanggal)} &middot; ${esc(k.jamMulai)}${k.waktuAbsen ? ' &middot; absen ' + fmtJam(k.waktuAbsen, zona) : ''}</span></div>${lencana(k.status)}</div>`; }).join('')
         : '<div class="d-kosong">Belum ada catatan kehadiran.</div>';
     } catch (e) { $('rw').innerHTML = `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`; }
   }
+
   hariIni(); statistik(); riwayat();
-  setInterval(() => { if (!document.hidden) hariIni(); }, 20000);
+  setInterval(() => { if (!document.hidden) { hariIni(); statistik(); riwayat(); } }, 20000);
 })();
 </script></body></html>
