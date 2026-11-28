@@ -3,7 +3,7 @@
 Sistem absensi siswa **per mata pelajaran** dengan **QR dinamis** (kode berganti tiap 30 detik). Guru membuka sesi dan menampilkan QR, siswa memindai dan absen, sedangkan rekap, dashboard, dan pengajuan izin/sakit tersedia untuk guru, wali kelas, admin, dan kepala sekolah.
 
 ## Struktur folder
-
+tes
 ```
 absensi/
 ├─ backend/   API (Node.js, Express, Prisma, MySQL)
