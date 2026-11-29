@@ -48,12 +48,30 @@ function mulaiRekap() {
           <label class="text-sm font-semibold hidden" id="p-semester" style="flex:1.2 1 170px">Semester<select id="ta" class="inp mt-1"></select></label>
         </div>
       </div>
-      <div class="card p-4" style="border:1.5px solid #86efac;background:#f7fef9;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px">
-        <div class="rk-h" style="align-self:center;margin-right:8px"><span class="ms">download</span><b>Ekspor Excel</b></div>
-        <label class="text-sm font-semibold" style="flex:1 1 200px">Isi ekspor<select id="em" class="inp mt-1" style="width:100%"><option value="ringkasan">Ringkasan per siswa</option><option value="harian">Kolom per tanggal</option><option value="detail">Detail per sesi</option></select></label>
-        <label class="text-sm font-semibold" style="flex:1 1 200px">Cakupan<select id="ec" class="inp mt-1" style="width:100%"><option value="kelas">Kelas ini saja</option><option value="semua">Semua kelas yang boleh saya lihat</option></select></label>
-        <button type="button" class="btn btn-p" id="ek" style="flex:0 0 auto;justify-content:center;padding:11px 22px;font-size:15px"><span class="ms">download</span>Ekspor Excel</button>
-      </div>
+<div class="card p-4" style="border:1.5px solid #86efac;background:#f7fef9;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px">
+  <div class="rk-h" style="align-self:center;margin-right:8px">
+    <span class="ms">download</span><b>Ekspor Excel</b>
+  </div>
+
+  <label class="text-sm font-semibold" style="flex:1 1 200px">
+    Isi ekspor
+    <select id="em" class="inp mt-1" style="width:100%">
+      <option value="ringkasan">Ringkasan per siswa</option>
+    </select>
+  </label>
+
+  <label class="text-sm font-semibold" style="flex:1 1 200px">
+    Cakupan
+    <select id="ec" class="inp mt-1" style="width:100%">
+      <option value="kelas">Kelas ini saja</option>
+      <option value="semua">Semua kelas yang saya ajar</option>
+    </select>
+  </label>
+
+  <button type="button" class="btn btn-p" id="ek" style="flex:0 0 auto;justify-content:center;padding:11px 22px;font-size:15px">
+    <span class="ms">download</span>Ekspor Excel
+  </button>
+</div>
     </div>
     <div id="kosong" class="hidden card p-6 text-center text-gray-500"></div>
     <div id="isi" class="hidden">
@@ -216,18 +234,36 @@ function mulaiRekap() {
     } catch (e) { el.innerHTML = `<p class="text-red-600 py-8 text-center">${esc(errText(e))}</p>`; }
   }
 
-  /* ---------- Ekspor ---------- */
-  async function ekspor() {
-    const per = qPeriode(); if (!per) return;
-    const semua = $('#ec').value === 'semua', kid = $('#kf').value, mid = $('#mf').value, mode = $('#em').value;
-    if (!semua && !kid) { toast('Pilih kelas terlebih dulu'); return; }
-    const b = $('#ek'); b.disabled = true;
-    try {
-      const blob = await apiBlob(`/rekap/ekspor?mode=${mode}${semua ? '' : '&kelasId=' + kid}${mid ? '&mapelId=' + mid : ''}&${per}`);
-      const kls = semua ? 'semua-kelas' : bersihNama($('#kf').selectedOptions[0].textContent);
-      unduhBlob(blob, `rekap-${mode}-${kls}-${labelPeriode()}.xlsx`); toast('Berkas Excel diunduh');
-    } catch (e) { toast(errText(e)); } finally { b.disabled = false; }
+async function ekspor() {
+  const per = qPeriode();
+  if (!per) return;
+
+  const semua = $('#ec').value === 'semua',
+    kid = $('#kf').value,
+    mid = $('#mf').value,
+    mode = 'ringkasan';
+
+  if (!semua && !kid) {
+    toast('Pilih kelas terlebih dulu');
+    return;
   }
+
+  const b = $('#ek');
+  b.disabled = true;
+
+  try {
+    const blob = await apiBlob(`/rekap/ekspor?mode=${mode}${semua ? '' : '&kelasId=' + kid}${mid ? '&mapelId=' + mid : ''}&${per}`);
+
+    const kls = semua ? 'semua-kelas' : bersihNama($('#kf').selectedOptions[0].textContent);
+
+    unduhBlob(blob, `rekap-${mode}-${kls}-${labelPeriode()}.xlsx`);
+    toast('Berkas Excel diunduh');
+  } catch (e) {
+    toast(errText(e));
+  } finally {
+    b.disabled = false;
+  }
+}
 
   /* ---------- Pemasangan ---------- */
   const tampilMode = () => { const m = modePeriode(); $('#p-bulan').classList.toggle('hidden', m !== 'bulan'); $('#p-rentang').classList.toggle('hidden', m !== 'rentang'); $('#p-semester').classList.toggle('hidden', m !== 'semester'); };
