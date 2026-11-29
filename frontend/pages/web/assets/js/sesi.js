@@ -52,6 +52,32 @@ async function mulaiSesi({ admin = false } = {}) {
       gambarJadwal();
     } catch (e) { $('#jd').innerHTML = `<p class="text-red-600">${esc(errText(e))}</p>`; }
   }
+  /* ---------- tampilan saat tidak ada jadwal (hari libur / hari tanpa jadwal mengajar) ---------- */
+  let minggu = null;
+  const HARI_N = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
+  function kosongHtml() {
+    const judul = libur ? 'Hari Libur' : 'Tidak Ada Jadwal Mengajar Hari Ini';
+    const isi = libur ? esc(libur) + '. Tidak ada sesi absensi hari ini.' : 'Sesi absensi hanya bisa dibuka pada hari sesuai jadwal mengajar Anda.';
+    return `<div class="card p-8 text-center" style="border-radius:24px"><div style="width:60px;height:60px;border-radius:18px;background:#F0FDF4;color:#15803D;display:grid;place-items:center;margin:0 auto 12px"><span class="ms" style="font-size:32px">${libur ? 'beach_access' : 'event_available'}</span></div>
+      <p class="text-lg font-extrabold">${judul}</p><p class="text-sm text-gray-500 mt-1" style="max-width:460px;margin:4px auto 0">${isi}</p>
+      <div id="bk" class="mt-5"></div>
+      ${admin ? '' : '<div class="flex flex-wrap justify-center gap-2 mt-5"><a class="btn btn-p" href="jadwal.html" style="text-decoration:none"><span class="ms">calendar_month</span>Lihat Jadwal Mingguan</a><a class="btn" href="rekap-kelas.html" style="text-decoration:none"><span class="ms">table_chart</span>Rekap Kehadiran</a></div>'}</div>`;
+  }
+  async function isiBerikutnya() {
+    try { if (!minggu) minggu = (await api('/sesi/jadwal-minggu')).data; } catch { return; }
+    const el = $('#bk'); if (!el || !minggu.length || !tanggal) return;
+    const urut = (a, b) => a.jamMulai.localeCompare(b.jamMulai), dasar = new Date(tanggal + 'T00:00:00Z');
+    for (let i = 1; i <= 7; i++) {
+      const t = new Date(dasar.getTime() + i * 86400000), h = HARI_N[t.getUTCDay()], isi = minggu.filter(x => x.hari === h).sort(urut);
+      if (!isi.length) continue;
+      const x = isi[0], tgl = t.toISOString().slice(0, 10), ket = i === 1 ? 'Besok' : i + ' hari lagi';
+      el.innerHTML = `<div style="max-width:520px;margin:0 auto;text-align:left;background:#EFF6FF;border:1.5px solid #93C5FD;border-radius:18px;padding:14px 18px">
+          <p style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#1D4ED8;text-transform:uppercase">Jadwal mengajar berikutnya &middot; ${ket}</p>
+          <p class="font-extrabold" style="font-size:17px;color:#1E3A8A;margin-top:2px">${esc(x.mapel)} &middot; ${esc(x.kelas)}</p>
+          <p class="text-sm" style="color:#1E40AF">${esc(fmtHariPanjang(tgl))}, ${esc(x.jamMulai)}-${esc(x.jamSelesai)}${x.ruang ? ' &middot; ' + esc(x.ruang) : ''}${isi.length > 1 ? ' &middot; ' + isi.length + ' sesi hari itu' : ''}</p></div>`;
+      return;
+    }
+  }
   function gambarJadwal() {
     $('#tgl').textContent = tanggal ? fmtHariPanjang(tanggal) : '';
     $('#libur').classList.toggle('hidden', !libur); if (libur) $('#libur').textContent = `Tidak ada pelajaran hari ini: ${libur}`;
@@ -67,7 +93,7 @@ async function mulaiSesi({ admin = false } = {}) {
     };
     const kisi = c => `<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">${c}</div>`;
     const milikSaya = jadwal.filter(j => j.milik), pantau = jadwal.filter(j => !j.milik);
-    if (!jadwal.length) { $('#jd').innerHTML = `<p class="text-gray-500">${libur ? '' : 'Tidak ada jadwal untuk ditampilkan hari ini.'}</p>`; return; }
+    if (!jadwal.length) { $('#libur').classList.add('hidden'); $('#jd').innerHTML = kosongHtml(); if (!admin) isiBerikutnya(); return; }
     if (!pantau.length) { $('#jd').innerHTML = kisi(milikSaya.map(kartu).join('')); return; }
     const kelasWali = [...new Set(pantau.map(j => j.kelas.nama))].join(', ');
     $('#jd').innerHTML = `<h2 class="bagian-h"><span class="ms" style="color:#16A34A">co_present</span>Sesi yang saya ajar</h2><p class="bagian-p">Jadwal mengajar Anda. Hanya di sini Anda bisa membuka sesi, menampilkan QR, dan menutup sesi.</p>

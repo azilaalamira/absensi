@@ -7,6 +7,20 @@ const lencanaPeng = s => `<span class="st st-${esc(WARNA_PENG[s] || s)}">${esc(S
 const lencanaJenis = j => `<span class="st st-${esc(j)}">${esc(JENIS_LABEL[j] || j)}</span>`;
 const ukuranTeks = b => (b < 1024 ? b + ' B' : b < 1048576 ? Math.round(b / 1024) + ' KB' : (b / 1048576).toFixed(1) + ' MB');
 
+/** Rentang tanggal pengajuan: "28 Nov 2026" (satu hari) atau "28 Nov 2026 - 30 Nov 2026" + jumlah hari. */
+const rentang = p => {
+  const a = String(p.tanggalMulai).slice(0, 10), b = String(p.tanggalSelesai || p.tanggalMulai).slice(0, 10);
+  if (a === b) return { teks: fmtTanggal(p.tanggalMulai), hari: 1 };
+  const n = Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000) + 1;
+  return { teks: `${fmtTanggal(p.tanggalMulai)} &ndash; ${fmtTanggal(p.tanggalSelesai)}`, hari: n };
+};
+/** Satu tombol ringkas di tabel: nama berkas pertama (klik = pratinjau) + "+N". */
+const lampiranRingkas = p => {
+  if (!p.lampiran.length) return '<span class="text-gray-400">-</span>';
+  const l = p.lampiran[0], lebih = p.lampiran.length - 1;
+  return `<button type="button" class="btn" style="padding:4px 10px;font-size:12px;max-width:150px" data-peng="${p.id}" data-lamp="${l.id}" title="${esc(l.namaFile)}"><span class="ms" style="font-size:16px">${l.tipe === 'application/pdf' ? 'picture_as_pdf' : 'image'}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:84px">${esc(l.namaFile)}</span></button>${lebih ? ` <span class="text-xs text-gray-500">+${lebih}</span>` : ''}`;
+};
+
 /** Deretan tombol lampiran milik satu pengajuan (klik -> lihatLampiran lewat klikLampiran). */
 const tombolLampiran = p => (p.lampiran || []).map(l => `<button type="button" class="btn" style="padding:4px 10px;font-size:13px" data-peng="${p.id}" data-lamp="${l.id}">
   <span class="ms" style="font-size:18px">${l.tipe === 'application/pdf' ? 'picture_as_pdf' : 'image'}</span>${esc(l.namaFile)} <span class="text-gray-400">(${ukuranTeks(l.ukuran)})</span></button>`).join('');
@@ -40,13 +54,16 @@ function mulaiPersetujuan({ admin }) {
   const TAB = [['MENUNGGU', 'Menunggu'], ['DISETUJUI', 'Disetujui'], ['DITOLAK', 'Ditolak'], ['DIBATALKAN', 'Dibatalkan'], ['', 'Semua']];
   let status = 'MENUNGGU', jenis = '', q = '', kelasId = '', page = 1, rows = [], zona = '', seq = 0, tanda = '', waktuCari = 0;
 
+  document.head.insertAdjacentHTML('beforeend', '<style>.pr-ss{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}.pr-sc{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:18px;padding:16px 18px;border:1px solid #e2e8f0;border-bottom:4px solid var(--w);box-shadow:0 2px 12px -4px rgba(15,23,42,.1);text-align:left;font:inherit;color:inherit}button.pr-sc{cursor:pointer}button.pr-sc:hover{box-shadow:0 6px 18px -8px rgba(15,23,42,.25)}.pr-sc .lb{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#475569}.pr-sc .n{font-size:30px;font-weight:800;line-height:1.15;color:#0f172a}.pr-sc .sb{font-size:11px;color:#94a3b8}.pr-sc .ik{flex:none;width:48px;height:48px;border-radius:14px;background:var(--w);color:#fff;display:grid;place-items:center}.pr-sc .ik .ms{font-size:26px}</style>');
   root.innerHTML = `
-    ${admin ? '' : '<p class="text-sm text-gray-500 mb-3">Halaman ini menampilkan pengajuan siswa dari kelas yang Anda walikan.</p>'}
-    <div class="flex flex-wrap gap-2 mb-3" id="tab">${TAB.map(([v, t]) => `<button type="button" class="btn ${v === status ? 'btn-p' : ''}" data-s="${v}">${t}</button>`).join('')}</div>
-    <div class="flex flex-wrap gap-2 mb-4">
-      <input id="cari" class="inp" style="max-width:240px" type="search" placeholder="Cari nama atau NIS" aria-label="Cari nama atau NIS">
-      <select id="jn" class="inp" style="max-width:150px" aria-label="Jenis"><option value="">Semua jenis</option><option value="IZIN">Izin</option><option value="SAKIT">Sakit</option></select>
-      ${admin ? '<select id="kf" class="inp" style="max-width:220px" aria-label="Kelas"><option value="">Semua kelas</option></select>' : ''}
+    <div id="rg" class="pr-ss"></div>
+    <div class="flex flex-wrap items-center gap-2 mb-4">
+      <div class="flex flex-wrap gap-2" id="tab">${TAB.map(([v, t]) => `<button type="button" class="btn ${v === status ? 'btn-p' : ''}" data-s="${v}">${t}</button>`).join('')}</div>
+      <span style="display:flex;flex-wrap:wrap;gap:8px;margin-left:auto">
+        <input id="cari" class="inp" style="width:220px;max-width:100%" type="search" placeholder="Cari nama atau NIS" aria-label="Cari nama atau NIS">
+        <select id="jn" class="inp" style="width:150px" aria-label="Jenis"><option value="">Semua jenis</option><option value="IZIN">Izin</option><option value="SAKIT">Sakit</option></select>
+        ${admin ? '<select id="kf" class="inp" style="width:200px" aria-label="Kelas"><option value="">Semua kelas</option></select>' : ''}
+      </span>
     </div>
     <div class="card overflow-x-auto"><table class="tbl"><thead><tr><th>Siswa</th><th>Jenis</th><th>Tanggal</th><th>Alasan</th><th>Lampiran</th><th>Status</th><th></th></tr></thead><tbody id="tb"><tr><td colspan="7" class="text-center text-gray-400 py-10">Memuat...</td></tr></tbody></table></div>
     <div id="pg" class="flex items-center justify-between mt-3 text-sm text-gray-500"></div>`;
@@ -56,14 +73,19 @@ function mulaiPersetujuan({ admin }) {
 
   function render(m) {
     $('#tb').innerHTML = rows.length ? rows.map(p => `<tr>
-      <td><b>${esc(p.siswa.nama)}</b><br><span class="text-xs text-gray-500">${esc(p.siswa.nis)}${p.siswa.kelas ? ' &middot; ' + esc(p.siswa.kelas.nama) : ''}</span></td>
+      <td style="min-width:150px${p.status === 'MENUNGGU' ? ';box-shadow:inset 4px 0 0 #F59E0B' : ''}"><b>${esc(p.siswa.nama)}</b><br><span class="text-xs text-gray-500">${esc(p.siswa.nis)}${p.siswa.kelas ? ' &middot; ' + esc(p.siswa.kelas.nama) : ''}</span></td>
       <td>${lencanaJenis(p.jenis)}</td>
-      <td class="whitespace-nowrap">${fmtTanggal(p.tanggalMulai)}<br><span class="text-xs text-gray-500">diajukan ${jam(p.createdAt)}</span></td>
-      <td><div style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(p.alasan)}">${esc(p.alasan)}</div></td>
-      <td>${p.lampiran.length ? `<span class="ms" style="font-size:18px;vertical-align:middle">attach_file</span> ${p.lampiran.length}` : '<span class="text-gray-400">-</span>'}</td>
+      <td class="whitespace-nowrap">${(() => { const g = rentang(p); return g.teks; })()}<br><span class="text-xs text-gray-500">${(() => { const g = rentang(p); return g.hari > 1 ? `<b style="color:#1D4ED8">${g.hari} hari</b> &middot; ` : ''; })()}diajukan ${jam(p.createdAt)}</span></td>
+      <td><div style="max-width:230px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;cursor:pointer" data-t="${p.id}" title="${esc(p.alasan)}">${esc(p.alasan)}</div></td>
+      <td class="whitespace-nowrap">${lampiranRingkas(p)}</td>
       <td>${lencanaPeng(p.status)}</td>
-      <td><button type="button" class="btn ${p.status === 'MENUNGGU' ? 'btn-p' : ''}" data-t="${p.id}">${p.status === 'MENUNGGU' ? 'Tinjau' : 'Lihat'}</button></td></tr>`).join('')
-      : `<tr><td colspan="7" class="text-center text-gray-400 py-10">${status === 'MENUNGGU' && !q && !jenis && !kelasId ? 'Tidak ada pengajuan yang menunggu.' : 'Tidak ada pengajuan yang cocok.'}</td></tr>`;
+      <td class="whitespace-nowrap">${p.status === 'MENUNGGU' && !p.lampiran.length
+        ? `<button type="button" class="btn btn-d" style="padding:6px 11px" data-q="tolak" data-id="${p.id}">Tolak</button> <button type="button" class="btn btn-p" style="padding:6px 11px" data-q="setujui" data-id="${p.id}">Setujui</button>`
+        : `<button type="button" class="btn ${p.status === 'MENUNGGU' ? 'btn-p' : ''}" data-t="${p.id}">${p.status === 'MENUNGGU' ? 'Tinjau' : 'Lihat'}</button>`}</td></tr>`).join('')
+      : (() => { const bersih = status === 'MENUNGGU' && !q && !jenis && !kelasId;
+        return `<tr><td colspan="7" class="text-center py-12"><div style="width:56px;height:56px;border-radius:18px;background:${bersih ? '#F0FDF4' : '#F1F5F9'};color:${bersih ? '#15803D' : '#64748B'};display:grid;place-items:center;margin:0 auto 10px"><span class="ms" style="font-size:30px">${bersih ? 'task_alt' : 'search_off'}</span></div>
+          <p class="font-extrabold">${bersih ? 'Semua pengajuan sudah diproses' : 'Tidak ada pengajuan yang cocok'}</p>
+          <p class="text-sm text-gray-500 mt-1">${bersih ? 'Tidak ada pengajuan izin atau sakit yang menunggu keputusan.' : 'Coba ubah kata kunci, jenis, atau tab status.'}</p></td></tr>`; })();
     const last = Math.max(1, m.totalPages);
     $('#pg').innerHTML = `<span>${m.total} pengajuan &middot; halaman ${m.page} dari ${last}</span><span class="flex gap-2"><button type="button" class="btn" data-p="${page - 1}" ${page <= 1 ? 'disabled' : ''}>Sebelumnya</button><button type="button" class="btn" data-p="${page + 1}" ${page >= last ? 'disabled' : ''}>Berikutnya</button></span>`;
   }
@@ -81,13 +103,57 @@ function mulaiPersetujuan({ admin }) {
   }
   const dariAwal = () => { page = 1; tanda = ''; muat(); };
 
+  /* ---------- kartu ringkasan ---------- */
+  async function muatRingkasan() {
+    try {
+      const [mu, se, to, hi] = await Promise.all(['MENUNGGU', 'DISETUJUI', 'DITOLAK'].map(x => api(`/pengajuan?status=${x}&limit=1`)).concat(api('/pengajuan?status=DISETUJUI&limit=100')));
+      const hariIni = new Intl.DateTimeFormat('en-CA', zona ? { timeZone: zona } : undefined).format(new Date());
+      const ini = hi.data.filter(p => String(p.tanggalMulai).slice(0, 10) <= hariIni && String(p.tanggalSelesai || p.tanggalMulai).slice(0, 10) >= hariIni);
+      const sk = ini.filter(p => p.jenis === 'SAKIT').length;
+      const kartu = (lb, n, sub, ik, w, tab) => `<${tab ? 'button type="button" data-tab="' + tab + '"' : 'div'} class="pr-sc" style="--w:${w}"><div><div class="lb">${lb}</div><div class="n">${n}</div><div class="sb">${sub}</div></div><div class="ik"><span class="ms">${ik}</span></div></${tab ? 'button' : 'div'}>`;
+      $('#rg').innerHTML = kartu('Perlu diproses', mu.meta.total, 'menunggu keputusan', 'hourglass_top', mu.meta.total ? '#F59E0B' : '#94A3B8', 'MENUNGGU')
+        + kartu('Disetujui', se.meta.total, 'seluruh riwayat', 'check_circle', '#16A34A', 'DISETUJUI')
+        + kartu('Ditolak', to.meta.total, 'seluruh riwayat', 'cancel', '#EF4444', 'DITOLAK')
+        + kartu('Tidak masuk hari ini', ini.length, ini.length ? `${sk} sakit &middot; ${ini.length - sk} izin (disetujui)` : 'tidak ada yang izin/sakit', 'medical_services', '#8B5CF6');
+    } catch (e) { /* kartu opsional: abaikan galat */ }
+  }
+  $('#rg').onclick = e => { const b = e.target.closest('button[data-tab]'); if (b) { const t = $('#tab').querySelector(`button[data-s="${b.dataset.tab}"]`); if (t) t.click(); } };
+
+  /* ---------- setujui / tolak cepat dari tabel (pengajuan tanpa lampiran) ---------- */
+  function cepat(p, aksi) {
+    const setuju = aksi === 'setujui', g = rentang(p);
+    const dlg = dialogBaru(`<form class="p-6 grid gap-3">
+      <h2 class="text-lg font-extrabold">${setuju ? 'Setujui' : 'Tolak'} pengajuan ${esc((JENIS_LABEL[p.jenis] || p.jenis).toLowerCase())}?</h2>
+      <p class="text-sm"><b>${esc(p.siswa.nama)}</b> &middot; NIS ${esc(p.siswa.nis)}${p.siswa.kelas ? ' &middot; ' + esc(p.siswa.kelas.nama) : ''}</p>
+      <p class="text-sm text-gray-500">${g.teks}${g.hari > 1 ? ` (${g.hari} hari)` : ''}</p>
+      <p class="text-sm whitespace-pre-wrap break-words bg-gray-50 rounded-xl p-3" style="max-height:30vh;overflow:auto">${esc(p.alasan)}</p>
+      <label class="text-sm font-semibold">Catatan untuk siswa (opsional)<textarea name="catatan" class="inp mt-1" rows="2" maxlength="500"></textarea></label>
+      <p class="er text-sm text-red-600 hidden"></p>
+      <div class="flex justify-end gap-2"><button type="button" class="btn" data-b>Batal</button><button type="submit" class="btn ${setuju ? 'btn-p' : 'btn-d'}">${setuju ? 'Ya, setujui' : 'Ya, tolak'}</button></div></form>`, 520);
+    dlg.querySelector('[data-b]').onclick = () => dlg.close();
+    dlg.querySelector('form').onsubmit = async ev => {
+      ev.preventDefault();
+      const f = ev.target, er = f.querySelector('.er'), tombol = f.querySelectorAll('button');
+      tombol.forEach(x => x.disabled = true); er.classList.add('hidden');
+      try {
+        const r = await api(`/pengajuan/${p.id}/${aksi}`, { method: 'POST', body: { catatan: f.catatan.value.trim() || undefined } });
+        dlg.close();
+        if (setuju) { const k = r.kehadiran || {}, n = (k.dibuat || 0) + (k.dikoreksi || 0); toast(n ? `Disetujui. ${n} catatan kehadiran diperbarui.` : 'Disetujui. Catatan kehadiran terisi otomatis saat sesi dibuka.'); } else toast('Pengajuan ditolak');
+      } catch (x) {
+        if (x.status !== 409) { tombol.forEach(y => y.disabled = false); er.textContent = errText(x); er.classList.remove('hidden'); return; }
+        dlg.close(); toast(errText(x)); // sudah diproses / dibatalkan siswa: cukup segarkan daftar
+      }
+      tanda = ''; muat(); muatRingkasan();
+    };
+  }
+
   function tinjau(id) {
     const p = cari(id); if (!p) return;
     const menunggu = p.status === 'MENUNGGU';
     const dlg = dialogBaru(`<form class="p-6 grid gap-4">
       <div class="flex items-start justify-between gap-3"><h2 class="text-lg font-extrabold">Pengajuan ${esc((JENIS_LABEL[p.jenis] || p.jenis).toLowerCase())}</h2>${lencanaPeng(p.status)}</div>
       <div class="text-sm grid gap-1"><p><b>${esc(p.siswa.nama)}</b> &middot; NIS ${esc(p.siswa.nis)}${p.siswa.kelas ? ' &middot; ' + esc(p.siswa.kelas.nama) : ''}</p>
-        <p class="text-gray-500">Untuk tanggal ${fmtTanggal(p.tanggalMulai)} &middot; diajukan pukul ${jam(p.createdAt)}</p></div>
+        <p class="text-gray-500">Untuk tanggal ${(() => { const g = rentang(p); return g.teks + (g.hari > 1 ? ` (${g.hari} hari)` : ''); })()} &middot; diajukan pukul ${jam(p.createdAt)}</p></div>
       <div><p class="text-xs font-bold uppercase text-gray-400 mb-1">Alasan</p><p class="text-sm whitespace-pre-wrap break-words bg-gray-50 rounded-xl p-3" style="max-height:30vh;overflow:auto">${esc(p.alasan)}</p></div>
       <div><p class="text-xs font-bold uppercase text-gray-400 mb-1">Lampiran</p>${p.lampiran.length ? `<div class="flex flex-wrap gap-2" id="lm">${tombolLampiran(p)}</div>` : '<p class="text-sm text-gray-400">Tidak ada lampiran.</p>'}</div>
       ${menunggu ? `<label class="text-sm font-semibold">Catatan untuk siswa (opsional)<textarea name="catatan" class="inp mt-1" rows="3" maxlength="500" placeholder="Contoh: semoga lekas sembuh"></textarea></label>
@@ -108,7 +174,7 @@ function mulaiPersetujuan({ admin }) {
         dlg.close();
         if (aksi === 'setujui') { const k = r.kehadiran || {}, n = (k.dibuat || 0) + (k.dikoreksi || 0); toast(n ? `Disetujui. ${n} catatan kehadiran diperbarui.` : 'Disetujui. Catatan kehadiran terisi otomatis saat sesi dibuka.'); }
         else toast('Pengajuan ditolak');
-        tanda = ''; muat();
+        tanda = ''; muat(); muatRingkasan();
       } catch (x) {
         tombol.forEach(y => y.disabled = false); er.textContent = errText(x); er.classList.remove('hidden');
         if (x.status === 409) { tanda = ''; muat(); } // sudah diproses / dibatalkan siswa: segarkan daftar di belakang
@@ -121,12 +187,16 @@ function mulaiPersetujuan({ admin }) {
   $('#cari').oninput = e => { clearTimeout(waktuCari); waktuCari = setTimeout(() => { q = e.target.value.trim(); dariAwal(); }, 350); };
   if (admin) $('#kf').onchange = e => { kelasId = e.target.value; dariAwal(); };
   $('#pg').onclick = e => { const b = e.target.closest('button[data-p]'); if (b && !b.disabled) { page = +b.dataset.p; tanda = ''; muat(); } };
-  $('#tb').onclick = e => { const b = e.target.closest('button[data-t]'); if (b) tinjau(+b.dataset.t); };
+  $('#tb').onclick = e => {
+    if (klikLampiran(e, cari)) return;
+    const q = e.target.closest('button[data-q]'); if (q) { const p = cari(+q.dataset.id); if (p) cepat(p, q.dataset.q); return; }
+    const b = e.target.closest('[data-t]'); if (b) tinjau(+b.dataset.t);
+  };
 
   (async () => {
-    api('/pengaturan').then(p => { zona = p.zonaWaktu || ''; tanda = ''; muat(true); }).catch(() => {});
+    api('/pengaturan').then(p => { zona = p.zonaWaktu || ''; tanda = ''; muat(true); muatRingkasan(); }).catch(() => muatRingkasan());
     if (admin) { try { const k = await api('/kelas?limit=100'); $('#kf').insertAdjacentHTML('beforeend', k.data.map(x => `<option value="${x.id}">${esc(x.nama)}</option>`).join('')); } catch (e) {} }
     muat();
-    setInterval(() => { if (!document.hidden && !document.querySelector('dialog[open]')) muat(true); }, 30000);
+    setInterval(() => { if (!document.hidden && !document.querySelector('dialog[open]')) { muat(true); muatRingkasan(); } }, 30000);
   })();
 }

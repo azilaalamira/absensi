@@ -21,23 +21,29 @@ function mulaiDashboard({ rekapUrl, pengajuanUrl }) {
   const bulanIni = new Date().toLocaleDateString('sv-SE').slice(0, 7);
   let zona = '', kelasId = '', per = 'hari', hariPerhatian = 30, bulan = bulanIni, tandaHari = '', pengRows = [];
 
+  document.head.insertAdjacentHTML('beforeend', '<style>.dk-sc{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:18px;padding:16px 18px;border:1px solid #e2e8f0;border-bottom:4px solid var(--w);box-shadow:0 2px 12px -4px rgba(15,23,42,.1);min-width:0}.dk-sc .lb{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#475569}.dk-sc .n{font-size:30px;font-weight:800;line-height:1.15;color:#0f172a}.dk-sc .n.t-hijau{color:#15803d}.dk-sc .n.t-merah{color:#b91c1c}.dk-sc .sb{font-size:12px;color:#64748b;margin-top:2px}.dk-sc .ik{flex:none;width:48px;height:48px;border-radius:14px;background:var(--w);color:#fff;display:grid;place-items:center}.dk-sc .ik .ms{font-size:26px}.dk-ring{display:grid;gap:12px}.dk-ring .big{font-size:34px;font-weight:800;line-height:1}</style>');
+  const kotakTren = `<div><div class="d-hd mb-2"><h2 class="text-lg font-extrabold">Tren kehadiran</h2><div id="pp2" class="d-pills"><button type="button" class="d-pill on" data-p="hari">Harian</button><button type="button" class="d-pill" data-p="minggu">Mingguan</button><button type="button" class="d-pill" data-p="bulan">Bulanan</button></div></div>
+          <div class="d-kartu"><div id="tren"></div></div></div>`;
+  const kotakBanding = `<div><div class="d-hd mb-2"><h2 id="bj" class="text-lg font-extrabold">Perbandingan antar kelas</h2><input id="bl" type="month" class="inp" style="max-width:170px" aria-label="Bulan"></div>
+          <div class="d-kartu"><div id="band"></div></div></div>`;
+
   root.innerHTML = `
     <div class="flex items-center justify-between gap-3 mb-3"><div id="kp" class="d-pills" style="min-width:0"></div>
       <div class="flex items-center gap-2 flex-none"><span id="upd" class="text-xs text-gray-400 hidden sm:inline"></span><button type="button" class="btn" id="mu" title="Muat ulang"><span class="ms">refresh</span></button></div></div>
     <div id="kosong" class="hidden d-kosong"></div>
     <div id="isi">
-      <div id="lib" class="hidden d-info mb-3"></div>
+      <div id="lib" class="hidden mb-3"></div>
       <div id="stat" class="d-stats"></div>
       <div id="warn" class="mt-3"></div>
-      ${pengajuanUrl ? `<div class="d-sec"><h2>Validasi Pengajuan <span id="pn" class="d-badge hidden"></span></h2><a class="tt" href="${pengajuanUrl}">Lihat Semua</a></div><div id="pv" class="d-grid2"></div>` : ''}
-      <div class="d-sec"><h2>Presensi hari ini per kelas</h2></div>
+      <div id="kh" class="d-sec"><h2>Presensi hari ini per kelas</h2></div>
       <div id="kls" class="grid gap-3" style="grid-template-columns:minmax(0,1fr)"><div class="d-kosong">Memuat...</div></div>
-      <div class="d-grid2" style="margin-top:28px;align-items:start">
-        <div><div class="d-hd mb-2"><h2 class="text-lg font-extrabold">Tren kehadiran</h2><div id="pp2" class="d-pills"><button type="button" class="d-pill on" data-p="hari">Harian</button><button type="button" class="d-pill" data-p="minggu">Mingguan</button><button type="button" class="d-pill" data-p="bulan">Bulanan</button></div></div>
-          <div class="d-kartu"><div id="tren"></div></div></div>
-        <div><div class="d-hd mb-2"><h2 class="text-lg font-extrabold">Perbandingan antar kelas</h2><input id="bl" type="month" class="inp" style="max-width:170px" aria-label="Bulan"></div>
-          <div class="d-kartu"><div id="band"></div></div></div>
+      ${pengajuanUrl ? `<div class="d-grid2" style="margin-top:28px;align-items:start">
+        <div><div class="d-hd mb-2" style="min-height:42px"><h2 class="text-lg font-extrabold">Validasi Pengajuan <span id="pn" class="d-badge hidden"></span></h2><a class="tt" href="${pengajuanUrl}" style="font-size:13px;font-weight:700;color:#15803d;text-decoration:none">Lihat Semua</a></div>
+          <div id="pv" class="grid gap-3" style="grid-template-columns:minmax(0,1fr)"></div></div>
+        ${kotakBanding}
       </div>
+      <div style="margin-top:28px">${kotakTren}</div>`
+      : `<div class="d-grid2" style="margin-top:28px;align-items:start">${kotakTren}${kotakBanding}</div>`}
       <div class="d-sec"><h2><span class="ms t-merah">warning</span>Siswa perlu perhatian</h2>
         <select id="hp" class="inp" style="max-width:160px" aria-label="Rentang"><option value="7">7 hari</option><option value="14">14 hari</option><option value="30" selected>30 hari</option><option value="60">60 hari</option><option value="90">90 hari</option></select></div>
       <p id="ap" class="text-xs text-gray-500 mb-3"></p>
@@ -49,19 +55,24 @@ function mulaiDashboard({ rekapUrl, pengajuanUrl }) {
   const galat = (el, e) => { el.innerHTML = `<p class="text-center text-red-600 py-6">${esc(errText(e))}</p>`; };
   const rekapLink = (kelas, siswa) => `${rekapUrl}?kelas=${kelas}${siswa ? '&siswa=' + siswa : ''}`;
   const waktuUpd = () => { $('#upd').textContent = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); };
-  const stat = (lb, big, sub, ikon, warna, tebal) => `<div class="d-stat"><div class="lb">${lb}</div><span class="chip c-${warna}"><span class="ms">${ikon}</span></span><div class="big ${tebal || ''}">${big}</div><div class="sub">${sub}</div></div>`;
+  const WARNA_KARTU = { hijau: '#16A34A', biru: '#3B82F6', merah: '#EF4444', oranye: '#F59E0B' };
+  const stat = (lb, big, sub, ikon, warna, tebal) => `<div class="dk-sc" style="--w:${WARNA_KARTU[warna] || '#3B82F6'}"><div><div class="lb">${lb}</div><div class="n ${tebal || ''}">${big}</div><div class="sb">${sub}</div></div><div class="ik"><span class="ms">${ikon}</span></div></div>`;
   const segBar = r => { const t = r.hadir + r.terlambat + r.izin + r.sakit + r.alpa + (r.belum || 0) || 1;
     return `<div class="d-bar" title="Hadir, terlambat, izin, sakit, alpa, belum absen">${[['hadir', r.hadir], ['terlambat', r.terlambat], ['izin', r.izin], ['sakit', r.sakit], ['alpa', r.alpa]].map(([k, n]) => `<i style="width:${n / t * 100}%;background:${WARNA_STATUS[k]}"></i>`).join('')}</div>`; };
 
   /* ---------- Hari ini ---------- */
   function gambarHari(d) {
     const s = d.ringkasan;
-    $('#lib').classList.toggle('hidden', !d.hariLibur);
-    $('#lib').textContent = d.hariLibur ? `${fmtHariPanjang(d.tanggal)} adalah hari libur (${d.hariLibur}). Tidak ada sesi absensi hari ini.` : '';
+    const libur = !!d.hariLibur;
+    ['#stat', '#warn', '#kh', '#kls'].forEach(x => { $(x).style.display = libur ? 'none' : ''; });
+    $('#lib').classList.toggle('hidden', !libur);
+    $('#lib').innerHTML = libur ? `<div class="card p-8 text-center" style="border-radius:24px"><div style="width:60px;height:60px;border-radius:18px;background:#F0FDF4;color:#15803D;display:grid;place-items:center;margin:0 auto 12px"><span class="ms" style="font-size:32px">beach_access</span></div>
+      <p class="text-lg font-extrabold">Hari Libur</p><p class="text-sm text-gray-500 mt-1">${esc(fmtHariPanjang(d.tanggal))} &middot; ${esc(d.hariLibur)}. Tidak ada sesi absensi hari ini.</p>
+      <p class="text-xs text-gray-400 mt-3">Tren kehadiran dan daftar siswa perlu perhatian di bawah tetap menampilkan riwayat.</p></div>` : '';
     $('#stat').innerHTML =
       stat('Kehadiran hari ini', persenTeks(s.persen), `${s.hadir} hadir &middot; ${s.terlambat} terlambat`, 'how_to_reg', 'hijau', 't-hijau')
       + stat('Izin &amp; sakit', s.izin + s.sakit, `${s.izin} izin &middot; ${s.sakit} sakit`, 'medical_services', 'biru')
-      + stat('Alpa', s.alpa, `${s.belum} belum absen`, 'person_off', s.alpa ? 'merah' : 'hijau', s.alpa ? 't-merah' : '')
+      + stat('Alpa', s.alpa, `${s.belum ?? 0} belum absen`, 'person_off', s.alpa ? 'merah' : 'hijau', s.alpa ? 't-merah' : '')
       + stat('Sesi absensi', d.sesiAktif, `sesi sedang aktif${d.sesiTidakDibuka ? ` &middot; <b class="t-merah">${d.sesiTidakDibuka} tidak dibuka</b>` : ''}`, 'qr_code_2', 'oranye');
     $('#warn').innerHTML = d.sesiTidakDibuka ? `<div class="d-warn"><span class="ic"><span class="ms">priority_high</span></span><div><div class="kk">PERINGATAN PRESENSI</div>
       <p class="font-bold">${d.sesiTidakDibuka} sesi mapel belum dibuka oleh guru</p><p class="text-sm text-gray-600">Siswa pada sesi itu akan tercatat Alpa bila sesi tidak dibuka sampai jamnya berakhir.</p></div></div>` : '';
@@ -91,7 +102,7 @@ function mulaiDashboard({ rekapUrl, pengajuanUrl }) {
   async function muatPengajuan(diam) {
     if (!pengajuanUrl) return;
     try {
-      const r = await api('/pengajuan?status=MENUNGGU&limit=4' + (kelasId ? '&kelasId=' + kelasId : '')), t = JSON.stringify(r);
+      const r = await api('/pengajuan?status=MENUNGGU&limit=3' + (kelasId ? '&kelasId=' + kelasId : '')), t = JSON.stringify(r);
       if (diam && t === $('#pv').dataset.t) return;
       $('#pv').dataset.t = t; pengRows = r.data;
       const total = r.meta ? r.meta.total : r.data.length; $('#pn').textContent = total + ' menunggu'; $('#pn').classList.toggle('hidden', !total);
@@ -125,6 +136,8 @@ function mulaiDashboard({ rekapUrl, pengajuanUrl }) {
     : per === 'minggu' ? 'Mgg ' + l.slice(8) + '/' + l.slice(5, 7) : l.slice(8) + '/' + l.slice(5, 7);
   const ringkasTip = r => [`Hadir ${r.hadir}, Terlambat ${r.terlambat}`, `Izin ${r.izin}, Sakit ${r.sakit}, Alpa ${r.alpa}`];
 
+  /* Sumbu Y tidak selalu mulai dari 0: ikuti data (dibulatkan ke 10 di bawah nilai terendah, dikurangi 10) supaya naik-turunnya terbaca. */
+  const sumbuMin = arr => { const v = arr.filter(x => x !== null && x !== undefined); if (!v.length) return 0; return Math.max(0, Math.floor((Math.min(...v) - 10) / 10) * 10); };
   async function muatTren() {
     const el = $('#tren');
     try {
@@ -134,7 +147,7 @@ function mulaiDashboard({ rekapUrl, pengajuanUrl }) {
       wadahGrafik('tren', 260);
       buatGrafik('tren', { type: 'line',
         data: { labels: r.seri.map(x => labelTren(x.label)), datasets: [{ label: 'Kehadiran (%)', data: r.seri.map(x => x.persen), borderColor: WARNA_STATUS.hadir, backgroundColor: 'rgba(22,163,74,.12)', fill: true, tension: .3, spanGaps: true, pointRadius: 4, pointBackgroundColor: '#fff', pointBorderWidth: 2 }] },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' } }, x: { grid: { display: false } } }, plugins: { legend: { display: false },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: sumbuMin(r.seri.map(x => x.persen)), max: 100, ticks: { callback: v => v + '%' } }, x: { grid: { display: false } } }, plugins: { legend: { display: false },
           tooltip: { callbacks: { label: c => 'Kehadiran: ' + persenTeks(c.parsed.y), afterLabel: c => ringkasTip(r.seri[c.dataIndex]) } } } } });
       $('#c-tren').setAttribute('aria-label', 'Grafik garis persentase kehadiran per ' + per);
     } catch (e) { galat(el, e); }
@@ -145,6 +158,15 @@ function mulaiDashboard({ rekapUrl, pengajuanUrl }) {
     try {
       const r = await api('/dashboard/perbandingan?bulan=' + bulan);
       if (!r.kelas.length) { el.innerHTML = '<p class="text-center text-gray-400 py-10">Belum ada data sesi yang ditutup pada bulan ini.</p>'; return; }
+      $('#bj').textContent = r.kelas.length === 1 ? 'Ringkasan bulan ini' : 'Perbandingan antar kelas';
+      if (r.kelas.length === 1) {
+        const k = r.kelas[0], merah = k.dibawahAmbang;
+        el.innerHTML = `<div class="dk-ring"><div class="d-hd"><div><a class="nm" href="${rekapLink(k.id || '')}" style="text-decoration:none">${esc(k.nama)}</a><div class="text-xs text-gray-500">Kehadiran bulan terpilih</div></div><div class="big ${merah ? 't-merah' : 't-hijau'}">${persenTeks(k.persen)}</div></div>
+          ${segBar({ ...k, belum: 0 })}
+          <div class="d-mini">${[['HADIR', k.hadir], ['TERLAMBAT', k.terlambat], ['IZIN', k.izin], ['SAKIT', k.sakit], ['ALPA', k.alpa]].map(([x, n]) => `<span class="st-${x}">${n} ${esc(STATUS_LABEL[x])}</span>`).join('')}</div>
+          <p class="text-xs text-gray-500">${merah ? 'Di bawah' : 'Di atas'} ambang kehadiran ${r.ambang}%.</p></div>`;
+        return;
+      }
       el.innerHTML = `<div class="d-rank">${r.kelas.map(k => `<div><div class="r1"><a href="${rekapLink(k.id || '')}" style="color:inherit;text-decoration:none">${esc(k.nama)}</a><span class="${k.dibawahAmbang ? 't-merah' : 't-hijau'}">${persenTeks(k.persen)}</span></div>
         <div class="d-bar"><i style="width:${k.persen || 0}%;background:${k.dibawahAmbang ? WARNA_STATUS.alpa : WARNA_STATUS.hadir}"></i></div>
         <div class="r2">${k.hadir} hadir &middot; ${k.terlambat} terlambat &middot; ${k.izin + k.sakit} izin/sakit &middot; ${k.alpa} alpa</div></div>`).join('')}</div>

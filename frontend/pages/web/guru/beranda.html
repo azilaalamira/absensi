@@ -99,6 +99,15 @@
 .pm-bar>i{display:block;height:100%;border-radius:999px}
 
 /* ── Tambahan khusus guru ── */
+.nx-bar{height:6px;border-radius:99px;background:rgba(21,128,61,.18);margin-top:8px;overflow:hidden}
+.nx-bar>i{display:block;height:100%;background:#15803d;border-radius:99px;transition:width .4s}
+.aj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.aj-row{padding:14px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px}
+.aj-top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;color:#1f2937}
+.aj-top span{font-size:12px;font-weight:800}
+.aj-bar{height:7px;border-radius:99px;background:#e2e8f0;margin-top:6px;overflow:hidden}
+.aj-bar>i{display:block;height:100%;border-radius:99px}
+.aj-sb{font-size:11px;color:#64748b;margin-top:4px}
 .beranda-top.satu{grid-template-columns:1fr}
 .donut{position:relative;width:170px;height:170px;border-radius:50%;margin:0 auto 16px}
 .donut .pie-center{inset:24px;background:#fff;border-radius:50%}
@@ -169,6 +178,8 @@
           <div id="pr" class="side-box" style="display:none"></div>
         </div>
       </div>
+      <!-- Kehadiran kelas yang diajar (bukan perwalian): memanjang selebar halaman -->
+      <div id="aj" class="side-box mt-4" style="display:none"></div>
     </div>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/ui.js"></script>
@@ -183,7 +194,47 @@
           `<div class="sc" style="--w:${w}"><div><div class="lb">${lb}</div><div class="n">${n}</div><div class="sb">${sub}</div></div><div class="ik"><span class="ms">${ik}</span></div></div>`;
         const jamKeMenit = (s) => { const [h, m] = String(s).split(":"); return +h * 60 + +m; };
         const WARNA = { IZIN: "background:#DBEAFE;color:#1D4ED8", SAKIT: "background:#F3E8FF;color:#7E22CE" };
-        let jd = null, daftarIzin = [], totalIzin = null, sibuk = false;
+        let jd = null, daftarIzin = [], totalIzin = null, sibuk = false, minggu = null;
+        const progCache = {};
+        const NAMA_HARI = ["MINGGU", "SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"];
+        const judulHari = (h) => h.charAt(0) + h.slice(1).toLowerCase();
+        const durasiTeks = (m) => (m >= 60 ? Math.floor(m / 60) + " jam " + (m % 60 ? (m % 60) + " menit" : "") : m + " menit").trim();
+
+        /* Jadwal hari mengajar berikutnya (dipakai saat hari ini sudah selesai / libur / kosong) */
+        async function tampilBesok() {
+          try {
+            if (!minggu) minggu = (await api("/sesi/jadwal-minggu")).data;
+          } catch { return; }
+          if (!minggu.length || !jd) return;
+          const dasar = new Date(jd.tanggal + "T00:00:00Z");
+          for (let i = 1; i <= 7; i++) {
+            const t = new Date(dasar.getTime() + i * 86400000), h = NAMA_HARI[t.getUTCDay()];
+            const isi = minggu.filter((x) => x.hari === h).sort((a, b) => jamKeMenit(a.jamMulai) - jamKeMenit(b.jamMulai));
+            if (!isi.length) continue;
+            const x = isi[0], lb = i === 1 ? "Besok" : judulHari(h);
+            if (document.querySelector("#nx .next-box")) return; // sudah terisi sesi lain saat menunggu respons
+            $("nx").innerHTML = `<div class="next-box biru"><div class="sesi-ic"><span class="ms">event</span></div>
+              <div class="isi"><div class="sesi-label">${jd.data.length || jd.hariLibur ? "Jadwal berikutnya" : "Jadwal mengajar berikutnya"} &middot; ${esc(lb)}</div><div class="sesi-nama">${esc(x.mapel)} &middot; ${esc(x.kelas)}</div><div class="sesi-info">${esc(x.jamMulai)}-${esc(x.jamSelesai)}${x.ruang ? " &middot; " + esc(x.ruang) : ""}${isi.length > 1 ? " &middot; " + isi.length + " sesi hari itu" : ""}</div></div>
+              <a class="btn-absen-sek" style="margin-top:0;background:#1d4ed8" href="jadwal.html"><span class="ms">calendar_month</span>Lihat jadwal</a></div>`;
+            return;
+          }
+        }
+
+        /* Progres sesi aktif: jumlah siswa yang sudah absen + sisa waktu */
+        function isiProgres(sesi) {
+          const el = $("nx-prog"); if (!el) return;
+          const sisa = sesi.berakhirPada ? Math.max(0, Math.ceil((new Date(sesi.berakhirPada) - Date.now()) / 60000)) : null;
+          const p = progCache[sesi.id];
+          const baris = p ? `${p.sudah} dari ${p.total} siswa sudah absen` : "Memuat jumlah siswa...";
+          el.innerHTML = `${baris}${sisa !== null ? " &middot; sisa waktu " + sisa + " menit" : ""}${p && p.total ? `<div class="nx-bar"><i style="width:${Math.round((p.sudah / p.total) * 100)}%"></i></div>` : ""}`;
+        }
+        async function muatProgres(sesi) {
+          try {
+            const dt = await api("/sesi/" + sesi.id);
+            progCache[sesi.id] = { sudah: dt.siswa.length - dt.ringkasan.BELUM, total: dt.siswa.length };
+            isiProgres(sesi);
+          } catch {}
+        }
 
         /* ---------- Jadwal hari ini + sesi berikutnya + izin menunggu (dimuat ulang tiap 30 detik) ---------- */
         async function muat() {
@@ -214,14 +265,15 @@
           const sekarang = new Date(), menitNow = sekarang.getHours() * 60 + sekarang.getMinutes();
           const sAktif = d.find((x) => x.sesi && x.sesi.aktif);
           const nxt = sAktif || d.find((x) => !x.sesi && jamKeMenit(x.jamSelesai) > menitNow);
-          if (jd.hariLibur || !nxt) $("nx").innerHTML = "";
+          if (jd.hariLibur || !nxt) { $("nx").innerHTML = ""; tampilBesok(); }
           else {
             const mulai = jamKeMenit(nxt.jamMulai), sel = mulai - menitNow;
             const label = sAktif ? "Sesi sedang aktif" : sel > 0 ? "Pelajaran berikutnya" : "Sedang berlangsung, sesi belum dibuka";
             const info = sAktif ? "QR sedang tampil di layar." : sel > 0 ? (sel >= 60 ? Math.floor(sel / 60) + " jam " + (sel % 60 ? (sel % 60) + " menit" : "") : sel + " menit") + " lagi" : "Segera buka sesi supaya siswa bisa absen.";
             $("nx").innerHTML = `<div class="next-box ${sAktif || sel <= 0 ? "" : "biru"}"><div class="sesi-ic"><span class="ms">${sAktif ? "qr_code_2" : "schedule"}</span></div>
-              <div class="isi"><div class="sesi-label">${label}</div><div class="sesi-nama">${esc(nxt.mapel.nama)} &middot; ${esc(nxt.kelas.nama)}</div><div class="sesi-info">${esc(nxt.jamMulai)}-${esc(nxt.jamSelesai)}${nxt.ruang ? " &middot; " + esc(nxt.ruang) : ""} &middot; ${info}</div></div>
+              <div class="isi"><div class="sesi-label">${label}</div><div class="sesi-nama">${esc(nxt.mapel.nama)} &middot; ${esc(nxt.kelas.nama)}</div><div class="sesi-info">${esc(nxt.jamMulai)}-${esc(nxt.jamSelesai)}${nxt.ruang ? " &middot; " + esc(nxt.ruang) : ""} &middot; ${info}${sAktif ? '<div id="nx-prog" style="margin-top:6px"></div>' : ""}</div></div>
               ${sAktif ? `<a class="btn-absen-sek" style="margin-top:0" href="sesi.html?sesi=${nxt.sesi.id}"><span class="ms">qr_code_2</span>Kelola sesi</a>` : `<button class="btn-absen-sek" style="margin-top:0" data-buka="${nxt.jadwalId}"><span class="ms">play_circle</span>Buka sesi</button>`}</div>`;
+            if (sAktif) { isiProgres(nxt.sesi); muatProgres(nxt.sesi); }
           }
 
           /* daftar jadwal */
@@ -313,7 +365,23 @@
                 ? sw.map((s) => `<div class="pr-item"><span class="pr-av">${esc(inisial(s.nama))}</span><div class="isi" style="min-width:0"><div class="pr-nm">${esc(s.nama)}</div><div class="pr-sb">${s.kelas ? esc(s.kelas.nama) + " &middot; " : ""}Hadir ${s.persen === null ? "-" : s.persen + "%"} &middot; ${s.terlambat}x terlambat &middot; ${s.alpa}x alpa</div><div class="pr-al">${s.alasan.map((a) => esc(ALASAN[a] || a)).join(" &middot; ")}</div></div></div>`).join("")
                 : '<div class="text-xs text-gray-400 text-center py-4">Tidak ada siswa yang perlu perhatian dalam 30 hari terakhir.</div>'}</div>`;
           }
-          if (!wali.length && !sw.length) $("bt").classList.add("satu"); // tanpa kolom kanan: kolom kiri melebar penuh
+          const ajar = kls.data.filter((k) => !k.wali);
+          if (ajar.length) {
+            const hs = await Promise.all(ajar.map((k) => api("/rekap/kelas?kelasId=" + k.id).catch(() => null)));
+            const ada = hs.filter(Boolean);
+            if (ada.length) {
+              $("aj").style.display = "";
+              $("aj").innerHTML = `<div class="side-box-header"><h3>Kelas yang Saya Ajar</h3><a href="rekap-kelas.html">Rekap</a></div>
+                <div class="text-xs text-gray-400" style="margin:-4px 0 12px">Kehadiran bulan ini, hanya mata pelajaran saya</div>
+                <div class="aj-grid">${ada.map((h) => {
+                  const p = h.ringkasan.persen, amb = h.ambang.kehadiran, ok = p !== null && p >= amb;
+                  return `<div class="aj-row"><div class="aj-top">Kelas ${esc(h.kelas.nama)}<span style="color:${p === null ? "#94a3b8" : ok ? "#15803d" : "#b91c1c"}">${p === null ? "-" : p + "%"}</span></div>
+                    <div class="aj-bar"><i style="width:${p === null ? 0 : p}%;background:${ok ? "#16a34a" : "#ef4444"}"></i></div>
+                    <div class="aj-sb">${p === null ? "Belum ada sesi yang ditutup bulan ini" : h.totalSesi + " sesi" + (ok ? "" : " &middot; di bawah batas " + amb + "%")}</div></div>`;
+                }).join("")}</div>`;
+            }
+          }
+          if (!wali.length && !sw.length && $("aj").style.display === "none") $("bt").classList.add("satu"); // tanpa kolom kanan: kolom kiri melebar penuh
         }
 
         await muat();
