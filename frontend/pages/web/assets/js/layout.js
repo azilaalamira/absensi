@@ -19,7 +19,7 @@
     ],
     GURU: [['Menu', [['guru/beranda.html', 'Beranda', 'home'], ['guru/jadwal.html', 'Jadwal Mengajar', 'calendar_month']]],
       ['Absensi', [['guru/sesi.html', 'Sesi Absensi Mapel', 'qr_code_2'], ['guru/pengajuan.html', 'Izin & Sakit Siswa', 'medical_services']]],
-      ['Monitoring', [['guru/dashboard-kelas.html', 'Dashboard Kelas', 'dashboard'], ['guru/rekap-kelas.html', 'Rekap & Ekspor', 'table_chart']]]],
+      ['Monitoring', [['guru/daftar-siswa.html', 'Daftar Siswa Kelas', 'groups'], ['guru/dashboard-kelas.html', 'Dashboard Kelas', 'dashboard'], ['guru/rekap-kelas.html', 'Rekap & Ekspor', 'table_chart']]]],
     SISWA: [['Menu', [['siswa/beranda.html', 'Beranda', 'home'], ['siswa/jadwal.html', 'Jadwal Pelajaran', 'calendar_month']]],
       ['Absensi', [['siswa/absen.html', 'Jadwal & Absen Mapel', 'how_to_reg'], ['siswa/izin.html', 'Ajukan Izin / Sakit', 'medical_services'], ['siswa/riwayat.html', 'Riwayat', 'history']]]],
     KEPSEK: [['Menu', [['kepsek/beranda.html', 'Beranda', 'home']]],

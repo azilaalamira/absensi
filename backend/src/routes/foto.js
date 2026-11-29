@@ -2,8 +2,9 @@ import { Router } from 'express';
 import multer from 'multer';
 import rateLimit from 'express-rate-limit';
 import { prisma } from '../db.js';
-import { wrap } from '../lib/http.js';
+import { HttpError, wrap } from '../lib/http.js';
 import { auth } from '../middleware/auth.js';
+import { lingkup, bolehKelas } from '../lib/akses.js';
 import { MAKS_FOTO, periksaFoto, simpanFoto, hapusFoto, lokasiFoto, tipeDariNama } from '../lib/foto.js';
 
 /** Foto profil milik sendiri (semua peran). Berkas tidak pernah dilayani publik: frontend mengambilnya dengan token lalu menampilkannya sebagai blob. */
@@ -17,6 +18,18 @@ foto.get('/saya', wrap(async (req, res) => {
   const nama = req.user.foto;
   if (!nama) return res.status(204).end();
   res.set({ 'Content-Type': tipeDariNama(nama), 'Cache-Control': 'private, no-store' });
+  res.sendFile(lokasiFoto(nama), e => { if (e && !res.headersSent) res.status(204).end(); });
+}));
+
+// Foto siswa untuk guru/admin/kepsek (daftar siswa kelas). GURU hanya untuk kelas perwalian/ajarnya. 204 bila siswa belum punya foto.
+foto.get('/siswa/:id', wrap(async (req, res) => {
+  if (!['ADMIN', 'KEPSEK', 'GURU'].includes(req.user.role)) throw new HttpError(403, 'Tidak diizinkan');
+  const id = Number(req.params.id); if (!Number.isInteger(id)) throw new HttpError(400, 'ID tidak valid');
+  const [siswa, a] = await Promise.all([prisma.siswa.findUnique({ where: { id }, include: { user: { select: { foto: true } } } }), lingkup(req.user)]);
+  if (!siswa || (!a.semua && !(siswa.kelasId && bolehKelas(a, siswa.kelasId)))) throw new HttpError(404, 'Siswa tidak ditemukan');
+  const nama = siswa.user?.foto;
+  if (!nama) return res.status(204).end();
+  res.set({ 'Content-Type': tipeDariNama(nama), 'Cache-Control': 'private, max-age=60' });
   res.sendFile(lokasiFoto(nama), e => { if (e && !res.headersSent) res.status(204).end(); });
 }));
 

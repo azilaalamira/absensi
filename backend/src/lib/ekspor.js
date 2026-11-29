@@ -19,7 +19,103 @@ const kepala = (ws, judul, baris) => {
   for (const b of baris) ws.addRow([b]);
   ws.addRow([]);
 };
-const header = (ws, cols) => { const r = ws.addRow(cols); r.font = { bold: true }; r.eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE8EEF4' } }; c.border = { bottom: { style: 'thin' } }; }); ws.views = [{ state: 'frozen', ySplit: r.number }]; };
+const header = (ws, cols) => {
+  const r = ws.addRow(cols);
+
+  r.height = 25;
+  r.font = {
+    bold: true,
+    color: { argb: 'FFFFFFFF' },
+    size: 11
+  };
+  r.alignment = {
+    horizontal: 'center',
+    vertical: 'middle'
+  };
+
+  r.eachCell(c => {
+    c.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FF166534' }
+    };
+
+    c.border = {
+      bottom: { style: 'medium', color: { argb: 'FF14532D' } }
+    };
+  });
+
+  ws.views = [{ state: 'frozen', ySplit: r.number }];
+  ws.autoFilter = {
+    from: { row: r.number, column: 1 },
+    to: { row: r.number, column: cols.length }
+  };
+};
+
+const formatBaris = (ws, mulai, akhir, jumlahKolom) => {
+  for (let i = mulai; i <= akhir; i++) {
+    const r = ws.getRow(i);
+
+    r.height = 21;
+
+    if ((i - mulai) % 2 === 1) {
+      r.eachCell({ includeEmpty: true }, c => {
+        c.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: 'FFF0FDF4' }
+        };
+      });
+    }
+
+    r.eachCell({ includeEmpty: true }, c => {
+      c.alignment = {
+        vertical: 'middle',
+        horizontal: 'center'
+      };
+
+      c.border = {
+        bottom: {
+          style: 'hair',
+          color: { argb: 'FFE2E8F0' }
+        }
+      };
+    });
+  }
+};
+
+const formatPersentase = (ws, kolom, mulai, akhir) => {
+  for (let i = mulai; i <= akhir; i++) {
+    const c = ws.getCell(i, kolom);
+    const nilai = Number(c.value);
+
+    if (!Number.isFinite(nilai)) continue;
+
+    c.font = {
+      bold: true,
+      color: {
+        argb: nilai >= 90 ? 'FF15803D'
+          : nilai >= 75 ? 'FFB45309'
+          : 'FFDC2626'
+      }
+    };
+
+    c.alignment = {
+      horizontal: 'center',
+      vertical: 'middle'
+    };
+
+    c.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: {
+        argb: nilai >= 90 ? 'FFDCFCE7'
+          : nilai >= 75 ? 'FFFEF3C7'
+          : 'FFFEE2E2'
+      }
+    };
+  }
+};
 
 /** Membangun berkas .xlsx. Waktu ditampilkan dalam zona waktu sekolah. Hanya kelas/mapel yang boleh diakses peran (lihat `akses`). */
 export async function buatEkspor({ mode, kelas, periode, mapelId, peng, akses }) {
@@ -37,7 +133,20 @@ export async function buatEkspor({ mode, kelas, periode, mapelId, peng, akses })
     if (mode === 'ringkasan') {
       kepala(ws, `Rekap Kehadiran Kelas ${k.nama}`, [...ket, `Total sesi ditutup: ${hasil.totalSesi}`]);
       header(ws, ['No', 'NIS', 'Nama', 'JK', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa', 'Total Sesi', '% Kehadiran']);
-      hasil.siswa.forEach((s, i) => ws.addRow([i + 1, s.nis, s.nama, s.jk, s.hadir, s.terlambat, s.izin, s.sakit, s.alpa, s.total, s.persen ?? '']));
+const barisAwal = ws.rowCount + 1;
+
+hasil.siswa.forEach((s, i) => {
+  ws.addRow([
+    i + 1, s.nis, s.nama, s.jk,
+    s.hadir, s.terlambat, s.izin,
+    s.sakit, s.alpa, s.total, s.persen ?? ''
+  ]);
+});
+
+const barisAkhir = ws.rowCount;
+
+formatBaris(ws, barisAwal, barisAkhir, 11);
+formatPersentase(ws, 11, barisAwal, barisAkhir);
       const t = hasil.ringkasan; ws.addRow(['', '', 'Total', '', t.hadir, t.terlambat, t.izin, t.sakit, t.alpa, t.total, t.persen ?? '']).font = { bold: true };
       ws.columns = [6, 14, 30, 6, 9, 11, 7, 8, 7, 11, 14].map(width => ({ width }));
     } else if (mode === 'harian') {

@@ -53,12 +53,12 @@ function mulaiRekap() {
     <span class="ms">download</span><b>Ekspor Excel</b>
   </div>
 
-  <label class="text-sm font-semibold" style="flex:1 1 200px">
+<label class="text-sm font-semibold" style="flex:1 1 200px">
     Isi ekspor
-    <select id="em" class="inp mt-1" style="width:100%">
-      <option value="ringkasan">Ringkasan per siswa</option>
-    </select>
-  </label>
+    <div class="inp mt-1" style="width:100%; padding:10px 12px;">
+      Ringkasan per siswa
+    </div>
+</label>
 
   <label class="text-sm font-semibold" style="flex:1 1 200px">
     Cakupan
