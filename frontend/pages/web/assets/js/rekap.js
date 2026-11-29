@@ -34,14 +34,16 @@ function mulaiRekap() {
   const bolehKoreksi = user.role !== 'KEPSEK', $ = s => root.querySelector(s);
   const params = new URLSearchParams(location.search);
   const bulanIni = new Date().toLocaleDateString('sv-SE').slice(0, 7), hariIni = new Date().toLocaleDateString('sv-SE');
-  let zona = '', harian = null, kelas = [], hasil = null, urut = 'nama', cari = '', hanyaPerhatian = false, halaman = 1, semua = false, periodeSebelum = null, siswaAwal = params.get('siswa'), seq = 0;
+  let zona = '', harian = null, kelas = [], hasil = null, urut = 'nama', cari = '', hanyaPerhatian = false, halaman = 1, semua = false, periodeSebelum = null, siswaAwal = params.get('siswa'), seq = 0, fotoCache = new Map();
 
-  document.head.insertAdjacentHTML('beforeend', '<style>.rk-top{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:start}.rk-fg{display:flex;flex-wrap:wrap;gap:12px}.rk-fg>*{min-width:0}.rk-fg .inp{width:100%}.pk-tetap{table-layout:fixed}.pk-tetap td:first-child,.pk-tetap th:first-child{width:200px;min-width:200px}.pk-bad td:first-child{box-shadow:inset 4px 0 0 #EF4444}.pk-bad td{background:#FFFBFB}.rk-h{display:flex;align-items:center;gap:8px;font-size:15px;color:#1f2937}.rk-h .ms{color:#15803d;font-size:20px}.rk-ss{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.rk-sc{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:16px;padding:14px 16px;border:1px solid #e2e8f0;border-bottom:4px solid var(--w);box-shadow:0 2px 10px -4px rgba(15,23,42,.1)}.rk-sc .lb{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#475569}.rk-sc .n{font-size:28px;font-weight:800;line-height:1.15;color:#0f172a}.rk-sc .ik{flex:none;width:40px;height:40px;border-radius:12px;background:var(--w);color:#fff;display:grid;place-items:center}.rk-sc .ik .ms{font-size:22px}.rk-nol{color:#cbd5e1}.rk-bar{height:5px;border-radius:99px;background:#e2e8f0;margin-top:5px;width:64px;overflow:hidden}.rk-bar>i{display:block;height:100%;border-radius:99px}@media(min-width:1100px){#rv.card,#hv .card:has(.pk-tetap){overflow:visible}#rv thead th,.pk-tetap thead th{position:sticky;top:0;z-index:6;box-shadow:inset 0 -1px 0 #E2E8F0}.pk-tetap thead th{background:#fff;border-bottom:0}#rv thead th{background:#F0FDF4}#rv thead th:first-child,.pk-tetap thead th:first-child{border-top-left-radius:18px}#rv thead th:last-child,.pk-tetap thead th:last-child{border-top-right-radius:18px}}.rk-lg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:9px 14px;margin-bottom:12px;font-size:12px;color:#475569}.rk-lg:empty{display:none}.rk-lgi{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;color:#1E293B;font-weight:600}.rk-lgt{color:#64748B}.rk-pg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.rk-pg:empty{display:none}.rk-pg .nm{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rk-pg .btn{min-width:38px;justify-content:center;padding:6px 10px}.rk-pg .gap{color:#94a3b8;padding:0 2px}.rk-tb{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}</style>');
+  document.head.insertAdjacentHTML('beforeend', `<style>.rk-top{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:start}.rk-fg{display:flex;flex-wrap:wrap;gap:12px}.rk-fg>*{min-width:0}.rk-fg .inp{width:100%}.pk-tetap{table-layout:fixed}.pk-tetap td:first-child,.pk-tetap th:first-child{width:200px;min-width:200px}.pk-bad td:first-child{box-shadow:inset 4px 0 0 #EF4444}.pk-bad td{background:#FFFBFB}.rk-h{display:flex;align-items:center;gap:8px;font-size:15px;color:#1f2937}.rk-h .ms{color:#15803d;font-size:20px}.rk-ss{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.rk-sc{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:16px;padding:14px 16px;border:1px solid #e2e8f0;border-bottom:4px solid var(--w);box-shadow:0 2px 10px -4px rgba(15,23,42,.1)}.rk-sc .lb{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#475569}.rk-sc .n{font-size:28px;font-weight:800;line-height:1.15;color:#0f172a}.rk-sc .ik{flex:none;width:40px;height:40px;border-radius:12px;background:var(--w);color:#fff;display:grid;place-items:center}.rk-sc .ik .ms{font-size:22px}.rk-nol{color:#cbd5e1}.rk-bar{height:5px;border-radius:99px;background:#e2e8f0;margin-top:5px;width:64px;overflow:hidden}.rk-bar>i{display:block;height:100%;border-radius:99px}@media(min-width:1100px){#rv.card,#hv .card:has(.pk-tetap){overflow:visible}#rv thead th,.pk-tetap thead th{position:sticky;top:0;z-index:6;box-shadow:inset 0 -1px 0 #E2E8F0}.pk-tetap thead th{background:#fff;border-bottom:0}#rv thead th{background:#F0FDF4}#rv thead th:first-child,.pk-tetap thead th:first-child{border-top-left-radius:18px}#rv thead th:last-child,.pk-tetap thead th:last-child{border-top-right-radius:18px}}.rk-lg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:9px 14px;margin-bottom:12px;font-size:12px;color:#475569}.rk-lg:empty{display:none}.rk-lgi{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;color:#1E293B;font-weight:600}.rk-lgt{color:#64748B}.rk-pg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.rk-pg:empty{display:none}.rk-pg .nm{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rk-pg .btn{min-width:38px;justify-content:center;padding:6px 10px}.rk-pg .gap{color:#94a3b8;padding:0 2px}.rk-tb{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}.rk-siswa{display:flex;align-items:center;gap:10px;min-width:170px}.rk-avatar{width:34px;height:34px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#DCFCE7;color:#166534;font-size:11px;font-weight:800;background-size:cover;background-position:center;border:1px solid #D1FAE5}.rk-avatar.has-photo{background-color:#F1F5F9}.rk-siswa-info{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.rk-siswa-info small{font-size:11px;color:#64748B}
+    @media print{body *{visibility:hidden!important}#rv,#rv *{visibility:visible!important}#rv{position:absolute!important;left:0!important;top:0!important;width:100%!important;max-height:none!important;overflow:visible!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}#rv table{width:100%!important;border-collapse:collapse!important}#rv th,#rv td{border:1px solid #CBD5E1!important;color:#111827!important;padding:7px!important;font-size:10pt!important}#rv thead th{position:static!important;background:#F1F5F9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}#rv .rk-avatar{print-color-adjust:exact;-webkit-print-color-adjust:exact}#rv tr{break-inside:avoid;page-break-inside:avoid}@page{size:landscape;margin:12mm}}
+    </style>`);
   root.innerHTML = `
     <div class="rk-top">
       <div class="card p-4 grid gap-3">
         <div class="flex items-center justify-between gap-3 flex-wrap"><div class="rk-h"><span class="ms">tune</span><b>Tampilan rekap</b></div>
-          <button type="button" class="btn btn-p" id="ekb" style="padding:9px 18px"><span class="ms">download</span>Ekspor Excel</button></div>
+          <div class="flex gap-2">${user.role === 'KEPSEK' ? '<button type="button" class="btn" id="cetak-rekap" style="padding:9px 14px"><span class="ms">print</span>Cetak</button>' : ''}<button type="button" class="btn btn-p" id="ekb" style="padding:9px 18px"><span class="ms">download</span>Ekspor Excel</button></div></div>
         <div class="rk-fg">
           <label class="text-sm font-semibold" style="flex:1.3 1 180px">Kelas<select id="kf" class="inp mt-1"></select></label>
           <label class="text-sm font-semibold" style="flex:1 1 150px">Mata pelajaran<select id="mf" class="inp mt-1"><option value="">Semua mapel</option></select></label>
@@ -117,14 +119,33 @@ function mulaiRekap() {
     const kunci = { nama: (x, y) => x.nama.localeCompare(y.nama, 'id'), persen: (x, y) => (x.persen ?? 101) - (y.persen ?? 101), alpa: (x, y) => y.alpa - x.alpa, terlambat: (x, y) => y.terlambat - x.terlambat }[urut];
     baris = [...baris].sort(kunci);
     const modeHari = $('#tm').value === 'hari', tampil = modeHari ? baris : potong(baris);
-    $('#tb').innerHTML = baris.length ? tampil.map(x => `<tr class="cursor-pointer" data-s="${x.id}"><td><b>${esc(x.nama)}</b>${x.aktif ? '' : ' <span class="st">nonaktif</span>'}<br><span class="text-xs text-gray-500">${esc(x.nis)}</span></td>
+    $('#tb').innerHTML = baris.length ? tampil.map(x => `<tr class="cursor-pointer" data-s="${x.id}"><td><div class="rk-siswa"><span class="rk-avatar" data-foto-siswa="${x.id}" aria-hidden="true">${esc(String(x.nama || '?').trim().split(/\\s+/).slice(0,2).map(v => v[0] || '').join('').toUpperCase())}</span><span class="rk-siswa-info"><b>${esc(x.nama)}</b>${x.aktif ? '' : ' <span class="st">nonaktif</span>'}<small>${esc(x.nis)}</small></span></div></td>
       <td>${ang(x.hadir, '#15803D')}</td><td>${ang(x.terlambat, '#C2410C')}</td><td>${ang(x.izin, '#1D4ED8')}</td><td>${ang(x.sakit, '#6D28D9')}</td><td>${ang(x.alpa, '#B91C1C')}</td>
       <td>${x.persen === null ? '<span class="rk-nol">-</span>' : `<b style="color:${x.persen < a.kehadiran ? '#B91C1C' : '#15803D'}">${x.persen}%</b><div class="rk-bar"><i style="width:${x.persen}%;background:${x.persen < a.kehadiran ? '#EF4444' : '#16A34A'}"></i></div>`}</td>
       <td>${x.perhatian.map(p => `<span class="st st-ALPA" style="margin:1px">${esc(alasanRingkas(p, x, a))}</span>`).join('') || '<span class="text-gray-300">-</span>'}</td></tr>`).join('')
       : '<tr><td colspan="8" class="text-center text-gray-400 py-10">Tidak ada siswa yang cocok.</td></tr>';
+    // Foto dilayani endpoint berizin; 204 berarti belum ada foto dan inisial tetap ditampilkan.
+    if (user.role === 'KEPSEK') muatFotoSiswa(tampil);
     $('#jm').textContent = `${baris.length} dari ${r.siswa.length} siswa. Klik baris untuk melihat riwayat per sesi.`;
     gambarHari(baris);
   }
+  async function muatFotoSiswa(daftar) {
+    for (const siswa of daftar) {
+      const el = root.querySelector(`[data-foto-siswa="${siswa.id}"]`);
+      if (!el || fotoCache.has(siswa.id)) continue;
+      fotoCache.set(siswa.id, null);
+      try {
+        const token = localStorage.getItem('token');
+        const res = await fetch(API + `/foto/siswa/${siswa.id}`, { headers: token ? { Authorization: 'Bearer ' + token } : {} });
+        if (res.status === 204 || !res.ok) continue;
+        const url = URL.createObjectURL(await res.blob());
+        fotoCache.set(siswa.id, url);
+        const target = root.querySelector(`[data-foto-siswa="${siswa.id}"]`);
+        if (target) { target.textContent = ''; target.style.backgroundImage = `url("${url}")`; target.classList.add('has-photo'); }
+      } catch (_) { /* Inisial menjadi fallback bila foto gagal dimuat. */ }
+    }
+  }
+
   function gambarHari(baris) {
     const mode = $('#tm').value === 'hari';
     if (mode) $('#pg').innerHTML = '';
@@ -242,6 +263,11 @@ function mulaiRekap() {
   $('#pm').onchange = () => { periodeSebelum = null; halaman = 1; tampilMode(); muat(); };
   for (const id of ['#kf', '#mf', '#bl', '#dr', '#sp', '#ta']) $(id).onchange = () => { halaman = 1; muat(); };
   $('#ekb').onclick = bukaEkspor;
+  if ($('#cetak-rekap')) $('#cetak-rekap').onclick = () => {
+    if (!hasil) { toast('Belum ada data rekap untuk dicetak'); return; }
+    if ($('#tm').value === 'hari') { toast('Pilih tampilan Ringkasan angka untuk mencetak tabel rekap'); return; }
+    window.print();
+  };
   $('#pg').onclick = e => {
     if (e.target.closest('[data-semua]')) { semua = !semua; halaman = 1; if (hasil) gambar(); return; }
     const b = e.target.closest('button[data-h]'); if (!b || b.disabled) return;
