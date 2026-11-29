@@ -6,6 +6,8 @@ const LABEL_PERHATIAN = {
   SERING_TERLAMBAT: a => `Terlambat ${a.terlambat}x atau lebih`,
   ALPA_BERULANG: a => `Alpa ${a.alpa}x atau lebih`,
 };
+/* Alasan perlu perhatian ditulis dengan angka siswa itu sendiri (bukan ambangnya), mis. "Alpa 20x". */
+const alasanRingkas = (p, x, a) => (p === 'PERSEN_RENDAH' ? `Di bawah ${a.kehadiran}%` : p === 'SERING_TERLAMBAT' ? `Terlambat ${x.terlambat}\u00d7` : p === 'ALPA_BERULANG' ? `Alpa ${x.alpa}\u00d7` : p);
 const persenRekap = p => (p === null || p === undefined ? '-' : p + '%');
 /* Jumlah siswa per halaman pada tabel rekap (kelas yang lebih kecil dari ini tidak menampilkan nomor halaman). */
 const PER_HALAMAN = 20;
@@ -19,7 +21,8 @@ const KT_HURUF = { HADIR: 'H', TERLAMBAT: 'T', IZIN: 'I', SAKIT: 'S', ALPA: 'A' 
     + '.pk-tbl{width:100%;border-collapse:collapse}.pk-tbl th{font-size:12px;color:#64748B;font-weight:700;padding:10px 6px;border-bottom:1px solid #E2E8F0;text-align:center}.pk-tbl th b{display:block;font-size:16px;color:#0F172A}.pk-tbl td{padding:10px 6px;border-bottom:1px solid #F1F5F9;text-align:center;vertical-align:top}.pk-tbl td:first-child,.pk-tbl th:first-child{text-align:left;padding-left:14px;min-width:170px}.pk-tbl tr[data-s]:hover td{background:#F8FAFC}.pk-cat{display:block;font-size:11px;font-weight:700;margin-top:2px}.pil{display:inline-flex;align-items:center;gap:6px;border:1px solid #E2E8F0;border-radius:999px;padding:2px 12px 2px 4px;margin:3px 6px 3px 0;font-size:13px;color:#334155}</style>'); })();
 const kotakStatus = s => `<span class="kt kt-${s.status}" title="${esc(s.jam)} ${esc(s.mapel)} (${esc(s.guru)}): ${esc(STATUS_LABEL[s.status] || s.status)}${s.waktuAbsen ? ', absen ' + esc(s.waktuAbsen) : ''}${s.catatan ? ' - ' + esc(s.catatan) : ''}">${KT_HURUF[s.status] || '?'}</span>`;
 const ringkasHari = r => [['H', r.hadir], ['T', r.terlambat], ['I', r.izin], ['S', r.sakit], ['A', r.alpa]].filter(x => x[1]).map(x => x[0] + x[1]).join(' ') || '-';
-const LEGENDA = '<span class="kt kt-HADIR" style="width:18px;height:18px;font-size:10px">H</span> Hadir &nbsp; <span class="kt kt-TERLAMBAT" style="width:18px;height:18px;font-size:10px">T</span> Terlambat (hanya mapel pertama hari itu) &nbsp; <span class="kt kt-IZIN" style="width:18px;height:18px;font-size:10px">I</span> Izin &nbsp; <span class="kt kt-SAKIT" style="width:18px;height:18px;font-size:10px">S</span> Sakit &nbsp; <span class="kt kt-ALPA" style="width:18px;height:18px;font-size:10px">A</span> Alpa / bolos (tidak absen di mapel itu). Satu kotak = satu mapel, urut sesuai jam pelajaran. Arahkan kursor ke kotak untuk melihat mapel dan jam absen.';
+const KT_LG = (k, h, t) => `<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap"><span class="kt kt-${k}" style="width:18px;height:18px;font-size:10px;margin:0">${h}</span>${t}</span>`;
+const LEGENDA = `<span class="rk-lgi">${KT_LG('HADIR', 'H', 'Hadir')}${KT_LG('TERLAMBAT', 'T', 'Terlambat (hanya mapel pertama hari itu)')}${KT_LG('IZIN', 'I', 'Izin')}${KT_LG('SAKIT', 'S', 'Sakit')}${KT_LG('ALPA', 'A', 'Alpa / bolos')}</span><span class="rk-lgt">1 kotak = 1 mapel, urut jam pelajaran. Arahkan kursor ke kotak untuk melihat mapel dan jam absen.</span>`;
 const tambahHr = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const seninDari = s => tambahHr(s, -((new Date(s + 'T00:00:00Z').getUTCDay() + 6) % 7));
 const NAMA_HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], NAMA_BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -33,11 +36,12 @@ function mulaiRekap() {
   const bulanIni = new Date().toLocaleDateString('sv-SE').slice(0, 7), hariIni = new Date().toLocaleDateString('sv-SE');
   let zona = '', harian = null, kelas = [], hasil = null, urut = 'nama', cari = '', hanyaPerhatian = false, halaman = 1, semua = false, periodeSebelum = null, siswaAwal = params.get('siswa'), seq = 0;
 
-  document.head.insertAdjacentHTML('beforeend', '<style>.rk-top{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:start}.rk-fg{display:flex;flex-wrap:wrap;gap:12px}.rk-fg>*{min-width:0}.rk-fg .inp{width:100%}.pk-tetap{table-layout:fixed}.pk-tetap td:first-child,.pk-tetap th:first-child{width:200px;min-width:200px}.pk-bad td:first-child{box-shadow:inset 4px 0 0 #EF4444}.pk-bad td{background:#FFFBFB}.rk-h{display:flex;align-items:center;gap:8px;font-size:15px;color:#1f2937}.rk-h .ms{color:#15803d;font-size:20px}.rk-ss{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.rk-sc{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:16px;padding:14px 16px;border:1px solid #e2e8f0;border-bottom:4px solid var(--w);box-shadow:0 2px 10px -4px rgba(15,23,42,.1)}.rk-sc .lb{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#475569}.rk-sc .n{font-size:28px;font-weight:800;line-height:1.15;color:#0f172a}.rk-sc .ik{flex:none;width:40px;height:40px;border-radius:12px;background:var(--w);color:#fff;display:grid;place-items:center}.rk-sc .ik .ms{font-size:22px}.rk-nol{color:#cbd5e1}.rk-bar{height:5px;border-radius:99px;background:#e2e8f0;margin-top:5px;width:64px;overflow:hidden}.rk-bar>i{display:block;height:100%;border-radius:99px}@media(min-width:1100px){#rv.card,#hv .card:has(.pk-tetap){overflow:visible}#rv thead th,.pk-tetap thead th{position:sticky;top:0;z-index:6;box-shadow:inset 0 -1px 0 #E2E8F0}.pk-tetap thead th{background:#fff;border-bottom:0}#rv thead th{background:#F0FDF4}#rv thead th:first-child,.pk-tetap thead th:first-child{border-top-left-radius:18px}#rv thead th:last-child,.pk-tetap thead th:last-child{border-top-right-radius:18px}}.rk-pg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.rk-pg:empty{display:none}.rk-pg .nm{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rk-pg .btn{min-width:38px;justify-content:center;padding:6px 10px}.rk-pg .gap{color:#94a3b8;padding:0 2px}.rk-tb{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>.rk-top{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:start}.rk-fg{display:flex;flex-wrap:wrap;gap:12px}.rk-fg>*{min-width:0}.rk-fg .inp{width:100%}.pk-tetap{table-layout:fixed}.pk-tetap td:first-child,.pk-tetap th:first-child{width:200px;min-width:200px}.pk-bad td:first-child{box-shadow:inset 4px 0 0 #EF4444}.pk-bad td{background:#FFFBFB}.rk-h{display:flex;align-items:center;gap:8px;font-size:15px;color:#1f2937}.rk-h .ms{color:#15803d;font-size:20px}.rk-ss{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.rk-sc{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:16px;padding:14px 16px;border:1px solid #e2e8f0;border-bottom:4px solid var(--w);box-shadow:0 2px 10px -4px rgba(15,23,42,.1)}.rk-sc .lb{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#475569}.rk-sc .n{font-size:28px;font-weight:800;line-height:1.15;color:#0f172a}.rk-sc .ik{flex:none;width:40px;height:40px;border-radius:12px;background:var(--w);color:#fff;display:grid;place-items:center}.rk-sc .ik .ms{font-size:22px}.rk-nol{color:#cbd5e1}.rk-bar{height:5px;border-radius:99px;background:#e2e8f0;margin-top:5px;width:64px;overflow:hidden}.rk-bar>i{display:block;height:100%;border-radius:99px}@media(min-width:1100px){#rv.card,#hv .card:has(.pk-tetap){overflow:visible}#rv thead th,.pk-tetap thead th{position:sticky;top:0;z-index:6;box-shadow:inset 0 -1px 0 #E2E8F0}.pk-tetap thead th{background:#fff;border-bottom:0}#rv thead th{background:#F0FDF4}#rv thead th:first-child,.pk-tetap thead th:first-child{border-top-left-radius:18px}#rv thead th:last-child,.pk-tetap thead th:last-child{border-top-right-radius:18px}}.rk-lg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:9px 14px;margin-bottom:12px;font-size:12px;color:#475569}.rk-lg:empty{display:none}.rk-lgi{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;color:#1E293B;font-weight:600}.rk-lgt{color:#64748B}.rk-pg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.rk-pg:empty{display:none}.rk-pg .nm{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rk-pg .btn{min-width:38px;justify-content:center;padding:6px 10px}.rk-pg .gap{color:#94a3b8;padding:0 2px}.rk-tb{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}</style>');
   root.innerHTML = `
     <div class="rk-top">
       <div class="card p-4 grid gap-3">
-        <div class="rk-h"><span class="ms">tune</span><b>Tampilan rekap</b></div>
+        <div class="flex items-center justify-between gap-3 flex-wrap"><div class="rk-h"><span class="ms">tune</span><b>Tampilan rekap</b></div>
+          <button type="button" class="btn btn-p" id="ekb" style="padding:9px 18px"><span class="ms">download</span>Ekspor Excel</button></div>
         <div class="rk-fg">
           <label class="text-sm font-semibold" style="flex:1.3 1 180px">Kelas<select id="kf" class="inp mt-1"></select></label>
           <label class="text-sm font-semibold" style="flex:1 1 150px">Mata pelajaran<select id="mf" class="inp mt-1"><option value="">Semua mapel</option></select></label>
@@ -48,30 +52,6 @@ function mulaiRekap() {
           <label class="text-sm font-semibold hidden" id="p-semester" style="flex:1.2 1 170px">Semester<select id="ta" class="inp mt-1"></select></label>
         </div>
       </div>
-<div class="card p-4" style="border:1.5px solid #86efac;background:#f7fef9;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px">
-  <div class="rk-h" style="align-self:center;margin-right:8px">
-    <span class="ms">download</span><b>Ekspor Excel</b>
-  </div>
-
-<label class="text-sm font-semibold" style="flex:1 1 200px">
-    Isi ekspor
-    <div class="inp mt-1" style="width:100%; padding:10px 12px;">
-      Ringkasan per siswa
-    </div>
-</label>
-
-  <label class="text-sm font-semibold" style="flex:1 1 200px">
-    Cakupan
-    <select id="ec" class="inp mt-1" style="width:100%">
-      <option value="kelas">Kelas ini saja</option>
-      <option value="semua">Semua kelas yang saya ajar</option>
-    </select>
-  </label>
-
-  <button type="button" class="btn btn-p" id="ek" style="flex:0 0 auto;justify-content:center;padding:11px 22px;font-size:15px">
-    <span class="ms">download</span>Ekspor Excel
-  </button>
-</div>
     </div>
     <div id="kosong" class="hidden card p-6 text-center text-gray-500"></div>
     <div id="isi" class="hidden">
@@ -83,7 +63,7 @@ function mulaiRekap() {
         <select id="ur" class="inp" style="width:210px;max-width:100%" aria-label="Urutkan"><option value="nama">Urut nama</option><option value="persen">Kehadiran terendah</option><option value="alpa">Alpa terbanyak</option><option value="terlambat">Terlambat terbanyak</option></select>
         <button type="button" class="btn" id="hp" aria-pressed="false"><span class="ms">warning</span><span id="hpt">Perlu perhatian</span></button>
       </div>
-      <div id="hv" class="hidden"><div class="flex flex-wrap items-center gap-2 mb-3"><button type="button" class="btn" id="pk-"><span class="ms">chevron_left</span>Minggu lalu</button><b id="pk-l" class="px-2"></b><button type="button" class="btn" id="pk+">Minggu depan<span class="ms">chevron_right</span></button><button type="button" class="btn" id="pk0">Minggu ini</button><span class="text-xs text-gray-500" style="margin-left:auto;max-width:430px;text-align:right">Tiap kotak = satu mata pelajaran hari itu, urut sesuai jam pelajaran. Arahkan kursor ke kotak untuk melihat nama mapel dan jamnya.</span></div><div class="card overflow-x-auto"><table class="pk-tbl"><thead id="hh"></thead><tbody id="hb"></tbody></table></div><p class="text-xs text-gray-500 mt-2" id="hl"></p></div>
+      <div id="hv" class="hidden"><div class="flex flex-wrap items-center gap-2 mb-3"><button type="button" class="btn" id="pk-"><span class="ms">chevron_left</span>Minggu lalu</button><b id="pk-l" class="px-2"></b><button type="button" class="btn" id="pk+">Minggu depan<span class="ms">chevron_right</span></button><button type="button" class="btn" id="pk0">Minggu ini</button></div><div class="rk-lg" id="hl"></div><div class="card overflow-x-auto"><table class="pk-tbl"><thead id="hh"></thead><tbody id="hb"></tbody></table></div></div>
       <div id="rv" class="card overflow-x-auto"><table class="tbl"><thead><tr><th>Siswa</th><th>Hadir</th><th>Terlambat</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Kehadiran</th><th>Perhatian</th></tr></thead><tbody id="tb"></tbody></table></div>
       <p id="jm" class="text-xs text-gray-500 mt-2"></p>
       <div id="pg" class="rk-pg"></div>
@@ -140,7 +120,7 @@ function mulaiRekap() {
     $('#tb').innerHTML = baris.length ? tampil.map(x => `<tr class="cursor-pointer" data-s="${x.id}"><td><b>${esc(x.nama)}</b>${x.aktif ? '' : ' <span class="st">nonaktif</span>'}<br><span class="text-xs text-gray-500">${esc(x.nis)}</span></td>
       <td>${ang(x.hadir, '#15803D')}</td><td>${ang(x.terlambat, '#C2410C')}</td><td>${ang(x.izin, '#1D4ED8')}</td><td>${ang(x.sakit, '#6D28D9')}</td><td>${ang(x.alpa, '#B91C1C')}</td>
       <td>${x.persen === null ? '<span class="rk-nol">-</span>' : `<b style="color:${x.persen < a.kehadiran ? '#B91C1C' : '#15803D'}">${x.persen}%</b><div class="rk-bar"><i style="width:${x.persen}%;background:${x.persen < a.kehadiran ? '#EF4444' : '#16A34A'}"></i></div>`}</td>
-      <td>${x.perhatian.map(p => `<span class="st st-ALPA" style="margin:1px">${esc((LABEL_PERHATIAN[p] || (() => p))(a))}</span>`).join('') || '<span class="text-gray-300">-</span>'}</td></tr>`).join('')
+      <td>${x.perhatian.map(p => `<span class="st st-ALPA" style="margin:1px">${esc(alasanRingkas(p, x, a))}</span>`).join('') || '<span class="text-gray-300">-</span>'}</td></tr>`).join('')
       : '<tr><td colspan="8" class="text-center text-gray-400 py-10">Tidak ada siswa yang cocok.</td></tr>';
     $('#jm').textContent = `${baris.length} dari ${r.siswa.length} siswa. Klik baris untuk melihat riwayat per sesi.`;
     gambarHari(baris);
@@ -171,7 +151,7 @@ function mulaiRekap() {
         const cat = !hadirAda && r.alpa === n ? ['Tidak masuk', '#B91C1C'] : h.bolos ? [`Bolos ${h.bolos} mapel`, '#B91C1C'] : r.terlambat ? ['Terlambat', '#B45309'] : r.sakit === n ? ['Sakit', '#6D28D9'] : r.izin === n ? ['Izin', '#1D4ED8'] : null;
         return `<td>${h.sesi.map(kotakStatus).join('')}${cat ? `<span class="pk-cat" style="color:${cat[1]}">${cat[0]}</span>` : ''}</td>`; }).join('')}</tr>`).join('')
       : `<tr><td colspan="9" style="text-align:center;padding:40px 10px" class="text-gray-400">Tidak ada siswa yang cocok.</td></tr>`;
-    $('#hl').innerHTML = LEGENDA + (harian.hanyaMapelSaya ? ' Hanya mapel Anda yang ditampilkan.' : '') + ' Klik baris untuk detail siswa.';
+    $('#hl').innerHTML = LEGENDA + (harian.hanyaMapelSaya ? '<span class="rk-lgt">Hanya mapel Anda yang ditampilkan.</span>' : '') + '<span class="rk-lgt">Klik baris untuk detail siswa.</span>';
   }
 
   async function muat() {
@@ -200,7 +180,7 @@ function mulaiRekap() {
       <div class="flex flex-wrap gap-2">${[['HADIR', s.hadir], ['TERLAMBAT', s.terlambat], ['IZIN', s.izin], ['SAKIT', s.sakit], ['ALPA', s.alpa]].map(([k, n]) => `<div class="cnt st st-${k}">${n}<small>${esc(STATUS_LABEL[k])}</small></div>`).join('')}
         <div class="cnt st" style="background:#fff;border:1px solid #E2E8F0;color:#1F2937">${persenRekap(s.persen)}<small>Kehadiran</small></div></div>
       <div class="flex gap-2"><button type="button" class="btn ${hari ? '' : 'btn-p'}" data-v="sesi">Riwayat per sesi</button><button type="button" class="btn ${hari ? 'btn-p' : ''}" data-v="hari">Per hari</button></div>
-      ${hari ? '<div id="hv2" class="overflow-y-auto text-sm" style="max-height:48vh"><p class="text-gray-400 py-8 text-center">Memuat...</p></div><p class="text-xs text-gray-500">' + LEGENDA + '</p>' : `<div class="overflow-x-auto" style="max-height:48vh"><table class="tbl"><thead><tr><th>Tanggal</th><th>Mata pelajaran</th><th>Status</th><th>Absen</th><th>Sumber / catatan</th>${bolehKoreksi ? '<th></th>' : ''}</tr></thead><tbody>
+      ${hari ? '<div id="hv2" class="overflow-y-auto text-sm" style="max-height:48vh"><p class="text-gray-400 py-8 text-center">Memuat...</p></div><div class="rk-lg" style="margin:0">' + LEGENDA + '</div>' : `<div class="overflow-x-auto" style="max-height:48vh"><table class="tbl"><thead><tr><th>Tanggal</th><th>Mata pelajaran</th><th>Status</th><th>Absen</th><th>Sumber / catatan</th>${bolehKoreksi ? '<th></th>' : ''}</tr></thead><tbody>
       ${r.riwayat.map(k => `<tr><td class="whitespace-nowrap">${fmtTanggal(k.tanggal)}<br><span class="text-xs text-gray-400">${esc(k.jamMulai)}</span></td><td>${esc(k.mapel)}<br><span class="text-xs text-gray-500">${esc(k.guru)}</span></td>
         <td>${lencana(k.status)}</td><td>${k.waktuAbsen ? jam(k.waktuAbsen) : '-'}</td><td class="text-xs text-gray-500">${esc(SUMBER_LABEL[k.sumber] || '')}${k.catatan ? '<br>' + esc(k.catatan) : ''}</td>
         ${bolehKoreksi ? `<td><button type="button" class="btn" data-k="${k.sesiId}" data-st="${esc(k.status)}" data-mp="${esc(k.mapel)}" title="Koreksi status"><span class="ms">edit</span></button></td>` : ''}</tr>`).join('')
@@ -234,42 +214,34 @@ function mulaiRekap() {
     } catch (e) { el.innerHTML = `<p class="text-red-600 py-8 text-center">${esc(errText(e))}</p>`; }
   }
 
-async function ekspor() {
-  const per = qPeriode();
-  if (!per) return;
-
-  const semua = $('#ec').value === 'semua',
-    kid = $('#kf').value,
-    mid = $('#mf').value,
-    mode = 'ringkasan';
-
-  if (!semua && !kid) {
-    toast('Pilih kelas terlebih dulu');
-    return;
+  /* ---------- Ekspor ---------- */
+  function bukaEkspor() {
+    const kls = $('#kf').selectedOptions[0]?.textContent || '';
+    const dlg = dialogBaru(`<div class="p-6 grid gap-4" style="grid-template-columns:minmax(0,1fr)"><div><h2 class="text-lg font-extrabold flex items-center gap-2"><span class="ms" style="color:#15803D">download</span>Ekspor Excel</h2>
+      <p class="text-sm text-gray-500 mt-1">Mengikuti periode dan mata pelajaran yang sedang dipilih di halaman ini.</p></div>
+      <label class="text-sm font-semibold">Isi ekspor<select id="xm" class="inp mt-1" style="width:100%"><option value="ringkasan">Ringkasan per siswa</option><option value="harian">Kolom per tanggal</option><option value="detail">Detail per sesi</option></select></label>
+      <label class="text-sm font-semibold">Cakupan<select id="xc" class="inp mt-1" style="width:100%"><option value="kelas">Kelas ini saja (${esc(kls)})</option><option value="semua">Semua kelas yang boleh saya lihat</option></select></label>
+      <div class="flex justify-end gap-2"><button type="button" class="btn" data-x>Batal</button><button type="button" class="btn btn-p" id="xk"><span class="ms">download</span>Unduh Excel</button></div></div>`, 480);
+    dlg.querySelector('[data-x]').onclick = () => dlg.close();
+    dlg.querySelector('#xk').onclick = () => ekspor(dlg.querySelector('#xm').value, dlg.querySelector('#xc').value === 'semua', dlg.querySelector('#xk'), dlg);
   }
-
-  const b = $('#ek');
-  b.disabled = true;
-
-  try {
-    const blob = await apiBlob(`/rekap/ekspor?mode=${mode}${semua ? '' : '&kelasId=' + kid}${mid ? '&mapelId=' + mid : ''}&${per}`);
-
-    const kls = semua ? 'semua-kelas' : bersihNama($('#kf').selectedOptions[0].textContent);
-
-    unduhBlob(blob, `rekap-${mode}-${kls}-${labelPeriode()}.xlsx`);
-    toast('Berkas Excel diunduh');
-  } catch (e) {
-    toast(errText(e));
-  } finally {
-    b.disabled = false;
+  async function ekspor(mode, semua, b, dlg) {
+    const per = qPeriode(); if (!per) return;
+    const kid = $('#kf').value, mid = $('#mf').value;
+    if (!semua && !kid) { toast('Pilih kelas terlebih dulu'); return; }
+    b.disabled = true;
+    try {
+      const blob = await apiBlob(`/rekap/ekspor?mode=${mode}${semua ? '' : '&kelasId=' + kid}${mid ? '&mapelId=' + mid : ''}&${per}`);
+      const kls = semua ? 'semua-kelas' : bersihNama($('#kf').selectedOptions[0].textContent);
+      unduhBlob(blob, `rekap-${mode}-${kls}-${labelPeriode()}.xlsx`); toast('Berkas Excel diunduh'); dlg.close();
+    } catch (e) { toast(errText(e)); b.disabled = false; }
   }
-}
 
   /* ---------- Pemasangan ---------- */
   const tampilMode = () => { const m = modePeriode(); $('#p-bulan').classList.toggle('hidden', m !== 'bulan'); $('#p-rentang').classList.toggle('hidden', m !== 'rentang'); $('#p-semester').classList.toggle('hidden', m !== 'semester'); };
   $('#pm').onchange = () => { periodeSebelum = null; halaman = 1; tampilMode(); muat(); };
   for (const id of ['#kf', '#mf', '#bl', '#dr', '#sp', '#ta']) $(id).onchange = () => { halaman = 1; muat(); };
-  $('#ek').onclick = ekspor;
+  $('#ekb').onclick = bukaEkspor;
   $('#pg').onclick = e => {
     if (e.target.closest('[data-semua]')) { semua = !semua; halaman = 1; if (hasil) gambar(); return; }
     const b = e.target.closest('button[data-h]'); if (!b || b.disabled) return;
@@ -295,7 +267,7 @@ async function ekspor() {
     if (!kelas.length) {
       $('#kosong').classList.remove('hidden');
       $('#kosong').textContent = user.role === 'GURU' ? 'Belum ada kelas yang Anda walikan atau ajar, jadi belum ada rekap untuk ditampilkan.' : 'Belum ada kelas pada tahun ajaran aktif.';
-      $('#ek').disabled = true; return;
+      $('#ekb').disabled = true; return;
     }
     $('#kf').innerHTML = kelas.map(x => `<option value="${x.id}">${esc(x.nama)}${user.role === 'GURU' && x.wali ? ' (wali kelas)' : ''}</option>`).join('');
     const awal = params.get('kelas'); if (awal && kelas.some(x => String(x.id) === awal)) $('#kf').value = awal;

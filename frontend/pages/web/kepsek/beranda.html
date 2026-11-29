@@ -12,6 +12,29 @@
     <link rel="stylesheet" href="../assets/css/app.css" />
     <link rel="stylesheet" href="../assets/css/absensi.css" />
     <link rel="stylesheet" href="../assets/css/dashboard.css" />
+    <style>
+.ss{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.ss{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sc{background:#fff;border-radius:18px;padding:16px 16px 14px;box-shadow:0 4px 18px -8px rgba(15,23,42,.18);border-bottom:4px solid var(--w);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sc .lb{font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748B;text-transform:uppercase}.sc .n{font-size:30px;font-weight:800;line-height:1.1;margin-top:6px;color:#0F172A}.sc .sb{font-size:11px;color:#94A3B8;margin-top:2px}
+.sc .ik{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--w);flex:none}.sc .ik .ms{font-size:28px}
+.beranda-top{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:stretch;margin-top:16px}
+@media(max-width:900px){.beranda-top{grid-template-columns:1fr}}
+.beranda-left,.beranda-right{display:flex;flex-direction:column;gap:16px;min-width:0}
+.kt-box{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:20px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1)}
+.kt-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.kt-hd h3{font-size:16px;font-weight:800;color:#1f2937;display:flex;align-items:center;gap:8px}
+.kt-hd h3 .ms{font-size:20px;color:#15803d}.kt-hd h3 .ms.m{color:#DC2626}
+.kt-hd a{font-size:12px;font-weight:700;color:#15803d;text-decoration:none}
+.kt-box .d-item{margin:0}.beranda-left>.kt-box:last-child,.beranda-right>.kt-box:last-child{flex:1}.kp-pp{display:grid;gap:10px;align-content:start}.kp-pp .d-item{padding:10px 12px}.kp-pp .nm{display:flex;justify-content:space-between;gap:8px}.kp-pp .nm b{font-weight:800;flex:none}
+.aksi-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:560px){.aksi-list{grid-template-columns:1fr}}
+.aksi-mn{display:flex;align-items:center;gap:12px;text-decoration:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;color:#1f2937;transition:box-shadow .15s,border-color .15s}
+.aksi-mn:hover{box-shadow:0 4px 14px -6px rgba(15,23,42,.18);border-color:#cbd5e1}
+.aksi-mn.p{background:#15803d;border-color:#15803d;color:#fff}
+.aksi-mn .chip{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}.aksi-mn .chip .ms{font-size:24px}
+.aksi-mn.p .chip{background:rgba(255,255,255,.2);color:#fff}
+.aksi-mn b{display:block;font-size:14.5px;line-height:1.25}.aksi-mn small{display:block;font-size:12px;opacity:.75;margin-top:2px}
+    </style>
   </head>
   <body>
     <div
@@ -21,52 +44,42 @@
       data-title="Beranda Kepala Sekolah"
       data-desc="Gambaran kehadiran sekolah hari ini, kelas yang perlu didorong, dan siswa yang perlu perhatian."
     >
-      <div id="stat" class="d-stats"></div>
-      <div class="d-sec"><h2>Menu cepat</h2></div>
-      <div class="d-menu">
-        <a class="d-mn p" href="dashboard-sekolah.html"
-          ><div class="chip"><span class="ms">dashboard</span></div>
-          <b>Dashboard Sekolah</b
-          ><small>Kehadiran, tren, perbandingan</small></a
-        >
-        <a class="d-mn" href="rekap-sekolah.html"
-          ><div class="chip c-ungu"><span class="ms">table_chart</span></div>
-          <b>Rekap &amp; Ekspor</b><small>Per kelas, mapel, periode</small></a
-        >
-        <a class="d-mn" href="peringatan.html"
-          ><div class="chip c-merah"><span class="ms">warning</span></div>
-          <b>Peringatan Dini</b><small id="mw">Siswa perlu perhatian</small></a
-        >
-        <a class="d-mn" href="../profil.html"
-          ><div class="chip" style="background: #f1f5f9; color: #475569">
-            <span class="ms">account_circle</span>
+      <div id="stat" class="ss"></div>
+      <div class="beranda-top">
+        <div class="beranda-left">
+          <div class="kt-box">
+            <div class="kt-hd">
+              <h3><span class="ms">leaderboard</span>Kehadiran per kelas bulan ini</h3>
+              <a href="dashboard-sekolah.html">Detail</a>
+            </div>
+            <div id="band"><p class="text-center text-gray-400 py-6">Memuat...</p></div>
           </div>
-          <b>Profil Saya</b><small>Akun dan password</small></a
-        >
-      </div>
-      <div class="d-grid2" style="margin-top: 8px; align-items: start">
-        <div>
-          <div class="d-sec">
-            <h2>Kehadiran per kelas bulan ini</h2>
-            <a class="tt" href="dashboard-sekolah.html">Detail</a>
+          <div class="kt-box">
+            <div class="kt-hd">
+              <h3><span class="ms">monitoring</span>Tren kehadiran 7 hari sekolah terakhir</h3>
+              <a href="dashboard-sekolah.html">Detail</a>
+            </div>
+            <div id="trn"><p class="text-center text-gray-400 py-6">Memuat...</p></div>
           </div>
-          <div class="d-kartu">
-            <div id="band">
-              <p class="text-center text-gray-400 py-6">Memuat...</p>
+          <div class="kt-box">
+            <div class="kt-hd"><h3 style="font-size:14px;text-transform:uppercase;letter-spacing:.05em">Aksi Cepat</h3></div>
+            <div class="aksi-list">
+              <a class="aksi-mn p" href="dashboard-sekolah.html"><div class="chip"><span class="ms">dashboard</span></div><div><b>Dashboard Sekolah</b><small>Kehadiran, tren, perbandingan</small></div></a>
+              <a class="aksi-mn" href="rekap-sekolah.html"><div class="chip c-ungu"><span class="ms">table_chart</span></div><div><b>Rekap &amp; Ekspor</b><small>Per kelas, mapel, periode</small></div></a>
+              <a class="aksi-mn" href="peringatan.html"><div class="chip c-merah"><span class="ms">warning</span></div><div><b>Peringatan Dini</b><small id="mw">Siswa perlu perhatian</small></div></a>
+              <a class="aksi-mn" href="../profil.html"><div class="chip" style="background:#f1f5f9;color:#475569"><span class="ms">account_circle</span></div><div><b>Profil Saya</b><small>Akun dan password</small></div></a>
             </div>
           </div>
         </div>
-        <div>
-          <div class="d-sec">
-            <h2><span class="ms t-merah">warning</span>Perlu perhatian</h2>
-            <a class="tt" href="peringatan.html">Lihat semua</a>
-          </div>
-          <div
-            id="pp"
-            class="grid gap-3"
-            style="grid-template-columns: minmax(0, 1fr)"
-          >
-            <div class="d-kosong">Memuat...</div>
+        <div class="beranda-right">
+          <div class="kt-box">
+            <div class="kt-hd">
+              <h3><span class="ms m">warning</span>Perlu perhatian</h3>
+              <a href="peringatan.html">Lihat semua</a>
+            </div>
+            <div id="pp" class="kp-pp">
+              <div class="d-kosong">Memuat...</div>
+            </div>
           </div>
         </div>
       </div>
@@ -91,34 +104,44 @@
             .map((x) => x[0])
             .join("")
             .toUpperCase();
-        const stat = (lb, big, sub, ik, w, t) =>
-          `<div class="d-stat"><div class="lb">${lb}</div><span class="chip c-${w}"><span class="ms">${ik}</span></span><div class="big ${t || ""}">${big}</div><div class="sub">${sub}</div></div>`;
+        const stat = (lb, big, sub, ik, w) =>
+          `<div class="sc" style="--w:${w}"><div><div class="lb">${lb}</div><div class="n">${big}</div><div class="sb">${sub}</div></div><div class="ik"><span class="ms">${ik}</span></div></div>`;
+        const pb = api("/dashboard/perbandingan?bulan=" + bulan);
         api("/dashboard/hari-ini")
           .then((d) => {
-            const s = d.ringkasan;
+            const s = d.ringkasan,
+              inf = document.querySelector(".sp-info");
+            if (inf && !document.getElementById("tgl-kp"))
+              inf.insertAdjacentHTML(
+                "afterend",
+                `<div class="sp-info" id="tgl-kp"><span class="ms" style="font-size:16px">calendar_today</span>${esc(fmtHariPanjang(d.tanggal))}</div>`,
+              );
+            if (d.hariLibur) {
+              $("stat").style.display = "block";
+              $("stat").innerHTML = `<div class="card p-8 text-center" style="border-radius:24px"><div style="width:60px;height:60px;border-radius:18px;background:#F0FDF4;color:#15803D;display:grid;place-items:center;margin:0 auto 12px"><span class="ms" style="font-size:32px">beach_access</span></div><p class="text-lg font-extrabold">Hari Libur</p><p class="text-sm text-gray-500 mt-1">${esc(fmtHariPanjang(d.tanggal))} &middot; ${esc(d.hariLibur)}. Tidak ada sesi absensi hari ini.</p></div>`;
+              return;
+            }
             $("stat").innerHTML =
               stat(
                 "Kehadiran hari ini",
                 persen(s.persen),
                 `${s.hadir} hadir &middot; ${s.terlambat} terlambat`,
                 "how_to_reg",
-                "hijau",
-                "t-hijau",
+                "#16A34A",
               ) +
               stat(
                 "Izin &amp; sakit",
                 s.izin + s.sakit,
                 `${s.izin} izin &middot; ${s.sakit} sakit`,
                 "medical_services",
-                "biru",
+                "#3B82F6",
               ) +
               stat(
                 "Alpa",
                 s.alpa,
-                `${s.belum} belum absen`,
+                `${s.belum ?? 0} belum absen`,
                 "person_off",
-                s.alpa ? "merah" : "hijau",
-                s.alpa ? "t-merah" : "",
+                "#EF4444",
               ) +
               stat(
                 "Sesi aktif",
@@ -127,14 +150,14 @@
                   ? "Hari libur: " + esc(d.hariLibur)
                   : `${d.sesiTidakDibuka} sesi tidak dibuka`,
                 "qr_code_2",
-                "oranye",
+                "#F59E0B",
               );
           })
           .catch((e) => {
             $("stat").innerHTML =
               `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`;
           });
-        api("/dashboard/perbandingan?bulan=" + bulan)
+        pb
           .then((r) => {
             const k = [...r.kelas]
               .sort((a, b) => (a.persen ?? 101) - (b.persen ?? 101))
@@ -147,13 +170,40 @@
             $("band").innerHTML =
               `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`;
           });
-        api("/dashboard/perlu-perhatian?hari=30&limit=5")
-          .then((r) => {
+        Promise.all([
+          api("/dashboard/tren?per=hari"),
+          pb,
+        ])
+          .then(([t, b]) => {
+            const n = t.seri.slice(-7),
+              hr = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+            $("trn").innerHTML = n.length
+              ? `<div style="display:flex;align-items:flex-end;gap:10px;height:110px;padding-top:18px">${n
+                  .map((x) => {
+                    const bad = x.persen !== null && x.persen < b.ambang,
+                      col = bad ? "#DC2626" : "#16A34A",
+                      d = new Date(x.label + "T00:00:00Z");
+                    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0" title="${esc(x.label)}: ${persen(x.persen)} (${x.hadir + x.terlambat} hadir, ${x.alpa} alpa)"><b style="font-size:12px;color:${col}">${x.persen === null ? "-" : Math.round(x.persen) + "%"}</b><div style="width:100%;max-width:44px;height:${Math.max(4, x.persen || 0)}%;background:${col};border-radius:8px 8px 0 0;opacity:.9;margin-top:4px"></div></div>`;
+                  })
+                  .join("")}</div><div style="display:flex;gap:10px;border-top:1px solid #E2E8F0;padding-top:6px">${n
+                  .map((x) => {
+                    const d = new Date(x.label + "T00:00:00Z");
+                    return `<div style="flex:1;text-align:center;font-size:11px;color:#64748B;line-height:1.3">${hr[d.getUTCDay()]}<br><b style="color:#0F172A">${d.getUTCDate()}</b></div>`;
+                  })
+                  .join("")}</div><p class="text-xs text-gray-500 mt-3">Merah: di bawah ambang ${b.ambang}%.</p>`
+              : '<p class="text-center text-gray-400 py-6">Belum ada data sesi yang ditutup.</p>';
+          })
+          .catch((e) => {
+            $("trn").innerHTML =
+              `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`;
+          });
+        Promise.all([api("/dashboard/perlu-perhatian?hari=30&limit=8"), pb.then((x) => x.ambang).catch(() => 75)])
+          .then(([r, ambang]) => {
             $("pp").innerHTML = r.siswa.length
               ? r.siswa
                   .map(
                     (s) =>
-                      `<a class="d-item" href="rekap-sekolah.html?kelas=${s.kelas ? s.kelas.id : ""}&siswa=${s.id}" style="text-decoration:none;color:inherit"><span class="d-av">${esc(ini(s.nama))}</span><div class="isi"><div class="nm">${esc(s.nama)}</div><div class="sb">${s.kelas ? esc(s.kelas.nama) + " &middot; " : ""}Hadir ${persen(s.persen)} &middot; ${s.terlambat}x terlambat &middot; ${s.alpa}x alpa</div></div></a>`,
+                      `<a class="d-item" href="rekap-sekolah.html?kelas=${s.kelas ? s.kelas.id : ""}&siswa=${s.id}" style="text-decoration:none;color:inherit"><span class="d-av">${esc(ini(s.nama))}</span><div class="isi"><div class="nm"><span>${esc(s.nama)}</span><b style="color:${s.persen !== null && s.persen < ambang ? "#DC2626" : "#D97706"}">${persen(s.persen)}</b></div><div class="sb">${s.kelas ? esc(s.kelas.nama) + " &middot; " : ""}${s.terlambat}&times; telat &middot; <span style="color:#DC2626;font-weight:700">${s.alpa}&times; alpa</span></div></div></a>`,
                   )
                   .join("")
               : '<div class="d-kosong">Tidak ada siswa yang perlu perhatian.</div>';
