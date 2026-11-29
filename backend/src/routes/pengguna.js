@@ -9,7 +9,7 @@ import { catat, tanpaSandi } from '../lib/audit.js';
 export const pengguna = Router();
 pengguna.use(auth, roles('ADMIN'));
 
-const SELECT = { id: true, username: true, nama: true, role: true, aktif: true, mustChangePassword: true, createdAt: true };
+const SELECT = { id: true, username: true, nama: true, role: true, aktif: true, mustChangePassword: true, createdAt: true, lastLoginAt: true };
 const TERTAUT = ['SISWA', 'GURU'];
 const idOf = req => { const n = Number(req.params.id); if (!Number.isInteger(n)) throw new HttpError(400, 'ID tidak valid'); return n; };
 const cariUser = async id => { const u = await prisma.user.findUnique({ where: { id } }); if (!u) throw new HttpError(404, 'Data tidak ditemukan'); return u; };

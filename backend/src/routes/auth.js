@@ -22,6 +22,7 @@ authRouter.post('/login', limiter, wrap(async (req, res) => {
   if (!user || !ok || !user.aktif) throw new HttpError(401, 'Username atau password salah');
   // Peran yang dipilih di halaman login harus sama dengan peran akun. Pesan sengaja disamakan agar peran akun tidak bisa ditebak.
   if (peran !== undefined && (!PERAN_LOGIN.includes(peran) || user.role !== peran)) throw new HttpError(401, 'Username atau password salah untuk peran yang dipilih');
+  await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } }); // untuk kolom "Login terakhir" di halaman Pengguna
   res.json({ token: sign(user), user: publik(user) });
 }));
 

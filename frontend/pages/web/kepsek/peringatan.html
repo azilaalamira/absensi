@@ -12,6 +12,27 @@
     <link rel="stylesheet" href="../assets/css/app.css" />
     <link rel="stylesheet" href="../assets/css/absensi.css" />
     <link rel="stylesheet" href="../assets/css/dashboard.css" />
+    <style>
+      .pd-ss { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+      @media (max-width: 700px) { .pd-ss { grid-template-columns: 1fr; } }
+      .pd-sc { background: #fff; border-radius: 18px; padding: 16px 18px 14px; box-shadow: 0 4px 18px -8px rgba(15, 23, 42, 0.18); border-bottom: 4px solid var(--w); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .pd-sc .lb { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #64748b; text-transform: uppercase; }
+      .pd-sc .n { font-size: 30px; font-weight: 800; line-height: 1.1; margin-top: 6px; color: #0f172a; }
+      .pd-sc .sb { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+      .pd-sc .ik { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #fff; background: var(--w); flex: none; }
+      .pd-sc .ik .ms { font-size: 28px; }
+      .pd-sc { cursor: pointer; border: 0; text-align: left; width: 100%; font: inherit; border-bottom: 4px solid var(--w); transition: transform .15s, box-shadow .15s; }
+      .pd-sc:hover { transform: translateY(-1px); box-shadow: 0 8px 22px -8px rgba(15, 23, 42, 0.25); }
+      .pd-sc.on { outline: 2.5px solid var(--w); outline-offset: 1px; }
+      a.d-item { text-decoration: none; color: inherit; display: flex; transition: box-shadow .15s, transform .15s; }
+      a.d-item:hover { box-shadow: 0 8px 22px -8px rgba(15, 23, 42, 0.25); transform: translateY(-1px); }
+      .d-av.has-photo { background-size: cover; background-position: center; background-color: #f1f5f9; }
+      .pd-tb { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+      .pd-pg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 16px; }
+      .pd-pg button { min-width: 36px; height: 36px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; font-weight: 700; font-size: 13px; padding: 0 10px; }
+      .pd-pg button.on { background: #16a34a; color: #fff; border-color: #16a34a; }
+      .pd-pg button:disabled { opacity: .4; }
+    </style>
   </head>
   <body>
     <div
@@ -35,9 +56,14 @@
           <option value="90">90 hari</option>
         </select>
       </div>
-      <div id="rg" class="d-stats mb-3"></div>
+      <div id="rg" class="pd-ss mb-3"></div>
       <p id="ap" class="text-xs text-gray-500 mb-3"></p>
+      <div class="pd-tb">
+        <input id="cr" class="inp" style="width: 280px; max-width: 100%" type="search" placeholder="Cari nama atau NIS" aria-label="Cari nama atau NIS" />
+        <span id="fl" class="text-sm text-gray-500"></span>
+      </div>
       <div id="pp" class="d-grid2"><div class="d-kosong">Memuat...</div></div>
+      <div id="pg"></div>
     </div>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/ui.js"></script>
@@ -50,7 +76,14 @@
           return;
         const $ = (id) => document.getElementById(id);
         let kelasId = "",
-          hari = 30;
+          hari = 30,
+          data = null,
+          level = "",
+          cari = "",
+          halaman = 1,
+          semua = false;
+        const PER_HALAMAN = 12,
+          fotoCache = new Map();
         const persen = (p) => (p === null || p === undefined ? "-" : p + "%");
         const ini = (n) =>
           String(n || "?")
@@ -60,65 +93,143 @@
             .map((x) => x[0])
             .join("")
             .toUpperCase();
-        const ALASAN = {
-          PERSEN_RENDAH: (a) => `Kehadiran di bawah ${a.kehadiran}%`,
-          SERING_TERLAMBAT: (a) => `Terlambat ${a.terlambat}x atau lebih`,
-          ALPA_BERULANG: (a) => `Alpa ${a.alpa}x atau lebih`,
-        };
+        const BATAS_PILL = 8; // lebih dari ini, pilihan kelas berubah menjadi dropdown
         const pill = (k, t, on) =>
           `<button type="button" class="d-pill ${on ? "on" : ""}" data-k="${k}">${esc(t)}</button>`;
+        const kritis = (s) => s.alasan.length >= 2;
+        const pasangFoto = (id, url) =>
+          document.querySelectorAll(`[data-foto-siswa="${id}"]`).forEach((t) => {
+            t.textContent = "";
+            t.style.backgroundImage = `url("${url}")`;
+            t.classList.add("has-photo");
+          });
+        // Foto dilayani endpoint berizin; 204 berarti belum ada foto dan inisial tetap tampil.
+        async function muatFoto(daftar) {
+          await Promise.all(
+            daftar.map(async (s) => {
+              if (fotoCache.has(s.id)) {
+                const u = fotoCache.get(s.id);
+                if (u) pasangFoto(s.id, u);
+                return;
+              }
+              fotoCache.set(s.id, null);
+              try {
+                const token = localStorage.getItem("token");
+                const res = await fetch(API + `/foto/siswa/${s.id}`, { headers: token ? { Authorization: "Bearer " + token } : {} });
+                if (res.status === 204 || !res.ok) return;
+                const url = URL.createObjectURL(await res.blob());
+                fotoCache.set(s.id, url);
+                pasangFoto(s.id, url);
+              } catch (_) {}
+            }),
+          );
+        }
+        function gambar() {
+          if (!data) return;
+          const r = data,
+            nk = r.siswa.filter(kritis).length,
+            np = r.siswa.length - nk;
+          $("rg").innerHTML = [
+            ["", "Total siswa", r.siswa.length, "warning", "#F59E0B", `perlu perhatian · ${hari} hari terakhir`],
+            ["kritis", "Kritis", nk, "error", "#EF4444", "memenuhi 2 alasan atau lebih"],
+            ["peringatan", "Peringatan", np, "info", "#3B82F6", "memenuhi 1 alasan"],
+          ]
+            .map(
+              ([k, l, n, ik, w, sb]) =>
+                `<button type="button" class="pd-sc ${level === k ? "on" : ""}" data-lv="${k}" style="--w:${w}" aria-pressed="${level === k}" title="${k ? "Tampilkan hanya " + l.toLowerCase() : "Tampilkan semua"}"><div><div class="lb">${l}</div><div class="n">${n}</div><div class="sb">${sb}</div></div><div class="ik"><span class="ms">${ik}</span></div></button>`,
+            )
+            .join("");
+          $("ap").textContent =
+            `Periode ${fmtTanggal(r.periode.dari)} sampai ${fmtTanggal(r.periode.sampai)}. Kritis = memenuhi dua alasan atau lebih. Ambang: kehadiran di bawah ${r.ambang.kehadiran}%, terlambat ${r.ambang.terlambat}x, alpa ${r.ambang.alpa}x. Klik kotak angka untuk menyaring.`;
+          const q = cari.trim().toLowerCase(),
+            l = r.siswa.filter(
+              (s) =>
+                (!level || (level === "kritis") === kritis(s)) &&
+                (!q || s.nama.toLowerCase().includes(q) || String(s.nis).toLowerCase().includes(q)),
+            ),
+            hm = Math.max(1, Math.ceil(l.length / PER_HALAMAN)),
+            hal = Math.min(halaman, hm),
+            tampil = semua ? l : l.slice((hal - 1) * PER_HALAMAN, hal * PER_HALAMAN);
+          $("fl").textContent = level || q ? `${l.length} dari ${r.siswa.length} siswa cocok` : "";
+          $("pp").innerHTML = tampil.length
+            ? tampil
+                .map((s) => {
+                  const k = kritis(s);
+                  return `<a class="d-item" href="rekap-sekolah.html?kelas=${s.kelas ? s.kelas.id : ""}&siswa=${s.id}" title="Lihat rincian kehadiran ${esc(s.nama)}"><span class="d-av" data-foto-siswa="${s.id}">${esc(ini(s.nama))}</span><div class="isi"><div class="flex items-start justify-between gap-2"><span class="nm">${esc(s.nama)}</span><span class="d-lvl ${k ? "l-kritis" : "l-peringatan"}">${k ? "Kritis" : "Peringatan"}</span></div>
+          <div class="sb">${s.kelas ? esc(s.kelas.nama) + " &middot; " : ""}NIS ${esc(s.nis)}</div>
+          <div class="d-mini mt-2"><span class="c-hijau">Hadir ${persen(s.persen)}</span><span class="c-oranye">${s.terlambat}x terlambat</span><span class="c-merah">${s.alpa}x alpa</span></div></div></a>`;
+                })
+                .join("")
+            : `<div class="d-kosong" style="grid-column:1/-1">${r.siswa.length ? "Tidak ada siswa yang cocok dengan filter atau pencarian." : "Tidak ada siswa yang perlu perhatian pada periode ini."}</div>`;
+          muatFoto(tampil);
+          $("pg").innerHTML =
+            l.length <= PER_HALAMAN
+              ? ""
+              : `<div class="pd-pg"><span class="text-sm text-gray-500">${semua ? `Menampilkan semua ${l.length} siswa` : `Menampilkan ${(hal - 1) * PER_HALAMAN + 1}\u2013${Math.min(hal * PER_HALAMAN, l.length)} dari ${l.length} siswa`}</span>
+        <div class="flex flex-wrap gap-1.5">${semua ? "" : `<button data-h="${hal - 1}" ${hal <= 1 ? "disabled" : ""}>\u2039</button>${Array.from({ length: hm }, (_, i) => `<button data-h="${i + 1}" class="${i + 1 === hal ? "on" : ""}">${i + 1}</button>`).join("")}<button data-h="${hal + 1}" ${hal >= hm ? "disabled" : ""}>\u203a</button>`}
+        <button data-all="1" style="padding:0 14px">${semua ? `Tampilkan per halaman (${PER_HALAMAN})` : "Tampilkan semua"}</button></div></div>`;
+        }
         async function muat() {
           try {
-            const r = await api(
+            data = await api(
               `/dashboard/perlu-perhatian?hari=${hari}&limit=100${kelasId ? "&kelasId=" + kelasId : ""}`,
             );
-            const kritis = r.siswa.filter((s) => s.alasan.length >= 2).length;
-            $("rg").innerHTML = [
-              ["Total siswa", r.siswa.length, "warning", "oranye", ""],
-              ["Kritis", kritis, "error", "merah", kritis ? "t-merah" : ""],
-              ["Peringatan", r.siswa.length - kritis, "info", "biru", ""],
-            ]
-              .map(
-                ([l, n, ik, w, t]) =>
-                  `<div class="d-stat"><div class="lb">${l}</div><span class="chip c-${w}"><span class="ms">${ik}</span></span><div class="big ${t}">${n}</div></div>`,
-              )
-              .join("");
-            $("ap").textContent =
-              `Periode ${fmtTanggal(r.periode.dari)} sampai ${fmtTanggal(r.periode.sampai)}. Kritis = memenuhi dua alasan atau lebih. Ambang: kehadiran di bawah ${r.ambang.kehadiran}%, terlambat ${r.ambang.terlambat}x, alpa ${r.ambang.alpa}x.`;
-            $("pp").innerHTML = r.siswa.length
-              ? r.siswa
-                  .map((s) => {
-                    const k = s.alasan.length >= 2;
-                    return `<div class="d-item"><span class="d-av">${esc(ini(s.nama))}</span><div class="isi"><div class="flex items-start justify-between gap-2"><a class="nm" style="text-decoration:none" href="rekap-sekolah.html?kelas=${s.kelas ? s.kelas.id : ""}&siswa=${s.id}">${esc(s.nama)}</a><span class="d-lvl ${k ? "l-kritis" : "l-peringatan"}">${k ? "Kritis" : "Peringatan"}</span></div>
-          <div class="sb">${s.kelas ? esc(s.kelas.nama) + " &middot; " : ""}NIS ${esc(s.nis)}</div>
-          <div class="d-mini mt-2"><span class="c-hijau">Hadir ${persen(s.persen)}</span><span class="c-oranye">${s.terlambat}x terlambat</span><span class="c-merah">${s.alpa}x alpa</span></div>
-          <div class="text-xs text-red-700 mt-2">${s.alasan.map((a) => esc((ALASAN[a] || (() => a))(r.ambang))).join(" &middot; ")}</div>
-          <a class="tt text-xs font-bold text-green-700 inline-block mt-2" href="rekap-sekolah.html?kelas=${s.kelas ? s.kelas.id : ""}&siswa=${s.id}" style="text-decoration:none">Lihat rincian kehadiran &rarr;</a></div></div>`;
-                  })
-                  .join("")
-              : '<div class="d-kosong" style="grid-column:1/-1">Tidak ada siswa yang perlu perhatian pada periode ini.</div>';
+            halaman = 1;
+            gambar();
           } catch (e) {
             $("pp").innerHTML =
               `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`;
           }
         }
+        $("rg").onclick = (e) => {
+          const b = e.target.closest("[data-lv]");
+          if (!b) return;
+          level = level === b.dataset.lv ? "" : b.dataset.lv;
+          halaman = 1;
+          gambar();
+        };
+        $("cr").oninput = (e) => {
+          cari = e.target.value;
+          halaman = 1;
+          gambar();
+        };
+        $("pg").onclick = (e) => {
+          const b = e.target.closest("button");
+          if (!b || b.disabled) return;
+          if (b.dataset.all) {
+            semua = !semua;
+            halaman = 1;
+          } else halaman = +b.dataset.h;
+          gambar();
+          if (!semua) $("pp").scrollIntoView({ behavior: "smooth", block: "start" });
+        };
         $("kp").innerHTML = pill("", "Semua kelas", true);
         try {
           const k = await api("/rekap/kelas-saya");
-          $("kp").insertAdjacentHTML(
-            "beforeend",
-            k.data.map((x) => pill(x.id, x.nama)).join(""),
-          );
+          if (k.data.length > BATAS_PILL) {
+            $("kp").classList.remove("d-pills");
+            $("kp").innerHTML = `<select id="ks" class="inp" style="max-width:280px" aria-label="Kelas"><option value="">Semua kelas</option>${k.data.map((x) => `<option value="${x.id}">${esc(x.nama)}</option>`).join("")}</select>`;
+            $("kp").onchange = (e) => {
+              if (e.target.id !== "ks") return;
+              kelasId = e.target.value;
+              muat();
+            };
+          } else {
+            $("kp").insertAdjacentHTML(
+              "beforeend",
+              k.data.map((x) => pill(x.id, x.nama)).join(""),
+            );
+            $("kp").onclick = (e) => {
+              const b = e.target.closest(".d-pill");
+              if (!b) return;
+              kelasId = b.dataset.k;
+              $("kp")
+                .querySelectorAll(".d-pill")
+                .forEach((x) => x.classList.toggle("on", x === b));
+              muat();
+            };
+          }
         } catch (e) {}
-        $("kp").onclick = (e) => {
-          const b = e.target.closest(".d-pill");
-          if (!b) return;
-          kelasId = b.dataset.k;
-          $("kp")
-            .querySelectorAll(".d-pill")
-            .forEach((x) => x.classList.toggle("on", x === b));
-          muat();
-        };
         $("hp").onchange = (e) => {
           hari = +e.target.value;
           muat();

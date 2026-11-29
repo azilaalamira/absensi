@@ -31,14 +31,14 @@ rekap.get('/kelas', wrap(async (req, res) => {
   if (!kelasId) throw new HttpError(400, 'Data tidak valid', { kelasId: 'wajib diisi' });
   const a = await lingkup(req.user);
   if (!bolehKelas(a, kelasId)) throw new HttpError(403, KELAS_TOLAK);
-  const [kelas, peng] = await Promise.all([prisma.kelas.findUnique({ where: { id: kelasId } }), ambilPengaturan()]);
+  const [kelas, peng] = await Promise.all([prisma.kelas.findUnique({ where: { id: kelasId }, include: { waliGuru: { select: { id: true, nama: true } } } }), ambilPengaturan()]);
   if (!kelas) throw new HttpError(404, 'Kelas tidak ditemukan');
   const periode = await ambilPeriode(req.query, peng.zonaWaktu);
   const mapel = mapelId ? await prisma.mataPelajaran.findUnique({ where: { id: mapelId } }) : null;
   if (mapelId && !mapel) throw new HttpError(404, 'Mata pelajaran tidak ditemukan');
   const batas = batasJadwal(a, kelasId);
   const hasil = await rekapKelas({ kelasId, mapelId, ...periode, ...batas }, peng);
-  res.json({ periode, kelas: { id: kelas.id, nama: kelas.nama }, mapel: mapel && { id: mapel.id, nama: mapel.nama },
+  res.json({ periode, kelas: { id: kelas.id, nama: kelas.nama, tingkat: kelas.tingkat, jurusan: kelas.jurusan, wali: kelas.waliGuru && { id: kelas.waliGuru.id, nama: kelas.waliGuru.nama } }, mapel: mapel && { id: mapel.id, nama: mapel.nama },
     hanyaMapelSaya: !!batas.guruId, ambang: { kehadiran: peng.ambangKehadiran, terlambat: peng.ambangTerlambat, alpa: peng.ambangAlpa }, ...hasil });
 }));
 

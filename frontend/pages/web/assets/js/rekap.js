@@ -119,7 +119,7 @@ function mulaiRekap() {
     const kunci = { nama: (x, y) => x.nama.localeCompare(y.nama, 'id'), persen: (x, y) => (x.persen ?? 101) - (y.persen ?? 101), alpa: (x, y) => y.alpa - x.alpa, terlambat: (x, y) => y.terlambat - x.terlambat }[urut];
     baris = [...baris].sort(kunci);
     const modeHari = $('#tm').value === 'hari', tampil = modeHari ? baris : potong(baris);
-    $('#tb').innerHTML = baris.length ? tampil.map(x => `<tr class="cursor-pointer" data-s="${x.id}"><td><div class="rk-siswa"><span class="rk-avatar" data-foto-siswa="${x.id}" aria-hidden="true">${esc(String(x.nama || '?').trim().split(/\\s+/).slice(0,2).map(v => v[0] || '').join('').toUpperCase())}</span><span class="rk-siswa-info"><b>${esc(x.nama)}</b>${x.aktif ? '' : ' <span class="st">nonaktif</span>'}<small>${esc(x.nis)}</small></span></div></td>
+    $('#tb').innerHTML = baris.length ? tampil.map(x => `<tr class="cursor-pointer" data-s="${x.id}"><td>${selSiswa(x)}</td>
       <td>${ang(x.hadir, '#15803D')}</td><td>${ang(x.terlambat, '#C2410C')}</td><td>${ang(x.izin, '#1D4ED8')}</td><td>${ang(x.sakit, '#6D28D9')}</td><td>${ang(x.alpa, '#B91C1C')}</td>
       <td>${x.persen === null ? '<span class="rk-nol">-</span>' : `<b style="color:${x.persen < a.kehadiran ? '#B91C1C' : '#15803D'}">${x.persen}%</b><div class="rk-bar"><i style="width:${x.persen}%;background:${x.persen < a.kehadiran ? '#EF4444' : '#16A34A'}"></i></div>`}</td>
       <td>${x.perhatian.map(p => `<span class="st st-ALPA" style="margin:1px">${esc(alasanRingkas(p, x, a))}</span>`).join('') || '<span class="text-gray-300">-</span>'}</td></tr>`).join('')
@@ -129,21 +129,23 @@ function mulaiRekap() {
     $('#jm').textContent = `${baris.length} dari ${r.siswa.length} siswa. Klik baris untuk melihat riwayat per sesi.`;
     gambarHari(baris);
   }
+  // Sel nama siswa: avatar (inisial; diganti foto bila ada) + nama + NIS. Dipakai tampilan Ringkasan dan Per hari.
+  const selSiswa = x => `<div class="rk-siswa"><span class="rk-avatar" data-foto-siswa="${x.id}" aria-hidden="true">${esc(String(x.nama || '?').trim().split(/\s+/).slice(0, 2).map(v => v[0] || '').join('').toUpperCase())}</span><span class="rk-siswa-info"><b>${esc(x.nama)}</b>${x.aktif === false ? ' <span class="st">nonaktif</span>' : ''}<small>${esc(x.nis)}</small></span></div>`;
+  const pasangFoto = (id, url) => root.querySelectorAll(`[data-foto-siswa="${id}"]`).forEach(t => { t.textContent = ''; t.style.backgroundImage = `url("${url}")`; t.classList.add('has-photo'); });
+  // Foto dilayani endpoint berizin; 204 berarti belum ada foto dan inisial tetap ditampilkan.
+  // Hasil disimpan per siswa, jadi saat tabel digambar ulang (urut, cari, halaman, ganti tampilan) foto langsung dipasang lagi tanpa unduh ulang.
   async function muatFotoSiswa(daftar) {
-    for (const siswa of daftar) {
-      const el = root.querySelector(`[data-foto-siswa="${siswa.id}"]`);
-      if (!el || fotoCache.has(siswa.id)) continue;
+    await Promise.all(daftar.map(async siswa => {
+      if (fotoCache.has(siswa.id)) { const u = fotoCache.get(siswa.id); if (u) pasangFoto(siswa.id, u); return; }
       fotoCache.set(siswa.id, null);
       try {
         const token = localStorage.getItem('token');
         const res = await fetch(API + `/foto/siswa/${siswa.id}`, { headers: token ? { Authorization: 'Bearer ' + token } : {} });
-        if (res.status === 204 || !res.ok) continue;
+        if (res.status === 204 || !res.ok) return;
         const url = URL.createObjectURL(await res.blob());
-        fotoCache.set(siswa.id, url);
-        const target = root.querySelector(`[data-foto-siswa="${siswa.id}"]`);
-        if (target) { target.textContent = ''; target.style.backgroundImage = `url("${url}")`; target.classList.add('has-photo'); }
+        fotoCache.set(siswa.id, url); pasangFoto(siswa.id, url);
       } catch (_) { /* Inisial menjadi fallback bila foto gagal dimuat. */ }
-    }
+    }));
   }
 
   function gambarHari(baris) {
@@ -166,12 +168,13 @@ function mulaiRekap() {
     const urutId = new Map(baris.map((x, i) => [x.id, i])), semuaList = harian.siswa.filter(x => ids.has(x.id)).sort((x, y) => urutId.get(x.id) - urutId.get(y.id));
     $('#hpt').textContent = `Bermasalah pekan ini (${semuaList.filter(masalah).length})`;
     const list = potong(hanyaPerhatian ? semuaList.filter(masalah) : semuaList);
-    $('#hb').innerHTML = list.length ? list.map(x => `<tr class="cursor-pointer ${berat(x) ? 'pk-bad' : ''}" data-s="${x.id}"><td><b>${esc(x.nama)}</b><br><span class="text-xs text-gray-500">${esc(x.nis)}</span></td>${tgl.map(t => { const h = x.hari[t];
+    $('#hb').innerHTML = list.length ? list.map(x => `<tr class="cursor-pointer ${berat(x) ? 'pk-bad' : ''}" data-s="${x.id}"><td>${selSiswa(x)}</td>${tgl.map(t => { const h = x.hari[t];
         if (!h) return '<td><span class="text-gray-300">-</span></td>';
         const r = h.ringkasan, hadirAda = r.hadir + r.terlambat > 0, n = h.sesi.length;
         const cat = !hadirAda && r.alpa === n ? ['Tidak masuk', '#B91C1C'] : h.bolos ? [`Bolos ${h.bolos} mapel`, '#B91C1C'] : r.terlambat ? ['Terlambat', '#B45309'] : r.sakit === n ? ['Sakit', '#6D28D9'] : r.izin === n ? ['Izin', '#1D4ED8'] : null;
         return `<td>${h.sesi.map(kotakStatus).join('')}${cat ? `<span class="pk-cat" style="color:${cat[1]}">${cat[0]}</span>` : ''}</td>`; }).join('')}</tr>`).join('')
       : `<tr><td colspan="9" style="text-align:center;padding:40px 10px" class="text-gray-400">Tidak ada siswa yang cocok.</td></tr>`;
+    if (user.role === 'KEPSEK') muatFotoSiswa(list);
     $('#hl').innerHTML = LEGENDA + (harian.hanyaMapelSaya ? '<span class="rk-lgt">Hanya mapel Anda yang ditampilkan.</span>' : '') + '<span class="rk-lgt">Klik baris untuk detail siswa.</span>';
   }
 

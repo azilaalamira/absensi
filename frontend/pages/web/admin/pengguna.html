@@ -1,113 +1,247 @@
 <!doctype html>
 <html lang="id">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Pengguna - SIHADIR</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="../assets/css/app.css" />
-  </head>
-  <body>
-    <div
-      id="page"
-      data-title="Pengguna"
-      data-desc="Akun admin dan kepala sekolah. Akun siswa dan guru dikelola dari Data Siswa dan Data Guru."
-    >
-      <div id="crud"></div>
-    </div>
-    <script src="../assets/js/api.js"></script>
-    <script src="../assets/js/ui.js"></script>
-    <script src="../assets/js/layout.js"></script>
-    <script src="../assets/js/crud.js"></script>
-    <script>
-      createCrud({
-        path: "pengguna",
-        title: "Akun",
-        columns: [
-          { key: "username", label: "Username" },
-          { key: "nama", label: "Nama" },
-          {
-            label: "Peran",
-            get: (r) =>
-              ({
-                ADMIN: "Admin",
-                KEPSEK: "Kepala Sekolah",
-                GURU: "Guru",
-                SISWA: "Siswa",
-              })[r.role] || r.role,
-          },
-          { key: "aktif", label: "Status", bool: 1 },
-          {
-            label: "Password",
-            get: (r) =>
-              r.mustChangePassword ? "Belum diganti" : "Sudah diganti",
-          },
-        ],
-        fields: [
-          { key: "username", label: "Username" },
-          { key: "nama", label: "Nama" },
-          {
-            key: "role",
-            label: "Peran",
-            options: [
-              { value: "ADMIN", label: "Admin" },
-              { value: "KEPSEK", label: "Kepala Sekolah" },
-            ],
-          },
-          {
-            key: "password",
-            label: "Password awal (minimal 8 karakter)",
-            type: "password",
-            onlyCreate: 1,
-          },
-          {
-            key: "aktif",
-            label: "Status",
-            bool: 1,
-            options: AKTIF,
-            onlyEdit: 1,
-          },
-        ],
-        filter: {
-          key: "role",
-          label: "Semua peran",
-          options: [
-            { value: "ADMIN", label: "Admin" },
-            { value: "KEPSEK", label: "Kepala Sekolah" },
-            { value: "GURU", label: "Guru" },
-            { value: "SISWA", label: "Siswa" },
-          ],
-        },
-        canEdit: (r) => ["ADMIN", "KEPSEK"].includes(r.role),
-        canDelete: (r) => ["ADMIN", "KEPSEK"].includes(r.role),
-        deleteMsg:
-          "Hapus akun ini? Akun yang sudah punya riwayat di log audit hanya bisa dinonaktifkan.",
-        actions: [
-          {
-            icon: "key",
-            title: "Reset password",
-            run: async (r) => {
-              if (["SISWA", "GURU"].includes(r.role)) {
-                await resetAkun(r.id, r.nama, r.username);
-              } else {
-                const p = await mintaPassword("Reset password " + r.nama);
-                if (!p) return;
-                await api("/pengguna/" + r.id + "/reset-password", {
-                  method: "POST",
-                  body: { passwordBaru: p },
-                });
-                toast(
-                  "Password direset. Pengguna wajib menggantinya saat login berikutnya.",
-                );
-              }
-            },
-          },
-        ],
-      });
-    </script>
-  </body>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Pengguna - SIHADIR</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../assets/css/app.css" />
+<style>
+.pu-sc-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:16px}
+@media(max-width:1100px){.pu-sc-g{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:640px){.pu-sc-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pu-sc{background:#fff;border:0;border-radius:18px;padding:14px 16px 12px;box-shadow:0 4px 18px -8px rgba(15,23,42,.18);border-bottom:4px solid var(--w);display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;text-align:left;width:100%;font:inherit;transition:transform .15s,box-shadow .15s}
+.pu-sc:hover{transform:translateY(-1px);box-shadow:0 8px 22px -8px rgba(15,23,42,.25)}.pu-sc.on{outline:2px solid var(--w);outline-offset:1px}
+.pu-sc .lb{font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748b;text-transform:uppercase}.pu-sc .n{font-size:28px;font-weight:800;line-height:1.1;margin-top:4px;color:#0f172a}
+.pu-sc .ik{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--w);flex:none}.pu-sc .ik .ms{font-size:24px}
+.pu-bar{display:flex;gap:12px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.pu-cari{position:relative;flex:1;min-width:220px;max-width:420px}.pu-cari .ms{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:20px;pointer-events:none}.pu-cari .inp{padding-left:40px;height:42px}
+.pu-bar .btn-p{height:42px;margin-left:auto}
+.pu-tb{background:#fff;border:1px solid #e2e8f0;border-radius:22px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1);overflow:hidden}
+.pu-sc-x{overflow-x:auto}.pu-tb .tbl th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding:12px 16px}.pu-tb .tbl td{padding:11px 16px;vertical-align:middle}.pu-tb .tbl th:first-child,.pu-tb .tbl td:first-child{width:1%;padding-right:0}
+.pu-tb .nm{font-weight:700;color:#1f2937;line-height:1.25}.pu-tb .us{font-size:12px;color:#64748b;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.pu-who{display:flex;align-items:center;gap:12px;min-width:0}.pu-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none;background:var(--bg);color:var(--fg)}
+.av-ADMIN{--bg:#EDE9FE;--fg:#6D28D9}.av-KEPSEK{--bg:#DBEAFE;--fg:#1D4ED8}.av-GURU{--bg:#DCFCE7;--fg:#15803D}.av-SISWA{--bg:#FEF3C7;--fg:#B45309}
+.pu-cb{width:18px;height:18px;accent-color:#16A34A;cursor:pointer}.pu-cb:disabled{opacity:.3;cursor:not-allowed}
+.tbl tr.dipilih td{background:#F0FDF4}
+.lg{font-size:13px;color:#475569;white-space:nowrap}.lg.nol{color:#9ca3af}
+.pu-sel{position:sticky;bottom:12px;z-index:20;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #86EFAC;border-radius:18px;padding:12px 16px;box-shadow:0 8px 24px -8px rgba(15,23,42,.25)}
+.pu-sel.hidden{display:none}
+.pu-sel .ct{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:#166534;flex-wrap:wrap}.pu-sel .ct a{font-size:12px;font-weight:700;color:#15803D;text-decoration:underline;cursor:pointer}
+.btn-x{background:#DC2626;color:#fff;border-color:#DC2626}.btn-x:hover{background:#B91C1C}
+.pu-hint{display:block;font-size:12px;font-weight:400;color:#6b7280;margin-top:6px;line-height:1.45}
+.rl{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.rl-ADMIN{background:#EDE9FE;color:#6D28D9}.rl-KEPSEK{background:#DBEAFE;color:#1D4ED8}.rl-GURU{background:#DCFCE7;color:#15803D}.rl-SISWA{background:#FEF3C7;color:#B45309}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}.st i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.st-a{color:#15803D}.st-n{color:#B91C1C}
+.pw{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;white-space:nowrap;padding:3px 10px;border-radius:999px}.pw .ms{font-size:15px}
+.pw-b{background:#FEF3C7;color:#B45309}.pw-s{color:#15803D;padding-left:0}
+.pu-act{display:flex;gap:6px;white-space:nowrap}.pu-act .btn{width:36px;height:36px;padding:0;justify-content:center}.pu-act .btn .ms{font-size:19px}
+.pu-act .btn:hover{background:#F0FDF4;border-color:#86EFAC;color:#15803D}.pu-act .btn.d:hover{background:#FEF2F2;border-color:#FCA5A5;color:#DC2626}.pu-act .btn.d{color:#dc2626}
+.pu-act .btn:disabled{opacity:.35;pointer-events:none}
+.pu-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid #f1f5f9;font-size:13px;color:#6b7280}
+@media(min-width:1100px){.pu-sc-x{max-height:none}}
+</style>
+</head>
+<body>
+<div id="page" data-title="Pengguna" data-desc="Akun admin dan kepala sekolah. Akun siswa dan guru dikelola dari Data Siswa dan Data Guru.">
+  <div class="pu-sc-g" id="sc"></div>
+  <div class="pu-bar">
+    <div class="pu-cari"><span class="ms">search</span><input id="q" class="inp" placeholder="Cari nama atau username..." /></div>
+    <button id="add" class="btn btn-p"><span class="ms">add</span>Tambah Akun</button>
+  </div>
+  <div class="pu-tb">
+    <div class="pu-sc-x"><table class="tbl"><thead><tr><th><input type="checkbox" class="pu-cb" id="all" title="Pilih semua siswa dan guru di halaman ini" aria-label="Pilih semua di halaman ini"></th><th>Pengguna</th><th>Peran</th><th>Status</th><th>Password</th><th>Login terakhir</th><th style="width:1%">Aksi</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="pu-ft" id="pg"></div>
+  </div>
+  <div class="pu-sel hidden" id="sel"></div>
+  <dialog id="dlg"><form id="fm" class="p-6 grid gap-4"><h2 id="dt" class="text-lg font-extrabold"></h2><div id="ff" class="grid gap-3"></div>
+    <p id="er" class="text-sm text-red-600 hidden"></p>
+    <div class="flex justify-end gap-2"><button type="button" id="cn" class="btn">Batal</button><button class="btn btn-p">Simpan</button></div></form></dialog>
+</div>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script>
+const ROLE = { ADMIN: 'Admin', KEPSEK: 'Kepala Sekolah', GURU: 'Guru', SISWA: 'Siswa' };
+const KARTU = [['', 'Total Akun', 'group', '#16a34a'], ['ADMIN', 'Admin', 'admin_panel_settings', '#7c3aed'], ['KEPSEK', 'Kepala Sekolah', 'workspace_premium', '#2563eb'], ['GURU', 'Guru', 'badge', '#15803d'], ['SISWA', 'Siswa', 'school', '#d97706']];
+const $ = id => document.getElementById(id), dlg = $('dlg');
+let saya = null; // akun yang sedang login (untuk mengunci hapus/ubah peran akun sendiri)
+let rows = [], meta = { page: 1, totalPages: 1, total: 0 }, q = '', role = '', page = 1, editId = null, timer, jumlah = {};
+const terpilih = new Map(); // id -> {id, nama, username}; hanya akun siswa/guru (password awal acak), bertahan antar halaman
+const dapatDipilih = r => r.role === 'SISWA' || r.role === 'GURU';
+const HINT = { ADMIN: 'Akses penuh: mengelola data master, jadwal, pengaturan, akun pengguna, dan semua rekap.', KEPSEK: 'Hanya memantau: dashboard sekolah, rekap, ekspor, dan peringatan dini. Tidak bisa mengubah data.' };
+const inisial = n => String(n).replace(/^(H\.|Hj\.|Drs\.|Dra\.)\s*/i, '').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase() || '?';
+function login(iso) {
+  if (iso === undefined) return '<span class="lg nol">–</span>';
+  if (!iso) return '<span class="lg nol">Belum pernah login</span>';
+  const d = new Date(iso), s = Math.max(0, (Date.now() - d.getTime()) / 1000), m = Math.floor(s / 60), j = Math.floor(m / 60), hr = Math.floor(j / 24);
+  const t = m < 1 ? 'Baru saja' : m < 60 ? `${m} menit lalu` : j < 24 ? `${j} jam lalu` : hr < 7 ? `${hr} hari lalu` : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  return `<span class="lg" title="${esc(d.toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }))}">${t}</span>`;
+}
+/** Dialog konfirmasi. isi = HTML yang sudah di-escape. Mengembalikan true bila pengguna menekan tombol ya. */
+function yakin({ judul, isi, ya = 'Ya, lanjutkan', bahaya = false }) {
+  return new Promise(res => {
+    let v = false;
+    const d = dialogBaru(`<div class="p-6 grid gap-4"><h2 class="text-lg font-extrabold">${esc(judul)}</h2><div class="text-sm text-gray-600 grid gap-2">${isi}</div>
+      <div class="flex justify-end gap-2"><button type="button" class="btn" data-b>Batal</button><button type="button" class="btn ${bahaya ? 'btn-x' : 'btn-p'}" data-y>${esc(ya)}</button></div></div>`, 460);
+    d.querySelector('[data-b]').onclick = () => d.close(); d.querySelector('[data-y]').onclick = () => { v = true; d.close(); };
+    d.addEventListener('close', () => res(v));
+  });
+}
+const catatan = t => `<p class="text-sm bg-yellow-50 border border-yellow-200 text-yellow-900 rounded-xl p-3">${t}</p>`;
+
+function gambarKartu() {
+  $('sc').innerHTML = KARTU.map(([k, lb, ik, w]) => `<button type="button" class="pu-sc ${role === k ? 'on' : ''}" data-r="${k}" style="--w:${w}"><div><div class="lb">${lb}</div><div class="n">${jumlah[k] ?? '–'}</div></div><div class="ik"><span class="ms">${ik}</span></div></button>`).join('');
+}
+async function muatJumlah() {
+  try {
+    const hasil = await Promise.all(KARTU.map(([k]) => api(`/pengguna?limit=1${k ? '&role=' + k : ''}`).then(r => [k, r.meta.total])));
+    hasil.forEach(([k, n]) => { jumlah[k] = n; }); gambarKartu();
+  } catch (e) { /* kartu tetap tampil tanpa angka */ }
+}
+const tombol = (ikon, judul, att, kelas = '') => `<button class="btn ${kelas}" ${att} title="${judul}" aria-label="${judul}"><span class="ms">${ikon}</span></button>`;
+function baris(r) {
+  const tertaut = dapatDipilih(r), diri = saya && r.id === saya.id, asal = r.role === 'SISWA' ? 'Siswa' : 'Guru';
+  const pw = r.mustChangePassword ? '<span class="pw pw-b"><span class="ms">lock_clock</span>Masih password awal</span>' : '<span class="pw pw-s"><span class="ms">check_circle</span>Sudah diganti</span>';
+  const cek = `<input type="checkbox" class="pu-cb" data-c="${r.id}" ${terpilih.has(r.id) ? 'checked' : ''} ${tertaut ? '' : 'disabled'} title="${tertaut ? 'Pilih untuk reset password massal' : 'Reset password admin dan kepala sekolah dilakukan satu per satu'}" aria-label="Pilih ${esc(r.nama)}">`;
+  return `<tr class="${terpilih.has(r.id) ? 'dipilih' : ''}"><td>${cek}</td>
+    <td><div class="pu-who"><span class="pu-av av-${r.role}">${esc(inisial(r.nama))}</span><div style="min-width:0"><div class="nm">${esc(r.nama)}${diri ? ' <span class="text-xs font-semibold text-gray-400">(Anda)</span>' : ''}</div><div class="us">${esc(r.username)}</div></div></div></td>
+    <td><span class="rl rl-${r.role}">${ROLE[r.role] || esc(r.role)}</span></td>
+    <td><span class="st ${r.aktif ? 'st-a' : 'st-n'}"><i></i>${r.aktif ? 'Aktif' : 'Nonaktif'}</span></td><td>${pw}</td><td>${login(r.lastLoginAt)}</td>
+    <td><div class="pu-act">${tombol('key', 'Reset password', `data-k="${r.id}"`)}${tombol('edit', tertaut ? 'Ubah dari Data ' + asal : 'Ubah', `data-e="${r.id}" ${tertaut ? 'disabled' : ''}`)}${tombol('delete', diri ? 'Akun sendiri tidak bisa dihapus' : tertaut ? 'Hapus dari Data ' + asal : 'Hapus', `data-d="${r.id}" ${tertaut || diri ? 'disabled' : ''}`, 'd')}</div></td></tr>`;
+}
+function gambarPilihan() {
+  const n = terpilih.size, bar = $('sel');
+  bar.classList.toggle('hidden', !n);
+  if (n) {
+    const sisa = rows.length ? meta.total - terpilih.size : 0;
+    bar.innerHTML = `<span class="ct"><span class="ms">check_circle</span>${n} akun dipilih${role === 'SISWA' || role === 'GURU' || role === '' ? ` <a id="semua">Pilih semua hasil (${meta.total})</a>` : ''}</span>
+      <span class="flex gap-2"><button type="button" class="btn" id="lepas">Batal pilih</button><button type="button" class="btn btn-p" id="massal"><span class="ms">key</span>Reset password ${n} akun</button></span>`;
+  }
+  const ada = rows.filter(dapatDipilih); const all = $('all');
+  all.disabled = !ada.length; all.checked = !!ada.length && ada.every(r => terpilih.has(r.id)); all.indeterminate = !all.checked && ada.some(r => terpilih.has(r.id));
+}
+function gambar() {
+  $('tb').innerHTML = rows.length ? rows.map(baris).join('') : '<tr><td colspan="7" class="text-center text-gray-400 py-10">Tidak ada akun yang cocok</td></tr>';
+  const akhir = Math.max(1, meta.totalPages);
+  $('pg').innerHTML = `<span>${meta.total} akun &middot; halaman ${meta.page} dari ${akhir}</span><span class="flex gap-2"><button class="btn" data-p="${page - 1}" ${page <= 1 ? 'disabled' : ''}>Sebelumnya</button><button class="btn" data-p="${page + 1}" ${page >= akhir ? 'disabled' : ''}>Berikutnya</button></span>`;
+  gambarPilihan();
+}
+async function muat() {
+  try {
+    const r = await api(`/pengguna?q=${encodeURIComponent(q)}${role ? '&role=' + role : ''}&page=${page}&limit=20`);
+    rows = r.data; meta = r.meta;
+    if (!rows.length && page > 1) { page--; return muat(); }
+    gambar();
+  } catch (e) { $('tb').innerHTML = `<tr><td colspan="7" class="text-center text-red-600 py-10">${esc(errText(e))}</td></tr>`; }
+}
+const segarkan = () => { muat(); muatJumlah(); };
+
+function buka(id) {
+  editId = id; $('er').classList.add('hidden');
+  const r = rows.find(x => x.id === id) || {}, diri = id && saya && id === saya.id;
+  $('dt').textContent = id ? 'Ubah Akun' : 'Tambah Akun';
+  $('ff').innerHTML = `<label class="text-sm font-semibold">Username<input name="username" class="inp mt-1" value="${esc(r.username || '')}" required></label>
+    <label class="text-sm font-semibold">Nama<input name="nama" class="inp mt-1" value="${esc(r.nama || '')}" required></label>
+    <label class="text-sm font-semibold">Peran<select name="role" class="inp mt-1" ${diri ? 'disabled' : ''}><option value="ADMIN" ${r.role === 'ADMIN' ? 'selected' : ''}>Admin</option><option value="KEPSEK" ${r.role === 'KEPSEK' ? 'selected' : ''}>Kepala Sekolah</option></select><span class="pu-hint" id="hr"></span></label>
+    ${id ? `<label class="text-sm font-semibold">Status<select name="aktif" class="inp mt-1" ${diri ? 'disabled' : ''}><option value="true" ${r.aktif ? 'selected' : ''}>Aktif</option><option value="false" ${r.aktif ? '' : 'selected'}>Nonaktif</option></select><span class="pu-hint">Akun nonaktif tidak bisa login.</span></label>`
+      : '<label class="text-sm font-semibold">Password awal (minimal 8 karakter)<input name="password" type="password" class="inp mt-1" autocomplete="new-password" minlength="8" required><span class="pu-hint">Pengguna wajib menggantinya saat login pertama.</span></label>'}`;
+  const sel = $('ff').querySelector('[name=role]'), isiHint = () => { $('hr').textContent = HINT[sel.value] || ''; };
+  sel.onchange = isiHint; isiHint();
+  dlg.showModal();
+}
+async function resetSatu(r) {
+  if (dapatDipilih(r)) {
+    const ok = await yakin({ judul: `Reset password ${r.nama}?`, isi: `<p>Apakah Anda yakin ingin mereset password akun <b>${esc(r.username)}</b>?</p>${catatan('Password awal yang baru akan dibuat dan password lama tidak berlaku lagi. Sesi login akun ini ikut dicabut.')}`, ya: 'Ya, reset' });
+    if (!ok) return;
+    const res = await api(`/pengguna/${r.id}/reset-password`, { method: 'POST', body: {} });
+    await tampilKredensial([{ nama: r.nama, username: r.username, password: res.passwordAwal }], 'Password direset');
+  } else {
+    const p = await mintaPassword('Reset password ' + r.nama); if (!p) return;
+    await api(`/pengguna/${r.id}/reset-password`, { method: 'POST', body: { passwordBaru: p } });
+    toast('Password direset. Pengguna wajib menggantinya saat login berikutnya.');
+  }
+}
+async function resetMassal() {
+  const daftar = [...terpilih.values()]; if (!daftar.length) return;
+  const ok = await yakin({ judul: `Reset password ${daftar.length} akun?`, isi: `<p>Apakah Anda yakin ingin mereset password <b>${daftar.length} akun</b> yang dipilih?</p>${catatan('Setiap akun mendapat password awal acak yang baru, dan password lama langsung tidak berlaku. Sesi login mereka ikut dicabut. Password baru hanya ditampilkan sekali setelah ini, jadi siapkan untuk dicatat atau diunduh.')}`, ya: `Ya, reset ${daftar.length} akun` });
+  if (!ok) return;
+  toast(`Mereset ${daftar.length} akun...`);
+  const hasil = [], gagal = [];
+  for (let i = 0; i < daftar.length; i += 4) {
+    await Promise.all(daftar.slice(i, i + 4).map(async a => {
+      try { const r = await api(`/pengguna/${a.id}/reset-password`, { method: 'POST', body: {} }); hasil.push({ nama: a.nama, username: a.username, password: r.passwordAwal }); }
+      catch (e) { gagal.push(a.nama); }
+    }));
+  }
+  terpilih.clear(); segarkan();
+  if (gagal.length) toast(`${gagal.length} akun gagal direset: ${gagal.slice(0, 3).join(', ')}${gagal.length > 3 ? ', ...' : ''}`);
+  if (hasil.length) { hasil.sort((a, b) => a.nama.localeCompare(b.nama, 'id')); await tampilKredensial(hasil, `Password direset (${hasil.length} akun)`); }
+}
+async function pilihSemuaHasil() {
+  toast('Memilih semua hasil...');
+  let p = 1, total = 1;
+  while (p <= total) {
+    const r = await api(`/pengguna?q=${encodeURIComponent(q)}${role ? '&role=' + role : ''}&page=${p}&limit=100`);
+    r.data.filter(dapatDipilih).forEach(x => terpilih.set(x.id, { id: x.id, nama: x.nama, username: x.username })); total = r.meta.totalPages; p++;
+  }
+  gambar();
+}
+$('q').oninput = e => { clearTimeout(timer); timer = setTimeout(() => { q = e.target.value.trim(); page = 1; muat(); }, 300); };
+$('sc').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; role = b.dataset.r; page = 1; gambarKartu(); muat(); };
+$('add').onclick = () => buka(null);
+$('cn').onclick = () => dlg.close();
+$('pg').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) { page = +b.dataset.p; muat(); } };
+$('all').onchange = e => { rows.filter(dapatDipilih).forEach(r => { if (e.target.checked) terpilih.set(r.id, { id: r.id, nama: r.nama, username: r.username }); else terpilih.delete(r.id); }); gambar(); };
+$('sel').onclick = async e => {
+  try {
+    if (e.target.closest('#lepas')) { terpilih.clear(); gambar(); }
+    else if (e.target.closest('#massal')) await resetMassal();
+    else if (e.target.closest('#semua')) await pilihSemuaHasil();
+  } catch (err) { toast(errText(err)); }
+};
+$('tb').onchange = e => {
+  const c = e.target.closest('[data-c]'); if (!c) return; const r = rows.find(x => x.id === +c.dataset.c);
+  if (c.checked) terpilih.set(r.id, { id: r.id, nama: r.nama, username: r.username }); else terpilih.delete(r.id);
+  c.closest('tr').classList.toggle('dipilih', c.checked); gambarPilihan();
+};
+$('tb').onclick = async e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  try {
+    if (b.dataset.e) buka(+b.dataset.e);
+    else if (b.dataset.k) { await resetSatu(rows.find(x => x.id === +b.dataset.k)); segarkan(); }
+    else if (b.dataset.d) {
+      const r = rows.find(x => x.id === +b.dataset.d);
+      const ok = await yakin({ judul: `Hapus akun ${r.nama}?`, isi: `<p>Apakah Anda yakin ingin menghapus akun <b>${esc(r.username)}</b>? Tindakan ini tidak bisa dibatalkan.</p>${catatan('Akun yang sudah punya riwayat di log audit tidak bisa dihapus, hanya dinonaktifkan.')}`, ya: 'Ya, hapus', bahaya: true });
+      if (!ok) return;
+      await api(`/pengguna/${r.id}`, { method: 'DELETE' }); toast('Akun dihapus'); terpilih.delete(r.id); segarkan();
+    }
+  } catch (err) { toast(errText(err)); }
+};
+$('fm').onsubmit = async e => {
+  e.preventDefault(); $('er').classList.add('hidden');
+  const fd = new FormData(e.target), body = {};
+  for (const k of ['username', 'nama', 'role', 'password']) { const v = fd.get(k); if (v !== null && v !== '') body[k] = v; }
+  if (editId && fd.get('aktif') !== null) body.aktif = fd.get('aktif') === 'true';
+  try {
+    if (editId) {
+      const r = rows.find(x => x.id === editId), ubah = [];
+      if (body.nama !== undefined && body.nama !== r.nama) ubah.push(['Nama', r.nama, body.nama]);
+      if (body.username !== undefined && body.username !== r.username) ubah.push(['Username', r.username, body.username]);
+      if (body.role !== undefined && body.role !== r.role) ubah.push(['Peran', ROLE[r.role], ROLE[body.role]]);
+      if (body.aktif !== undefined && body.aktif !== r.aktif) ubah.push(['Status', r.aktif ? 'Aktif' : 'Nonaktif', body.aktif ? 'Aktif' : 'Nonaktif']);
+      if (!ubah.length) { dlg.close(); toast('Tidak ada perubahan'); return; }
+      const cabut = (body.aktif === false && r.aktif) || (body.role && body.role !== r.role);
+      const ok = await yakin({ judul: `Ubah akun ${r.nama}?`, isi: `<p>Apakah Anda yakin ingin mengubah akun ini?</p><ul class="grid gap-1">${ubah.map(([k, a, b]) => `<li><b>${k}:</b> ${esc(a)} &rarr; <b>${esc(b)}</b></li>`).join('')}</ul>${cabut ? catatan('Sesi login akun ini akan dicabut, jadi pengguna harus login ulang.') : ''}`, ya: 'Ya, simpan' });
+      if (!ok) return;
+    }
+    await api(editId ? `/pengguna/${editId}` : '/pengguna', { method: editId ? 'PUT' : 'POST', body });
+    dlg.close(); toast('Data tersimpan'); segarkan();
+  } catch (err) { $('er').textContent = errText(err); $('er').classList.remove('hidden'); }
+};
+gambarKartu(); segarkan();
+api('/auth/me').then(u => { saya = u; if (rows.length) gambar(); }).catch(() => {});
+</script>
+</body>
 </html>

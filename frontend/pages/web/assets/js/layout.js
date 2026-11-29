@@ -23,7 +23,7 @@
     SISWA: [['Menu', [['siswa/beranda.html', 'Beranda', 'home'], ['siswa/jadwal.html', 'Jadwal Pelajaran', 'calendar_month']]],
       ['Absensi', [['siswa/absen.html', 'Jadwal & Absen Mapel', 'how_to_reg'], ['siswa/izin.html', 'Ajukan Izin / Sakit', 'medical_services'], ['siswa/riwayat.html', 'Riwayat', 'history']]]],
     KEPSEK: [['Menu', [['kepsek/beranda.html', 'Beranda', 'home']]],
-      ['Monitoring', [['kepsek/dashboard-sekolah.html', 'Dashboard Sekolah', 'dashboard'], ['kepsek/rekap-sekolah.html', 'Rekap & Ekspor', 'table_chart'], ['kepsek/peringatan.html', 'Peringatan Dini', 'warning']]]],
+      ['Monitoring', [['kepsek/daftar-siswa.html', 'Daftar Siswa', 'groups'], ['kepsek/dashboard-sekolah.html', 'Dashboard Sekolah', 'dashboard'], ['kepsek/rekap-sekolah.html', 'Rekap & Ekspor', 'table_chart'], ['kepsek/peringatan.html', 'Peringatan Dini', 'warning']]]],
   };
   const siswa = user.role === 'SISWA';
   // Tampilan sidebar bertumpuk (logo di atas, tanpa header desktop, tombol Keluar di bawah nama): semua peran.

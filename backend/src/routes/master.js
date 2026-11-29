@@ -69,6 +69,11 @@ const PENG = { toleransiMenit: 'i', durasiSesiMenit: 'i', lampiranSakitWajib: 'b
 const RENTANG = { toleransiMenit: [0, 120], durasiSesiMenit: [1, 240], ambangKehadiran: [0, 100], ambangTerlambat: [1, 100], ambangAlpa: [1, 100], radiusMeter: [20, 2000] };
 const ambil = () => prisma.pengaturan.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
 master.get('/pengaturan', auth, roles('ADMIN', 'KEPSEK', 'GURU'), wrap(async (req, res) => res.json(await ambil())));
+/** Siapa dan kapan terakhir mengubah pengaturan (dari log audit). null bila belum pernah diubah. */
+master.get('/pengaturan/terakhir', auth, roles('ADMIN'), wrap(async (req, res) => {
+  const l = await prisma.logAudit.findFirst({ where: { entitas: 'Pengaturan' }, orderBy: { id: 'desc' }, include: { user: { select: { id: true, nama: true } } } });
+  res.json(l ? { waktu: l.createdAt, oleh: l.user } : null);
+}));
 master.put('/pengaturan', auth, roles('ADMIN'), wrap(async (req, res) => {
   const data = parse(PENG, req.body, true), errors = {};
   for (const [k, [min, max]] of Object.entries(RENTANG)) if (k in data && (data[k] < min || data[k] > max)) errors[k] = `harus antara ${min} dan ${max}`;
