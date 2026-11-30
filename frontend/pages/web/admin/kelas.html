@@ -1,14 +1,131 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Kelas - SIHADIR</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/app.css"></head>
-<body><div id="page" data-title="Data Kelas" data-desc="Kelola kelas, tingkat, dan wali kelas."><div id="crud"></div></div>
-<script src="../assets/js/api.js"></script>
-<script src="../assets/js/ui.js"></script>
-<script src="../assets/js/layout.js"></script>
-<script src="../assets/js/crud.js"></script>
-<script>createCrud({path:'kelas',title:'Kelas',
- columns:[{key:'nama',label:'Nama Kelas'},{key:'tingkat',label:'Tingkat'},{key:'jurusan',label:'Jurusan'},{label:'Wali Kelas',get:r=>r.waliGuru?.nama},{label:'Tahun Ajaran',get:r=>r.tahunAjaran&&r.tahunAjaran.nama+' '+cap(r.tahunAjaran.semester)}],
- fields:[{key:'nama',label:'Nama Kelas'},{key:'tingkat',label:'Tingkat',options:['X','XI','XII']},{key:'jurusan',label:'Jurusan (contoh: Pengembangan Perangkat Lunak dan Gim)',optional:1},
-  {key:'waliGuruId',label:'Wali Kelas',from:{path:'guru',label:g=>g.nama},optional:1},
-  {key:'tahunAjaranId',label:'Tahun Ajaran',from:{path:'tahun-ajaran',label:t=>t.nama+' '+cap(t.semester)}}]})</script></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Data Kelas - SIHADIR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/app.css" />
+  <style>
+    .kl-wrap{max-width:1320px;margin:0 auto}
+    .kl-overview{position:relative;overflow:hidden;margin-bottom:24px;padding:22px;border:1px solid #dceee4;border-radius:22px;background:linear-gradient(125deg,#fff 0%,#f0fdf4 58%,#eff6ff 100%);box-shadow:0 14px 35px -28px rgba(15,91,59,.5)}
+    .kl-overview:after{content:"";position:absolute;width:220px;height:220px;right:-85px;top:-130px;border-radius:50%;background:rgba(34,197,94,.08);pointer-events:none}
+    .kl-overview>*{position:relative;z-index:1}
+    .kl-kicker{display:flex;align-items:center;gap:7px;color:#15803d;font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+    .kl-title{margin-top:7px;color:#123c2b;font-size:24px;font-weight:800;letter-spacing:-.035em}
+    .kl-copy{margin-top:4px;color:#64748b;font-size:12px}
+    .kl-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:17px}
+    .kl-stat{display:flex;align-items:center;gap:11px;padding:12px 14px;border:1px solid rgba(226,232,240,.9);border-radius:15px;background:rgba(255,255,255,.84)}
+    .kl-stat-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:#dcfce7;color:#15803d}
+    .kl-stat-icon.blue{background:#dbeafe;color:#2563eb}.kl-stat-icon.amber{background:#fef3c7;color:#b45309}
+    .kl-stat strong{display:block;color:#0f172a;font-size:22px;font-weight:800;line-height:1}
+    .kl-stat small{display:block;margin-top:4px;color:#64748b;font-size:10px;font-weight:600}
+    .kl-list{overflow:hidden;border:1px solid #dceee4;border-radius:20px;background:#fff;box-shadow:0 12px 30px -26px rgba(15,91,59,.55)}
+    .kl-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 19px;border-bottom:1px solid #e3efe7;background:linear-gradient(110deg,#fff,#f0fdf4)}
+    .kl-head-title{display:flex;align-items:center;gap:12px}
+    .kl-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#dcfce7;color:#15803d}
+    .kl-head h2{color:#123c2b;font-size:17px;font-weight:800}
+    .kl-head p{margin-top:3px;color:#64748b;font-size:12px}
+    .kl-tag{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #dceee4;border-radius:999px;background:#fff;color:#15803d;font-size:11px;font-weight:800}
+    #crud{padding:14px 18px 5px}
+    #crud>div:first-child{align-items:center;margin-bottom:12px;padding:0 0 13px;border:0;border-radius:0;background:transparent;box-shadow:none}
+    #crud>div:first-child>div:first-child{gap:9px}
+    #crud #q{max-width:320px!important;min-height:42px;border-color:#dbe3e8;border-radius:12px;background:#fbfdfc}
+    #crud #q:focus{background:#fff}
+    #crud #flt{max-width:240px!important;min-height:42px;border-color:#dbe3e8;border-radius:12px}
+    #crud .btn-p{min-height:42px;padding:9px 15px;border-radius:12px;box-shadow:0 6px 14px -10px rgba(21,128,61,.85)}
+    #crud>.card{overflow-x:auto;border:0;border-radius:0;box-shadow:none}
+    #crud table.tbl{font-size:13px}
+    #crud .tbl th{padding:13px 14px;background:#effaf3;color:#166534;font-size:11px;letter-spacing:.02em}
+    #crud .tbl td{height:55px;padding:9px 14px;border-top-color:#eef2f5}
+    #crud .tbl tbody tr:nth-child(even) td{background:#fbfdfc}
+    #crud .tbl tbody tr:hover td{background:#f0fdf4}
+    #crud .tbl td .btn{width:36px;height:36px;padding:0;justify-content:center;border-radius:11px}
+    #crud #pg{padding:12px 2px;color:#64748b}
+    @media(max-width:640px){.kl-overview{padding:17px;border-radius:20px}.kl-title{font-size:22px}.kl-stats{gap:7px}.kl-stat{gap:8px;padding:9px}.kl-stat-icon{width:32px;height:32px;border-radius:10px}.kl-stat strong{font-size:19px}.kl-stat small{font-size:9px}.kl-list{border-radius:17px}.kl-head{padding:13px}.kl-tag{display:none}#crud{padding:11px 12px 5px}#crud>div:first-child>div:first-child{width:100%}#crud #q{max-width:none!important}#crud #flt{max-width:none!important;flex:1}#crud>div:first-child>div:last-child{width:100%}#crud>div:first-child>div:last-child .btn-p{width:100%;justify-content:center}}
+  </style>
+</head>
+<body>
+  <div id="page" data-title="Data Kelas" data-desc="Kelola kelas, tingkat, dan wali kelas untuk setiap tahun ajaran.">
+    <div class="kl-wrap">
+      <section class="kl-overview" aria-label="Ringkasan kelas">
+        <div class="kl-kicker"><span class="ms">account_tree</span> Struktur kelas sekolah</div>
+        <h2 class="kl-title">Kelas yang tertata, siswa lebih mudah dipantau.</h2>
+        <p class="kl-copy">Ringkasan menggunakan tahun ajaran aktif. Atur periode dari filter untuk melihat kelas lainnya.</p>
+        <div class="kl-stats">
+          <div class="kl-stat"><span class="kl-stat-icon"><span class="ms">meeting_room</span></span><div><strong id="kl-total">—</strong><small>Kelas pada periode aktif</small></div></div>
+          <div class="kl-stat"><span class="kl-stat-icon blue"><span class="ms">groups</span></span><div><strong id="kl-siswa">—</strong><small>Siswa pada periode aktif</small></div></div>
+          <div class="kl-stat"><span class="kl-stat-icon amber"><span class="ms">person_off</span></span><div><strong id="kl-tanpa-wali">—</strong><small>Kelas belum punya wali</small></div></div>
+        </div>
+      </section>
+
+      <section class="kl-list" aria-labelledby="kl-title-list">
+        <header class="kl-head">
+          <div class="kl-head-title"><span class="kl-icon ms">class</span><div><h2 id="kl-title-list">Kelola kelas</h2><p>Cari kelas, cek jumlah siswa, dan buka daftar siswa dengan cepat.</p></div></div>
+          <span class="kl-tag"><span class="ms" style="font-size:16px">school</span>Data akademik</span>
+        </header>
+        <div id="crud"></div>
+      </section>
+    </div>
+  </div>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/crud.js"></script>
+  <script>
+    createCrud({
+      path: "kelas",
+      title: "Kelas",
+      filter: {
+        key: "tahunAjaranId",
+        label: "Semua tahun ajaran",
+        defaultActive: true,
+        from: { path: "tahun-ajaran", label: t => t.nama + " · " + cap(t.semester) + (t.aktif ? " · Aktif" : ""), value: t => t.id, active: t => t.aktif },
+      },
+      columns: [
+        { key: "nama", label: "Nama Kelas" },
+        { key: "tingkat", label: "Tingkat" },
+        { key: "jurusan", label: "Jurusan" },
+        { label: "Wali Kelas", get: r => r.waliGuru?.nama || "Belum ditentukan" },
+        { label: "Siswa", get: r => r._count?.siswa ?? 0 },
+        { label: "Tahun Ajaran", get: r => r.tahunAjaran && r.tahunAjaran.nama + " " + cap(r.tahunAjaran.semester) },
+      ],
+      fields: [
+        { key: "nama", label: "Nama Kelas" },
+        { key: "tingkat", label: "Tingkat", options: ["X","XI","XII"] },
+        { key: "jurusan", label: "Jurusan (contoh: Pengembangan Perangkat Lunak dan Gim)", optional: 1 },
+        { key: "waliGuruId", label: "Wali Kelas", from: { path: "guru", label: g => g.nama }, optional: 1 },
+        { key: "tahunAjaranId", label: "Tahun Ajaran", from: { path: "tahun-ajaran", label: t => t.nama + " " + cap(t.semester) } },
+      ],
+      actions: [{
+        icon: "groups",
+        title: "Lihat siswa kelas ini",
+        run: r => { location.href = urlHalaman("admin/siswa.html?kelasId=" + r.id); },
+      }],
+      deleteMsg: r => {
+        const siswa = r._count?.siswa || 0, jadwal = r._count?.jadwal || 0;
+        return siswa || jadwal
+          ? "Kelas " + r.nama + " masih memiliki " + siswa + " siswa dan " + jadwal + " jadwal. Hapus hanya jika data terkait memang sudah dipindahkan."
+          : "Hapus kelas " + r.nama + "?";
+      },
+    });
+
+    async function semuaKelas() {
+      const rows = []; let page = 1, meta;
+      do { const r = await api("/kelas?page=" + page + "&limit=100"); rows.push(...r.data); meta = r.meta; page++; } while (page <= meta.totalPages);
+      return rows;
+    }
+    async function muatRingkasan() {
+      const rows = await semuaKelas(), aktif = rows.filter(k => k.tahunAjaran?.aktif), data = aktif.length ? aktif : rows;
+      document.getElementById("kl-total").textContent = data.length;
+      document.getElementById("kl-siswa").textContent = data.reduce((n,k) => n + Number(k._count?.siswa || 0), 0);
+      document.getElementById("kl-tanpa-wali").textContent = data.filter(k => !k.waliGuruId).length;
+    }
+    muatRingkasan().catch(() => {});
+    window.addEventListener("crud-data-changed", e => {
+      if (["kelas","siswa","tahun-ajaran"].includes(e.detail?.path)) muatRingkasan().catch(() => {});
+    });
+  </script>
+</body>
+</html>

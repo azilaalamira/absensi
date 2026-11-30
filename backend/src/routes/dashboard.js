@@ -29,7 +29,7 @@ const num = v => Number(v); // COUNT(*) dari $queryRaw berupa BigInt
 dashboard.get('/hari-ini', wrap(async (req, res) => {
   const ids = await kelasIds(req), peng = await ambilPengaturan(), w = waktuSekolah(peng.zonaWaktu), tanggal = tglDate(w.tanggal);
   const libur = await prisma.hariLibur.findUnique({ where: { tanggal } });
-  const dasar = { tanggal: w.tanggal, hariLibur: libur?.keterangan || (w.hari ? null : 'Hari Minggu') };
+  const dasar = { tanggal: w.tanggal, hariLibur: libur?.keterangan || (w.hari ? null : w.liburPekan) };
   if (!w.hari || libur || kosong(ids)) return res.json({ ...dasar, ringkasan: hitung({}), sesiAktif: 0, sesiTidakDibuka: 0, pengajuanTertunda: 0, kelas: [] });
 
   const kelas = await prisma.kelas.findMany({ where: { tahunAjaran: { aktif: true }, ...(ids && { id: { in: ids } }) }, orderBy: { nama: 'asc' },

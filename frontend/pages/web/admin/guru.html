@@ -1,55 +1,127 @@
 <!doctype html>
 <html lang="id">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Data Guru - SIHADIR</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="../assets/css/app.css" />
-  </head>
-  <body>
-    <div
-      id="page"
-      data-title="Data Guru"
-      data-desc="Kelola data guru dan akun login guru. Username guru adalah NIP-nya."
-    >
-      <div id="crud"></div>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Data Guru - SIHADIR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/app.css" />
+  <style>
+    .gr-wrap{max-width:1320px;margin:0 auto}
+    .gr-overview{position:relative;overflow:hidden;margin-bottom:24px;padding:22px;border:1px solid #dceee4;border-radius:22px;background:linear-gradient(125deg,#fff 0%,#f0fdf4 58%,#eff6ff 100%);box-shadow:0 14px 35px -28px rgba(15,91,59,.5)}
+    .gr-overview:after{content:"";position:absolute;width:220px;height:220px;right:-85px;top:-130px;border-radius:50%;background:rgba(34,197,94,.08);pointer-events:none}
+    .gr-overview>*{position:relative;z-index:1}
+    .gr-kicker{display:flex;align-items:center;gap:7px;color:#15803d;font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+    .gr-title{margin-top:7px;color:#123c2b;font-size:24px;font-weight:800;letter-spacing:-.035em}
+    .gr-copy{margin-top:4px;color:#64748b;font-size:12px}
+    .gr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:17px}
+    .gr-stat{display:flex;align-items:center;gap:11px;padding:12px 14px;border:1px solid rgba(226,232,240,.9);border-radius:15px;background:rgba(255,255,255,.84)}
+    .gr-stat-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:#dcfce7;color:#15803d}
+    .gr-stat-icon.blue{background:#dbeafe;color:#2563eb}.gr-stat-icon.amber{background:#fef3c7;color:#b45309}.gr-stat-icon.violet{background:#ede9fe;color:#7c3aed}
+    .gr-stat strong{display:block;color:#0f172a;font-size:22px;font-weight:800;line-height:1}
+    .gr-stat small{display:block;margin-top:4px;color:#64748b;font-size:10px;font-weight:600}
+    .gr-list{overflow:hidden;border:1px solid #dceee4;border-radius:20px;background:#fff;box-shadow:0 12px 30px -26px rgba(15,91,59,.55)}
+    .gr-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 19px;border-bottom:1px solid #e3efe7;background:linear-gradient(110deg,#fff,#f0fdf4)}
+    .gr-head-title{display:flex;align-items:center;gap:12px}
+    .gr-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#dcfce7;color:#15803d}
+    .gr-head h2{color:#123c2b;font-size:17px;font-weight:800}
+    .gr-head p{margin-top:3px;color:#64748b;font-size:12px}
+    .gr-tag{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #dceee4;border-radius:999px;background:#fff;color:#15803d;font-size:11px;font-weight:800}
+    #crud{padding:14px 18px 5px}
+    #crud>div:first-child{align-items:center;margin-bottom:12px;padding:0 0 13px;border:0;border-radius:0;background:transparent;box-shadow:none}
+    #crud>div:first-child>div:first-child{gap:9px}
+    #crud #q{max-width:340px!important;min-height:42px;border-color:#dbe3e8;border-radius:12px;background:#fbfdfc}
+    #crud #q:focus{background:#fff}
+    #crud .btn-p{min-height:42px;padding:9px 15px;border-radius:12px;box-shadow:0 6px 14px -10px rgba(21,128,61,.85)}
+    #crud>.card{overflow-x:auto;border:0;border-radius:0;box-shadow:none}
+    #crud table.tbl{font-size:13px}
+    #crud .tbl th{padding:13px 14px;background:#effaf3;color:#166534;font-size:11px;letter-spacing:.02em}
+    #crud .tbl td{height:55px;padding:9px 14px;border-top-color:#eef2f5}
+    #crud .tbl tbody tr:nth-child(even) td{background:#fbfdfc}
+    #crud .tbl tbody tr:hover td{background:#f0fdf4}
+    #crud .tbl td .btn{width:36px;height:36px;padding:0;justify-content:center;border-radius:11px}
+    #crud #pg{padding:12px 2px;color:#64748b}
+    @media(max-width:850px){.gr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:640px){.gr-overview{padding:17px;border-radius:20px}.gr-title{font-size:22px}.gr-stats{gap:7px}.gr-stat{gap:8px;padding:9px}.gr-stat-icon{width:32px;height:32px;border-radius:10px}.gr-stat strong{font-size:19px}.gr-stat small{font-size:9px}.gr-list{border-radius:17px}.gr-head{padding:13px}.gr-tag{display:none}#crud{padding:11px 12px 5px}#crud>div:first-child>div:first-child{width:100%}#crud #q{max-width:none!important}#crud>div:first-child>div:last-child{width:100%}#crud>div:first-child>div:last-child .btn-p{width:100%;justify-content:center}}
+  </style>
+</head>
+<body>
+  <div id="page" data-title="Data Guru" data-desc="Kelola data guru dan akun login guru. Username guru adalah NIP-nya.">
+    <div class="gr-wrap">
+      <section class="gr-overview" aria-label="Ringkasan data guru">
+        <div class="gr-kicker"><span class="ms">badge</span> Direktori tenaga pendidik</div>
+        <h2 class="gr-title">Data guru dan aktivitas mengajar.</h2>
+        <p class="gr-copy">Pantau status akun, kelas perwalian, dan keterlibatan guru pada jadwal sekolah.</p>
+        <div class="gr-stats">
+          <div class="gr-stat"><span class="gr-stat-icon"><span class="ms">groups</span></span><div><strong id="gr-total">—</strong><small>Total guru</small></div></div>
+          <div class="gr-stat"><span class="gr-stat-icon blue"><span class="ms">verified_user</span></span><div><strong id="gr-aktif">—</strong><small>Akun aktif</small></div></div>
+          <div class="gr-stat"><span class="gr-stat-icon amber"><span class="ms">supervisor_account</span></span><div><strong id="gr-wali">—</strong><small>Kelas dengan wali</small></div></div>
+          <div class="gr-stat"><span class="gr-stat-icon violet"><span class="ms">event_available</span></span><div><strong id="gr-jadwal">—</strong><small>Guru punya jadwal</small></div></div>
+        </div>
+      </section>
+
+      <section class="gr-list" aria-labelledby="gr-list-title">
+        <header class="gr-head">
+          <div class="gr-head-title"><span class="gr-icon ms">supervisor_account</span><div><h2 id="gr-list-title">Kelola data guru</h2><p>Cari berdasarkan NIP, nama, atau email. Reset kata sandi tersedia di tiap baris.</p></div></div>
+          <span class="gr-tag"><span class="ms" style="font-size:16px">manage_accounts</span>Akun guru</span>
+        </header>
+        <div id="crud"></div>
+      </section>
     </div>
-    <script src="../assets/js/api.js"></script>
-    <script src="../assets/js/ui.js"></script>
-    <script src="../assets/js/layout.js"></script>
-    <script src="../assets/js/crud.js"></script>
-    <script>
-      createCrud({
-        path: "guru",
-        title: "Guru",
-        columns: [
-          { key: "nip", label: "NIP" },
-          { key: "nama", label: "Nama" },
-          { key: "email", label: "Email" },
-          { key: "aktif", label: "Status", bool: 1 },
-        ],
-        fields: [
-          { key: "nip", label: "NIP" },
-          { key: "nama", label: "Nama" },
-          { key: "email", label: "Email", type: "email", optional: 1 },
-          { key: "aktif", label: "Status", bool: 1, options: AKTIF },
-        ],
-        actions: [
-          {
-            icon: "key",
-            title: "Reset password",
-            when: (r) => !!r.userId,
-            run: async (r) => {
-              await resetAkun(r.userId, r.nama, r.nip);
-            },
-          },
-        ],
-      });
-    </script>
-  </body>
+  </div>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/crud.js"></script>
+  <script>
+    createCrud({
+      path: "guru",
+      title: "Guru",
+      columns: [
+        { key: "nip", label: "NIP" },
+        { key: "nama", label: "Nama" },
+        { key: "email", label: "Email" },
+        { label: "Kelas Wali", get: r => r._count?.kelasWali ?? 0 },
+        { label: "Jadwal", get: r => r._count?.jadwal ?? 0 },
+        { key: "aktif", label: "Status", bool: 1 },
+      ],
+      fields: [
+        { key: "nip", label: "NIP" },
+        { key: "nama", label: "Nama" },
+        { key: "email", label: "Email", type: "email", optional: 1 },
+        { key: "aktif", label: "Status", bool: 1, options: AKTIF },
+      ],
+      actions: [{
+        icon: "key",
+        title: "Reset password",
+        when: r => !!r.userId,
+        run: async r => { await resetAkun(r.userId, r.nama, r.nip); },
+      }],
+      deleteMsg: r => {
+        const kelas = r._count?.kelasWali || 0, jadwal = r._count?.jadwal || 0;
+        return kelas || jadwal
+          ? "Guru " + r.nama + " masih menjadi wali " + kelas + " kelas dan mengajar " + jadwal + " jadwal. Ubah penugasan terlebih dahulu jika ingin menghapusnya."
+          : "Hapus data guru " + r.nama + "?";
+      },
+    });
+
+    async function semuaGuru() {
+      const rows = []; let page = 1, meta;
+      do { const r = await api("/guru?page=" + page + "&limit=100"); rows.push(...r.data); meta = r.meta; page++; } while (page <= meta.totalPages);
+      return rows;
+    }
+    async function muatRingkasan() {
+      const rows = await semuaGuru();
+      document.getElementById("gr-total").textContent = rows.length;
+      document.getElementById("gr-aktif").textContent = rows.filter(g => g.aktif).length;
+      document.getElementById("gr-wali").textContent = rows.reduce((n,g) => n + Number(g._count?.kelasWali || 0), 0);
+      document.getElementById("gr-jadwal").textContent = rows.filter(g => Number(g._count?.jadwal || 0) > 0).length;
+    }
+    muatRingkasan().catch(() => {});
+    window.addEventListener("crud-data-changed", e => {
+      if (["guru","kelas","jadwal"].includes(e.detail?.path)) muatRingkasan().catch(() => {});
+    });
+  </script>
+</body>
 </html>

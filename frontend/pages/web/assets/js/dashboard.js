@@ -11,7 +11,7 @@ const BATAS_PERHATIAN = 6; // siswa yang tampil lebih dulu di kotak "perlu perha
 const BATAS_PILL = 8; // lebih dari ini, pilihan kelas berubah menjadi dropdown
 const BATAS_BANDING = 8; // kelas yang tampil lebih dulu di kotak perbandingan (terendah dulu)
 const KEADAAN_LABEL = { BELUM_DIBUKA: 'Belum dibuka', DIBUKA: 'Sesi aktif', DITUTUP: 'Sesi ditutup', TIDAK_DIBUKA: 'Tidak dibuka' };
-const KEADAAN_WARNA = { DIBUKA: 'DIBUKA', TIDAK_DIBUKA: 'ALPA' };
+const KEADAAN_WARNA = { DIBUKA: 'DIBUKA', TIDAK_DIBUKA: 'ALPA', BELUM_DIBUKA: 'D-TERTUNGGU', DITUTUP: 'D-SELESAI' };
 const persenTeks = p => (p === null || p === undefined ? '-' : p + '%');
 const inisial = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
 
@@ -20,11 +20,12 @@ function mulaiDashboard({ rekapUrl, pengajuanUrl }) {
   const root = document.getElementById('dash'), user = getUser();
   if (!root || !user || !localStorage.getItem('token')) return;
   const bolehKoreksi = user.role !== 'KEPSEK', adalahGuru = user.role === 'GURU';
+  const urlSesi = user.role === 'ADMIN' ? 'qr.html' : user.role === 'GURU' ? 'sesi.html' : '';
   const $ = s => root.querySelector(s), grafik = {};
   const bulanIni = new Date().toLocaleDateString('sv-SE').slice(0, 7);
   let semuaPerhatian = false, semuaBanding = false, zona = '', kelasId = '', per = 'hari', hariPerhatian = 30, bulan = bulanIni, tandaHari = '', pengRows = [];
 
-  document.head.insertAdjacentHTML('beforeend', '<style>.dk-sc{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:18px;padding:16px 18px;border:1px solid #e2e8f0;border-bottom:4px solid var(--w);box-shadow:0 2px 12px -4px rgba(15,23,42,.1);min-width:0}.dk-sc .lb{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#475569}.dk-sc .n{font-size:30px;font-weight:800;line-height:1.15;color:#0f172a}.dk-sc .n.t-hijau{color:#15803d}.dk-sc .n.t-merah{color:#b91c1c}.dk-sc .sb{font-size:12px;color:#64748b;margin-top:2px}.dk-sc .ik{flex:none;width:48px;height:48px;border-radius:14px;background:var(--w);color:#fff;display:grid;place-items:center}.dk-sc .ik .ms{font-size:26px}.dk-ring{display:grid;gap:12px}.dk-ring .big{font-size:34px;font-weight:800;line-height:1}.dk-box{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:20px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1);min-width:0;display:flex;flex-direction:column}.dk-box>.dk-isi{flex:1;min-width:0}.dk-box .dk-jd{font-size:16px;font-weight:800;color:#1f2937;display:flex;align-items:center;gap:8px}.dk-box .dk-jd .ms{font-size:20px;color:#15803d}.dk-box .dk-jd .ms.m{color:#DC2626}.dk-box .d-kartu{background:#f8fafc;box-shadow:none}.dk-lib{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:14px 18px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1)}.dk-lib .ic{width:44px;height:44px;border-radius:13px;background:#F0FDF4;color:#15803D;display:grid;place-items:center;flex:none}.dk-lib .ic .ms{font-size:24px}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>.dk-sc{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:18px;padding:16px 18px;border:1px solid #e2e8f0;border-bottom:4px solid var(--w);box-shadow:0 2px 12px -4px rgba(15,23,42,.1);min-width:0}.dk-sc .lb{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#475569}.dk-sc .n{font-size:30px;font-weight:800;line-height:1.15;color:#0f172a}.dk-sc .n.t-hijau{color:#15803d}.dk-sc .n.t-merah{color:#b91c1c}.dk-sc .sb{font-size:13px;color:#64748b;margin-top:2px}.dk-sc .ik{flex:none;width:48px;height:48px;border-radius:14px;background:var(--w);color:#fff;display:grid;place-items:center}.dk-sc .ik .ms{font-size:26px}.dk-ring{display:grid;gap:12px}.dk-ring .big{font-size:34px;font-weight:800;line-height:1}.dk-box{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:20px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1);min-width:0;display:flex;flex-direction:column}.dk-box>.dk-isi{flex:1;min-width:0}.dk-box .dk-jd{font-size:16px;font-weight:800;color:#1f2937;display:flex;align-items:center;gap:8px}.dk-box .dk-jd .ms{font-size:20px;color:#15803d}.dk-box .dk-jd .ms.m{color:#DC2626}.dk-box .d-kartu{background:#f8fafc;box-shadow:none}.dk-lib{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:14px 18px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1)}.dk-lib .ic{width:44px;height:44px;border-radius:13px;background:#F0FDF4;color:#15803D;display:grid;place-items:center;flex:none}.dk-lib .ic .ms{font-size:24px}</style>');
   const kotakTren = `<div class="dk-box"><div class="d-hd mb-3"><h2 class="dk-jd"><span class="ms">monitoring</span>Tren kehadiran</h2><div id="pp2" class="d-pills"><button type="button" class="d-pill on" data-p="hari">Harian</button><button type="button" class="d-pill" data-p="minggu">Mingguan</button><button type="button" class="d-pill" data-p="bulan">Bulanan</button></div></div>
           <div class="dk-isi"><div id="tren"></div></div></div>`;
   const kotakBanding = `<div class="dk-box"><div class="d-hd mb-3"><h2 id="bj" class="dk-jd"><span class="ms">leaderboard</span><span id="bjt">Perbandingan antar kelas</span></h2><input id="bl" type="month" class="inp" style="max-width:170px" aria-label="Bulan"></div>
@@ -76,7 +77,8 @@ function mulaiDashboard({ rekapUrl, pengajuanUrl }) {
       + stat('Alpa', s.alpa, `${s.belum ?? 0} belum absen`, 'person_off', s.alpa ? 'merah' : 'hijau', s.alpa ? 't-merah' : '')
       + stat('Sesi absensi', d.sesiAktif, `sesi sedang aktif${d.sesiTidakDibuka ? ` &middot; <b class="t-merah">${d.sesiTidakDibuka} tidak dibuka</b>` : ''}`, 'qr_code_2', 'oranye');
     $('#warn').innerHTML = d.sesiTidakDibuka ? `<div class="d-warn"><span class="ic"><span class="ms">priority_high</span></span><div><div class="kk">PERINGATAN PRESENSI</div>
-      <p class="font-bold">${d.sesiTidakDibuka} sesi mapel belum dibuka oleh guru</p><p class="text-sm text-gray-600">Siswa pada sesi itu akan tercatat Alpa bila sesi tidak dibuka sampai jamnya berakhir.</p></div></div>` : '';
+      <p class="font-bold">${d.sesiTidakDibuka} sesi mapel belum dibuka oleh guru</p><p class="text-sm text-gray-600">Siswa pada sesi itu akan tercatat Alpa bila sesi tidak dibuka sampai jamnya berakhir.</p></div><a class="d-warn-action" data-sesi-link href="#"><span class="ms">qr_code_2</span>Kelola sesi absensi<span class="ms">arrow_forward</span></a></div>` : '';
+    const linkSesi = $('#warn [data-sesi-link]'); if (linkSesi) { if (urlSesi) linkSesi.href = urlSesi; else linkSesi.hidden = true; }
     $('#kls').innerHTML = d.kelas.length ? d.kelas.map(k => {
       const r = k.ringkasan;
       return `<div class="d-kartu"><div class="d-hd"><div><a class="nm" href="${rekapLink(k.id)}">${esc(k.nama)}</a><div class="text-xs text-gray-500">${k.jumlahSiswa} siswa${r.belum ? ` &middot; ${r.belum} belum absen` : ''}</div></div>
@@ -148,7 +150,7 @@ function mulaiDashboard({ rekapUrl, pengajuanUrl }) {
       wadahGrafik('tren', 260);
       buatGrafik('tren', { type: 'line',
         data: { labels: r.seri.map(x => labelTren(x.label)), datasets: [{ label: 'Kehadiran (%)', data: r.seri.map(x => x.persen), borderColor: WARNA_STATUS.hadir, backgroundColor: 'rgba(22,163,74,.12)', fill: true, tension: .3, spanGaps: true, pointRadius: 4, pointBackgroundColor: '#fff', pointBorderWidth: 2 }] },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: sumbuMin(r.seri.map(x => x.persen)), max: 100, ticks: { callback: v => v + '%' } }, x: { grid: { display: false } } }, plugins: { legend: { display: false },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: sumbuMin(r.seri.map(x => x.persen)), max: 100, ticks: { font: { size: 12 }, callback: v => v + '%' } }, x: { grid: { display: false }, ticks: { font: { size: 12 } } } }, plugins: { legend: { display: false },
           tooltip: { callbacks: { label: c => 'Kehadiran: ' + persenTeks(c.parsed.y), afterLabel: c => ringkasTip(r.seri[c.dataIndex]) } } } } });
       $('#c-tren').setAttribute('aria-label', 'Grafik garis persentase kehadiran per ' + per);
     } catch (e) { galat(el, e); }

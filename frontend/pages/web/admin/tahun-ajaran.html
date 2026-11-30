@@ -5,19 +5,64 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Tahun Ajaran - SIHADIR</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../assets/css/app.css" />
+    <style>
+      .ta-wrap{max-width:1280px;margin:0 auto}
+      .ta-overview{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,.8fr);gap:24px;padding:26px;margin:0 0 24px;border:1px solid #dbeafe;border-radius:22px;background:linear-gradient(120deg,#fff 0%,#f0fdf4 58%,#ecfdf5 100%);box-shadow:0 12px 32px -24px rgba(15,91,59,.45)}
+      .ta-overview:after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;right:-100px;top:-135px;background:rgba(34,197,94,.09);pointer-events:none}
+      .ta-main,.ta-side{position:relative;z-index:1}
+      .ta-eyebrow{display:flex;align-items:center;gap:7px;color:#15803d;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+      .ta-title{margin-top:10px;color:#123c2b;font-size:clamp(24px,3vw,34px);font-weight:800;letter-spacing:-.04em;line-height:1.15}
+      .ta-sub{margin-top:7px;color:#64748b;font-size:14px}
+      .ta-meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+      .ta-meta-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #dceee4;border-radius:13px;background:rgba(255,255,255,.8);color:#334155;font-size:12px;font-weight:700}
+      .ta-meta-item .ms{color:#16a34a;font-size:18px}
+      .ta-side{align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:19px;border:1px solid rgba(187,247,208,.9);border-radius:18px;background:rgba(255,255,255,.77)}
+      .ta-side-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+      .ta-side-label{color:#64748b;font-size:12px;font-weight:700}
+      .ta-status{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11px;font-weight:800}
+      .ta-status:before{content:"";width:6px;height:6px;border-radius:50%;background:#22c55e}
+      .ta-status.empty{background:#f1f5f9;color:#64748b}.ta-status.empty:before{background:#94a3b8}
+      .ta-days{margin-top:9px;color:#14532d;font-size:24px;font-weight:800;letter-spacing:-.03em}
+      .ta-days small{font-size:13px;font-weight:700;letter-spacing:0}
+      .ta-progress{height:8px;margin-top:15px;overflow:hidden;border-radius:999px;background:#dcfce7}
+      .ta-progress span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .5s ease}
+      .ta-progress-caption{display:flex;justify-content:space-between;gap:12px;margin-top:7px;color:#64748b;font-size:11px;font-weight:600}
+      .ta-section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:0 0 12px}
+      .ta-section-head h2{color:#0f172a;font-size:17px;font-weight:800}
+      .ta-section-head p{margin-top:3px;color:#64748b;font-size:12px}
+      @media(max-width:760px){.ta-overview{grid-template-columns:1fr;padding:19px;gap:16px}.ta-side{padding:15px}.ta-meta-item{font-size:11px}}
+      @media(prefers-reduced-motion:reduce){.ta-progress span{transition:none}}
+    </style>
   </head>
   <body>
-    <div
-      id="page"
-      data-title="Tahun Ajaran"
-      data-desc="Kelola tahun ajaran dan semester aktif."
-    >
-      <div id="crud"></div>
+    <div id="page" data-title="Tahun Ajaran" data-desc="Atur periode akademik dan semester yang sedang berjalan.">
+      <div class="ta-wrap">
+        <section class="ta-overview" aria-label="Ringkasan tahun ajaran aktif">
+          <div class="ta-main">
+            <div class="ta-eyebrow"><span class="ms">auto_awesome</span> Pusat Periode Akademik</div>
+            <div class="ta-title" id="ta-nama">Memuat tahun ajaran...</div>
+            <p class="ta-sub" id="ta-ket">Ringkasan semester aktif dan rentang waktunya.</p>
+            <div class="ta-meta">
+              <div class="ta-meta-item"><span class="ms">calendar_month</span><span id="ta-semester">Memuat semester</span></div>
+              <div class="ta-meta-item"><span class="ms">event</span><span id="ta-tanggal">Memuat tanggal</span></div>
+            </div>
+          </div>
+          <div class="ta-side">
+            <div class="ta-side-top"><span class="ta-side-label">STATUS PERIODE</span><span class="ta-status" id="ta-status">Aktif</span></div>
+            <div class="ta-days" id="ta-sisa">—</div>
+            <div class="ta-progress"><span id="ta-bar"></span></div>
+            <div class="ta-progress-caption"><span id="ta-mulai">Tanggal mulai</span><span id="ta-persen">Progres semester</span></div>
+          </div>
+        </section>
+        <section aria-labelledby="ta-list-title">
+          <div class="ta-section-head">
+            <div><h2 id="ta-list-title">Daftar Tahun Ajaran</h2><p>Kelola periode, tanggal, dan semester yang digunakan sistem.</p></div>
+          </div>
+          <div id="crud"></div>
+        </section>
+      </div>
     </div>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/ui.js"></script>
@@ -36,24 +81,54 @@
         ],
         fields: [
           { key: "nama", label: "Tahun Ajaran" },
-          {
-            key: "semester",
-            label: "Semester",
-            options: [
-              { value: "GANJIL", label: "Ganjil" },
-              { value: "GENAP", label: "Genap" },
-            ],
-          },
+          { key: "semester", label: "Semester", options: [
+            { value: "GANJIL", label: "Ganjil" },
+            { value: "GENAP", label: "Genap" },
+          ]},
           { key: "mulai", label: "Tanggal Mulai", type: "date" },
           { key: "selesai", label: "Tanggal Selesai", type: "date" },
-          {
-            key: "aktif",
-            label: "Status",
-            bool: 1,
-            def: false,
-            options: AKTIF,
-          },
+          { key: "aktif", label: "Status", bool: 1, def: false, options: AKTIF },
         ],
+      });
+
+      const taEsc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      const tanggalId = d => new Date(d + "T00:00:00").toLocaleDateString("id-ID", {day:"numeric",month:"long",year:"numeric"});
+      api("/tahun-ajaran?limit=100").then(r => {
+        const daftar = r.data || [], aktif = daftar.find(x => x.aktif);
+        const nama = document.getElementById("ta-nama"), ket = document.getElementById("ta-ket");
+        const status = document.getElementById("ta-status");
+        if (!aktif) {
+          nama.textContent = "Belum ada periode aktif";
+          ket.textContent = "Tambahkan tahun ajaran, lalu tandai semester yang sedang berjalan sebagai aktif.";
+          document.getElementById("ta-semester").textContent = daftar.length ? daftar.length + " periode tersimpan" : "Belum ada data";
+          document.getElementById("ta-tanggal").textContent = "Periode belum ditentukan";
+          status.textContent = "Perlu diatur"; status.classList.add("empty");
+          document.getElementById("ta-sisa").innerHTML = "Mulai dengan <small>menambahkan periode</small>";
+          document.getElementById("ta-mulai").textContent = "Tahun ajaran";
+          document.getElementById("ta-persen").textContent = daftar.length + " periode";
+          return;
+        }
+        const mulai = String(aktif.mulai).slice(0,10), selesai = String(aktif.selesai).slice(0,10);
+        document.getElementById("ta-nama").textContent = "Tahun Ajaran " + aktif.nama;
+        document.getElementById("ta-ket").textContent = "Periode akademik yang sedang digunakan untuk kelas, jadwal, dan rekap kehadiran.";
+        document.getElementById("ta-semester").textContent = "Semester " + (aktif.semester === "GANJIL" ? "Ganjil" : "Genap");
+        document.getElementById("ta-tanggal").textContent = tanggalId(mulai) + " – " + tanggalId(selesai);
+        const now = new Date(), m = new Date(mulai + "T00:00:00"), s = new Date(selesai + "T23:59:59");
+        const total = Math.max(1, s - m), elapsed = Math.min(total, Math.max(0, now - m));
+        const persen = Math.round(elapsed / total * 100);
+        document.getElementById("ta-bar").style.width = persen + "%";
+        document.getElementById("ta-persen").textContent = persen + "% periode";
+        document.getElementById("ta-mulai").textContent = tanggalId(mulai);
+        const sisa = Math.ceil((s - now) / 86400000);
+        const hari = Math.max(0, Math.ceil((now - m) / 86400000));
+        document.getElementById("ta-sisa").innerHTML = sisa >= 0 ? sisa + " <small>hari tersisa</small>" : "Periode <small>telah berakhir</small>";
+        if (now < m) { document.getElementById("ta-sisa").innerHTML = "Dimulai <small>dalam " + Math.max(0, Math.ceil((m-now)/86400000)) + " hari</small>"; status.textContent = "Akan datang"; status.classList.add("empty"); }
+        else if (now > s) { status.textContent = "Perlu diperbarui"; status.classList.add("empty"); }
+      }).catch(() => {
+        document.getElementById("ta-nama").textContent = "Ringkasan belum tersedia";
+        document.getElementById("ta-ket").textContent = "Daftar periode tetap dapat dikelola di bawah.";
+        document.getElementById("ta-status").textContent = "Tidak terhubung";
+        document.getElementById("ta-status").classList.add("empty");
       });
     </script>
   </body>

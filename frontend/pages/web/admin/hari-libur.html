@@ -1,41 +1,308 @@
 <!doctype html>
 <html lang="id">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Hari Libur - SIHADIR</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="../assets/css/app.css" />
-  </head>
-  <body>
-    <div
-      id="page"
-      data-title="Hari Libur"
-      data-desc="Hari libur dan hari tidak efektif. Sesi absensi tidak dibuat pada tanggal ini."
-    >
-      <div id="crud"></div>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Hari Libur - SIHADIR</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../assets/css/app.css" />
+<style>
+.hl-sc-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+@media(max-width:1100px){.hl-sc-g{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.hl-sc-g{grid-template-columns:minmax(0,1fr)}}
+.hl-sc{background:#fff;border-radius:18px;padding:14px 16px 12px;box-shadow:0 4px 18px -8px rgba(15,23,42,.18);border-bottom:4px solid var(--w);display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.hl-sc .lb{font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748b;text-transform:uppercase}.hl-sc .n{font-size:28px;font-weight:800;line-height:1.1;margin-top:4px;color:#0f172a}
+.hl-sc .n.k{font-size:17px;line-height:1.25;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hl-sc .sb{font-size:12px;color:#64748b;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hl-sc>div:first-child{min-width:0}
+.hl-sc .ik{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--w);flex:none}.hl-sc .ik .ms{font-size:24px}
+.hl-info{display:flex;align-items:center;gap:10px;background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;border-radius:14px;padding:10px 14px;font-size:13px;margin-bottom:16px}.hl-info .ms{font-size:20px;flex:none}
+.hl-add{background:#fff;border:1px solid #e2e8f0;border-radius:22px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1);padding:16px 18px;margin-bottom:16px}
+.hl-add h3{font-size:14px;font-weight:800;color:#0f172a;margin:0 0 12px;display:flex;align-items:center;gap:6px}.hl-add h3 .ms{font-size:20px;color:#16A34A}
+.hl-fg{display:grid;grid-template-columns:170px 170px 160px minmax(0,1fr) auto;gap:12px;align-items:end}
+@media(max-width:1100px){.hl-fg{grid-template-columns:1fr 1fr}.hl-fg .ket{grid-column:1/-1}.hl-fg .btn{grid-column:1/-1;justify-content:center}}
+.hl-fg label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:5px}.hl-fg label i{font-style:normal;font-weight:400;color:#94a3b8}
+.hl-fg .inp,.hl-fg .btn{height:42px}
+.hl-pv{font-size:13px;color:#475569;margin-top:10px}.hl-pv:empty{display:none}.hl-pv b{color:#0f172a}.hl-pv .w{color:#b45309}
+.hl-bar{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.hl-tab{display:inline-flex;background:#f1f5f9;border-radius:12px;padding:4px;gap:2px}
+.hl-tab button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:#64748b;padding:7px 14px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.hl-tab button .c{font-size:11px;background:#e2e8f0;color:#475569;border-radius:999px;padding:1px 8px}
+.hl-tab button.on{background:#fff;color:#15803D;box-shadow:0 1px 4px rgba(15,23,42,.12)}.hl-tab button.on .c{background:#DCFCE7;color:#15803D}
+.hl-cari{position:relative;flex:1;min-width:200px;max-width:340px;margin-left:auto}.hl-cari .ms{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:20px;pointer-events:none}.hl-cari .inp{padding-left:40px;height:42px}
+.hl-tb{background:#fff;border:1px solid #e2e8f0;border-radius:22px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1);overflow:hidden}
+.hl-x{overflow-x:auto}.hl-tb .tbl th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding:12px 16px}.hl-tb .tbl td{padding:12px 16px;vertical-align:middle}
+.hl-tb tr.lalu td{opacity:.55}.hl-tb tr.kini td{background:#FFFBEB}
+.hl-tg{font-weight:700;color:#1f2937;white-space:nowrap}.hl-tg small{display:block;font-weight:500;font-size:12px;color:#94a3b8}
+.ch{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.ch-n{background:#DCFCE7;color:#15803D}.ch-k{background:#FEF3C7;color:#B45309}.ch-l{background:#F1F5F9;color:#64748b}
+.hl-act{display:flex;gap:6px;white-space:nowrap}.hl-act .btn{width:36px;height:36px;padding:0;justify-content:center}.hl-act .btn .ms{font-size:19px}
+.hl-act .btn:hover{background:#F0FDF4;border-color:#86EFAC;color:#15803D}.hl-act .btn.d{color:#dc2626}.hl-act .btn.d:hover{background:#FEF2F2;border-color:#FCA5A5;color:#DC2626}
+.hl-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid #f1f5f9;font-size:13px;color:#6b7280}
+.hl-kosong{padding:40px 16px;text-align:center;color:#94a3b8;font-size:14px}.hl-kosong .ms{font-size:40px;display:block;margin-bottom:6px}
+.btn-x{background:#DC2626;color:#fff;border-color:#DC2626}.btn-x:hover{background:#B91C1C}
+.ch-r{background:#FEE2E2;color:#B91C1C}.ch-b{background:#DBEAFE;color:#1D4ED8}.ch-u{background:#EDE9FE;color:#6D28D9}
+.hl-tab.hidden,.hl-kal.hidden{display:none}
+.hl-h3{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.hl-h3 h3{margin:0!important}
+.hl-h3 .btn{height:36px;font-size:13px}
+.hl-bar .vw{margin-left:0}
+.hl-kal{background:#fff;border:1px solid #e2e8f0;border-radius:22px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1);padding:16px 18px}
+.kl-hd{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}.kl-hd h4{font-size:17px;font-weight:800;color:#0f172a;margin:0 auto 0 4px}
+.kl-hd .btn{height:36px;padding:0 12px}.kl-hd .btn .ms{font-size:20px}
+.kl-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.kl-w{font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;text-align:center;padding:4px 0}.kl-w.we{color:#dc2626}
+.kc{min-height:68px;border:1px solid #f1f5f9;border-radius:12px;padding:6px 7px;font-size:13px;font-weight:700;color:#334155;background:#fff;text-align:left;font-family:inherit;display:flex;flex-direction:column;gap:3px;min-width:0;cursor:pointer}
+.kc:hover{border-color:#86EFAC;background:#F0FDF4}.kc.out{border:0;background:transparent;cursor:default;pointer-events:none}
+.kc.we{background:#F8FAFC;color:#94a3b8}.kc.td{outline:2px solid #16A34A;outline-offset:-1px}
+.kc.lb{background:var(--lbg);color:var(--lfg);border-color:var(--lfg)}.kc .nm{font-size:11px;font-weight:700;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.kc .wk{font-size:10px;font-weight:600;color:#94a3b8}
+.kl-lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:#64748b}.kl-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.kl-ls{margin-top:14px;border-top:1px solid #f1f5f9;padding-top:12px;display:grid;gap:8px;font-size:14px}.kl-ls div{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.kl-ls b{min-width:150px}
+@media(max-width:640px){.kc{min-height:46px;padding:5px}.kc .nm{display:none}.kl-g{gap:4px}.kl-ls b{min-width:0}}
+.pr-l{max-height:46vh;overflow:auto;border:1px solid #e2e8f0;border-radius:14px}.pr-l label{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid #f1f5f9;font-size:13px;cursor:pointer}.pr-l label:first-child{border-top:0}
+.pr-l label.off{opacity:.5;cursor:not-allowed}.pr-l input{width:17px;height:17px;accent-color:#16A34A;flex:none}.pr-l .tg{font-weight:700;min-width:128px;color:#1f2937}.pr-l .kt{flex:1;min-width:0}.pr-l .ch{font-size:11px;padding:2px 9px}
+</style>
+</head>
+<body>
+<div id="page" data-title="Hari Libur" data-desc="Tanggal tanpa sesi absensi.">
+  <div class="hl-sc-g" id="sc"></div>
+  <div class="hl-info"><span class="ms">event_busy</span><span><b>Sabtu dan Minggu</b> otomatis libur, tidak perlu ditambahkan di sini. Tambahkan hanya hari libur nasional, cuti bersama, atau hari tidak efektif lainnya.</span></div>
+  <form class="hl-add" id="fa">
+    <div class="hl-h3"><h3><span class="ms">add_circle</span>Tambah hari libur</h3><button type="button" class="btn" id="im"><span class="ms">download</span>Impor libur nasional</button></div>
+    <div class="hl-fg">
+      <div><label for="t1">Tanggal mulai</label><input id="t1" type="date" class="inp" required /></div>
+      <div><label for="t2">Sampai <i>(opsional)</i></label><input id="t2" type="date" class="inp" /></div>
+      <div><label for="jn">Jenis</label><select id="jn" class="inp"><option value="NASIONAL">Libur nasional</option><option value="CUTI_BERSAMA">Cuti bersama</option><option value="SEKOLAH">Sekolah</option></select></div>
+      <div class="ket"><label for="kt">Keterangan</label><input id="kt" class="inp" maxlength="120" placeholder="Contoh: Hari Natal" required /></div>
+      <button class="btn btn-p" id="bt"><span class="ms">add</span>Tambah</button>
     </div>
-    <script src="../assets/js/api.js"></script>
-    <script src="../assets/js/ui.js"></script>
-    <script src="../assets/js/layout.js"></script>
-    <script src="../assets/js/crud.js"></script>
-    <script>
-      createCrud({
-        path: "hari-libur",
-        title: "Hari Libur",
-        columns: [
-          { key: "tanggal", label: "Tanggal", date: 1 },
-          { key: "keterangan", label: "Keterangan" },
-        ],
-        fields: [
-          { key: "tanggal", label: "Tanggal", type: "date" },
-          { key: "keterangan", label: "Keterangan" },
-        ],
-      });
-    </script>
-  </body>
+    <div class="hl-pv" id="pv"></div>
+  </form>
+  <div class="hl-bar">
+    <div class="hl-tab" id="tab"></div>
+    <div class="hl-tab vw" id="vw"><button type="button" data-v="daftar" class="on"><span class="ms" style="font-size:18px">list</span>Daftar</button><button type="button" data-v="kalender"><span class="ms" style="font-size:18px">calendar_month</span>Kalender</button></div>
+    <div class="hl-cari"><span class="ms">search</span><input id="q" class="inp" placeholder="Cari keterangan..." /></div>
+  </div>
+  <div class="hl-kal hidden" id="kal"></div>
+  <div class="hl-tb" id="tbw">
+    <div class="hl-x"><table class="tbl"><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Status</th><th style="width:1%">Aksi</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="hl-ft" id="pg"></div>
+  </div>
+</div>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const BLN_PNJ = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const PER = 15, MAKS_RENTANG = 62;
+let semua = [], tab = 'mendatang', q = '', page = 1, hariIni = '', zona = 'Asia/Jakarta', mode = 'daftar', kb = null;
+const JENIS = { NASIONAL: ['Libur nasional', 'ch-r', '#FEE2E2', '#B91C1C'], CUTI_BERSAMA: ['Cuti bersama', 'ch-b', '#DBEAFE', '#1D4ED8'], SEKOLAH: ['Sekolah', 'ch-u', '#EDE9FE', '#6D28D9'] };
+const lJenis = j => { const x = JENIS[j] || JENIS.NASIONAL; return `<span class="ch ${x[1]}">${x[0]}</span>`; };
+const opsiJenis = v => Object.entries(JENIS).map(([k, x]) => `<option value="${k}"${k === v ? ' selected' : ''}>${x[0]}</option>`).join('');
+/* Sumber: SKB 3 Menteri (Menag, Menaker, Menpan-RB). 2026: SKB No. 1497/2025, 2/2025, 5/2025. 2027: SKB yang ditetapkan 15 Sep 2026. Periksa kembali dengan kalender pendidikan sekolah/dinas. */
+const PRESET = {
+  2026: { label: '2026 (sisa tahun)', data: [['2026-12-24', 'Cuti Bersama Hari Raya Natal', 'CUTI_BERSAMA'], ['2026-12-25', 'Hari Raya Natal', 'NASIONAL']] },
+  2027: { label: '2027', data: [
+    ['2027-01-01', 'Tahun Baru 2027 Masehi', 'NASIONAL'], ['2027-01-05', 'Isra Mikraj Nabi Muhammad SAW', 'NASIONAL'], ['2027-02-05', 'Cuti Bersama Tahun Baru Imlek', 'CUTI_BERSAMA'], ['2027-02-06', 'Tahun Baru Imlek 2578 Kongzili', 'NASIONAL'],
+    ['2027-03-08', 'Hari Suci Nyepi (Tahun Baru Saka 1949)', 'NASIONAL'], ['2027-03-09', 'Cuti Bersama Idulfitri 1448 H', 'CUTI_BERSAMA'], ['2027-03-10', 'Hari Raya Idulfitri 1448 H', 'NASIONAL'], ['2027-03-11', 'Hari Raya Idulfitri 1448 H', 'NASIONAL'],
+    ['2027-03-12', 'Cuti Bersama Idulfitri 1448 H', 'CUTI_BERSAMA'], ['2027-03-15', 'Cuti Bersama Idulfitri 1448 H', 'CUTI_BERSAMA'], ['2027-03-25', 'Cuti Bersama Wafat Yesus Kristus', 'CUTI_BERSAMA'], ['2027-03-26', 'Wafat Yesus Kristus', 'NASIONAL'],
+    ['2027-03-28', 'Kebangkitan Yesus Kristus (Paskah)', 'NASIONAL'], ['2027-05-01', 'Hari Buruh Internasional', 'NASIONAL'], ['2027-05-06', 'Kenaikan Yesus Kristus', 'NASIONAL'], ['2027-05-17', 'Hari Raya Iduladha 1448 H', 'NASIONAL'],
+    ['2027-05-18', 'Cuti Bersama Iduladha 1448 H', 'CUTI_BERSAMA'], ['2027-05-19', 'Cuti Bersama Hari Raya Waisak', 'CUTI_BERSAMA'], ['2027-05-20', 'Hari Raya Waisak 2571 BE', 'NASIONAL'], ['2027-06-01', 'Hari Lahir Pancasila', 'NASIONAL'],
+    ['2027-06-06', 'Tahun Baru Islam 1449 H', 'NASIONAL'], ['2027-08-15', 'Maulid Nabi Muhammad SAW', 'NASIONAL'], ['2027-08-17', 'Proklamasi Kemerdekaan RI', 'NASIONAL'], ['2027-12-24', 'Cuti Bersama Hari Raya Natal', 'CUTI_BERSAMA'],
+    ['2027-12-25', 'Hari Raya Natal', 'NASIONAL'], ['2027-12-26', 'Isra Mikraj Nabi Muhammad SAW', 'NASIONAL']] },
+};
+
+const utc = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const iso = ms => new Date(ms).toISOString().slice(0, 10);
+const selisih = s => Math.round((utc(s) - utc(hariIni)) / 864e5);
+const hariKe = s => new Date(utc(s)).getUTCDay();
+const tgl = s => { const d = new Date(utc(s)); return `${HARI[d.getUTCDay()]}, ${d.getUTCDate()} ${BLN[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const tglPendek = s => { const d = new Date(utc(s)); return `${d.getUTCDate()} ${BLN[d.getUTCMonth()]}`; };
+const akhirPekan = s => [0, 6].includes(hariKe(s));
+const hariLagi = n => n === 0 ? 'Hari ini' : n === 1 ? 'Besok' : `${n} hari lagi`;
+
+async function muat() {
+  const out = []; let p = 1, tp = 1;
+  do { const r = await api(`/hari-libur?limit=100&page=${p}`); out.push(...r.data); tp = r.meta.totalPages; p++; } while (p <= tp);
+  semua = out.map(r => ({ id: r.id, tanggal: String(r.tanggal).slice(0, 10), keterangan: r.keterangan, jenis: r.jenis || 'NASIONAL' })).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+}
+function tentukanHariIni() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  hariIni = `${p.year}-${p.month}-${p.day}`;
+}
+const mendatang = () => semua.filter(r => r.tanggal >= hariIni), lalu = () => semua.filter(r => r.tanggal < hariIni);
+
+function kartu() {
+  const th = +hariIni.slice(0, 4), bl = +hariIni.slice(5, 7);
+  const tahunIni = semua.filter(r => r.tanggal.startsWith(String(th))).length, depan = mendatang(), next = depan[0];
+  // Hari belajar bulan ini = Senin-Jumat yang bukan hari libur
+  const set = new Set(semua.map(r => r.tanggal)); let belajar = 0;
+  for (let d = 1; d <= new Date(Date.UTC(th, bl, 0)).getUTCDate(); d++) { const s = `${th}-${String(bl).padStart(2, '0')}-${String(d).padStart(2, '0')}`; if (!akhirPekan(s) && !set.has(s)) belajar++; }
+  const K = [
+    ['Libur tahun ' + th, tahunIni, 'event', '#16a34a', 'tercatat di sistem'],
+    ['Libur mendatang', depan.length, 'upcoming', '#2563eb', 'mulai hari ini'],
+    ['Libur berikutnya', next ? esc(next.keterangan) : '–', 'celebration', '#d97706', next ? `${tgl(next.tanggal)} · ${hariLagi(selisih(next.tanggal))}` : 'belum ada'],
+    ['Hari belajar ' + BLN_PNJ[bl - 1], belajar, 'school', '#7c3aed', 'Senin–Jumat di luar libur'],
+  ];
+  $('sc').innerHTML = K.map(([lb, n, ik, w, sb], i) => `<div class="hl-sc" style="--w:${w}"><div><div class="lb">${esc(lb)}</div><div class="n${i === 2 ? ' k' : ''}">${n}</div><div class="sb">${sb}</div></div><div class="ik"><span class="ms">${ik}</span></div></div>`).join('');
+}
+function tabs() {
+  const T = [['mendatang', 'Mendatang', mendatang().length], ['lalu', 'Sudah lewat', lalu().length], ['semua', 'Semua', semua.length]];
+  $('tab').innerHTML = T.map(([k, l, c]) => `<button type="button" data-t="${k}" class="${tab === k ? 'on' : ''}">${l}<span class="c">${c}</span></button>`).join('');
+  $('tab').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; page = 1; gambar(); });
+}
+function chip(r) {
+  const n = selisih(r.tanggal);
+  return n < 0 ? '<span class="ch ch-l">Sudah lewat</span>' : n === 0 ? '<span class="ch ch-k">Hari ini</span>' : `<span class="ch ch-n">${hariLagi(n)}</span>`;
+}
+function gambar() {
+  kartu(); tabs();
+  $('vw').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === mode));
+  const kal = mode === 'kalender';
+  $('tab').classList.toggle('hidden', kal); document.querySelector('.hl-cari').classList.toggle('hidden', kal); $('tbw').classList.toggle('hidden', kal); $('kal').classList.toggle('hidden', !kal);
+  if (kal) return kalender();
+  let r = tab === 'mendatang' ? mendatang() : tab === 'lalu' ? lalu().reverse() : [...semua];
+  if (tab === 'semua') r.sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+  const c = q.trim().toLowerCase(); if (c) r = r.filter(x => x.keterangan.toLowerCase().includes(c) || tgl(x.tanggal).toLowerCase().includes(c));
+  const tp = Math.max(1, Math.ceil(r.length / PER)); page = Math.min(page, tp);
+  const v = r.slice((page - 1) * PER, page * PER);
+  $('tb').innerHTML = v.length ? v.map(x => `<tr class="${x.tanggal < hariIni ? 'lalu' : x.tanggal === hariIni ? 'kini' : ''}"><td class="hl-tg">${tgl(x.tanggal)}</td><td>${esc(x.keterangan)}</td><td>${lJenis(x.jenis)}</td><td>${chip(x)}</td>
+    <td><div class="hl-act"><button class="btn" data-e="${x.id}" title="Ubah" aria-label="Ubah"><span class="ms">edit</span></button><button class="btn d" data-d="${x.id}" title="Hapus" aria-label="Hapus"><span class="ms">delete</span></button></div></td></tr>`).join('')
+    : `<tr><td colspan="5"><div class="hl-kosong"><span class="ms">event_available</span>${c ? 'Tidak ada hari libur yang cocok dengan pencarian.' : tab === 'mendatang' ? 'Belum ada hari libur mendatang.' : tab === 'lalu' ? 'Belum ada hari libur yang lewat.' : 'Belum ada hari libur.'}</div></td></tr>`;
+  $('tb').querySelectorAll('[data-e]').forEach(b => b.onclick = () => ubah(+b.dataset.e));
+  $('tb').querySelectorAll('[data-d]').forEach(b => b.onclick = () => hapus(+b.dataset.d));
+  $('pg').innerHTML = `<span>${r.length ? `Menampilkan ${(page - 1) * PER + 1}–${(page - 1) * PER + v.length} dari ${r.length}` : '0 data'}</span>${tp > 1 ? `<span class="flex items-center gap-2"><button class="btn" id="pv_" ${page <= 1 ? 'disabled' : ''}>Sebelumnya</button><span>${page} / ${tp}</span><button class="btn" id="nx_" ${page >= tp ? 'disabled' : ''}>Berikutnya</button></span>` : ''}`;
+  if (tp > 1) { $('pv_').onclick = () => { page--; gambar(); }; $('nx_').onclick = () => { page++; gambar(); }; }
+}
+
+/* ===== Tambah (satu tanggal atau rentang) ===== */
+function rencana() {
+  const a = $('t1').value, b = $('t2').value || a;
+  if (!a) return { kosong: true };
+  if (b < a) return { salah: 'Tanggal "Sampai" tidak boleh sebelum tanggal mulai.' };
+  const n = (utc(b) - utc(a)) / 864e5 + 1;
+  if (n > MAKS_RENTANG) return { salah: `Rentang terlalu panjang (maksimal ${MAKS_RENTANG} hari).` };
+  const ada = new Set(semua.map(r => r.tanggal)), baru = [], akhir = [], dobel = [];
+  for (let i = 0; i < n; i++) { const s = iso(utc(a) + i * 864e5); (ada.has(s) ? dobel : akhirPekan(s) ? akhir : baru).push(s); }
+  return { a, b, n, baru, akhir, dobel };
+}
+function pratinjau() {
+  const r = rencana(), el = $('pv');
+  if (r.kosong) { el.innerHTML = ''; return; }
+  if (r.salah) { el.innerHTML = `<span class="w">${esc(r.salah)}</span>`; return; }
+  const bag = [`<b>${r.baru.length} hari</b> akan ditambahkan${r.n > 1 ? ` (${tglPendek(r.a)} – ${tgl(r.b)})` : ` (${tgl(r.a)})`}`];
+  if (r.akhir.length) bag.push(`${r.akhir.length} hari Sabtu/Minggu dilewati karena sudah otomatis libur`);
+  if (r.dobel.length) bag.push(`${r.dobel.length} tanggal dilewati karena sudah ada`);
+  el.innerHTML = bag.join('. ') + '.' + (r.baru.length ? '' : ' <span class="w">Tidak ada tanggal baru untuk ditambahkan.</span>');
+}
+['t1', 't2'].forEach(id => $(id).addEventListener('input', () => { if (id === 't1' && $('t2').value && $('t2').value < $('t1').value) $('t2').value = ''; $('t2').min = $('t1').value; pratinjau(); }));
+$('fa').onsubmit = async e => {
+  e.preventDefault();
+  const r = rencana(), ket = $('kt').value.trim();
+  if (r.salah) return toast(r.salah);
+  if (!r.baru.length) return toast('Tidak ada tanggal baru untuk ditambahkan');
+  if (!ket) return toast('Keterangan wajib diisi');
+  $('bt').disabled = true; let ok = 0, gagal = [];
+  for (const s of r.baru) { try { await api('/hari-libur', { method: 'POST', body: { tanggal: s, keterangan: ket, jenis: $('jn').value } }); ok++; } catch (x) { gagal.push(`${tglPendek(s)}: ${errText(x)}`); } }
+  $('bt').disabled = false;
+  if (ok) { $('t1').value = $('t2').value = $('kt').value = ''; $('t2').min = ''; pratinjau(); await segarkan(); tab = 'mendatang'; gambar(); }
+  toast(gagal.length ? `${ok} berhasil, ${gagal.length} gagal. ${gagal[0]}` : ok > 1 ? `${ok} hari libur ditambahkan` : 'Hari libur ditambahkan');
+};
+
+/* ===== Ubah & hapus ===== */
+function ubah(id) {
+  const r = semua.find(x => x.id === id); if (!r) return;
+  const d = dialogBaru(`<form class="p-6 grid gap-4"><h2 class="text-lg font-extrabold">Ubah hari libur</h2>
+    <label class="grid gap-1 text-sm font-semibold">Tanggal<input name="tanggal" type="date" class="inp" required value="${r.tanggal}" /></label>
+    <label class="grid gap-1 text-sm font-semibold">Jenis<select name="jenis" class="inp">${opsiJenis(r.jenis)}</select></label>
+    <label class="grid gap-1 text-sm font-semibold">Keterangan<input name="keterangan" class="inp" maxlength="120" required value="${esc(r.keterangan)}" /></label>
+    <p class="text-sm text-red-600 hidden" data-er></p>
+    <div class="flex justify-end gap-2"><button type="button" class="btn" data-b>Batal</button><button class="btn btn-p">Simpan</button></div></form>`, 440);
+  d.querySelector('[data-b]').onclick = () => d.close();
+  d.querySelector('form').onsubmit = async e => {
+    e.preventDefault(); const f = new FormData(e.target), body = { tanggal: f.get('tanggal'), keterangan: String(f.get('keterangan')).trim(), jenis: f.get('jenis') }, er = d.querySelector('[data-er]');
+    if (body.tanggal === r.tanggal && body.keterangan === r.keterangan && body.jenis === r.jenis) return d.close();
+    if (body.tanggal !== r.tanggal && akhirPekan(body.tanggal)) { er.textContent = 'Tanggal ini jatuh pada Sabtu/Minggu yang sudah otomatis libur.'; er.classList.remove('hidden'); return; }
+    try { await api(`/hari-libur/${id}`, { method: 'PUT', body }); d.close(); await segarkan(); gambar(); toast('Hari libur diperbarui'); }
+    catch (x) { er.textContent = /unik|unique|sudah/i.test(x.message) ? 'Tanggal ini sudah terdaftar sebagai hari libur.' : errText(x); er.classList.remove('hidden'); }
+  };
+}
+function yakin({ judul, isi, ya, bahaya }) {
+  return new Promise(res => {
+    let v = false;
+    const d = dialogBaru(`<div class="p-6 grid gap-4"><h2 class="text-lg font-extrabold">${esc(judul)}</h2><div class="text-sm text-gray-600 grid gap-2">${isi}</div>
+      <div class="flex justify-end gap-2"><button type="button" class="btn" data-b>Batal</button><button type="button" class="btn ${bahaya ? 'btn-x' : 'btn-p'}" data-y>${esc(ya)}</button></div></div>`, 460);
+    d.querySelector('[data-b]').onclick = () => d.close(); d.querySelector('[data-y]').onclick = () => { v = true; d.close(); };
+    d.addEventListener('close', () => res(v));
+  });
+}
+async function hapus(id) {
+  const r = semua.find(x => x.id === id); if (!r) return;
+  const n = selisih(r.tanggal);
+  const dampak = n < 0 ? 'Tanggal ini sudah lewat. Data absensi yang sudah ada tidak berubah.'
+    : akhirPekan(r.tanggal) ? 'Tanggal ini jatuh pada Sabtu/Minggu, jadi tetap libur otomatis.'
+    : 'Setelah dihapus, tanggal ini kembali menjadi hari belajar biasa dan sesi absensi bisa dibuka lagi.';
+  const ok = await yakin({ judul: 'Hapus hari libur?', isi: `<p>Apakah Anda yakin ingin menghapus <b>${esc(r.keterangan)}</b> (${tgl(r.tanggal)})?</p><p class="text-xs text-gray-500">${dampak}</p>`, ya: 'Ya, hapus', bahaya: true });
+  if (!ok) return;
+  try { await api(`/hari-libur/${id}`, { method: 'DELETE' }); await segarkan(); gambar(); toast('Hari libur dihapus'); } catch (x) { toast(errText(x)); }
+}
+async function segarkan() { await muat(); }
+
+/* ===== Kalender ===== */
+function kalender() {
+  if (!kb) kb = { y: +hariIni.slice(0, 4), m: +hariIni.slice(5, 7) - 1 };
+  const { y, m } = kb, peta = new Map(semua.map(r => [r.tanggal, r])), jml = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), awal = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7;
+  const pad = n => String(n).padStart(2, '0'), cells = [];
+  for (let i = 0; i < awal; i++) cells.push('<div class="kc out"></div>');
+  const bulanIni = [];
+  for (let d = 1; d <= jml; d++) {
+    const s = `${y}-${pad(m + 1)}-${pad(d)}`, r = peta.get(s), we = akhirPekan(s), j = r && (JENIS[r.jenis] || JENIS.NASIONAL);
+    if (r) bulanIni.push(r);
+    cells.push(`<button type="button" class="kc${we ? ' we' : ''}${r ? ' lb' : ''}${s === hariIni ? ' td' : ''}" data-s="${s}"${r ? ` data-id="${r.id}" style="--lbg:${j[2]};--lfg:${j[3]}" title="${esc(r.keterangan)}"` : ''}><span>${d}</span>${r ? `<span class="nm">${esc(r.keterangan)}</span>` : we ? `<span class="wk">${hariKe(s) === 0 ? 'Min' : 'Sab'}</span>` : ''}</button>`);
+  }
+  $('kal').innerHTML = `<div class="kl-hd"><button class="btn" data-k="-1" aria-label="Bulan sebelumnya"><span class="ms">chevron_left</span></button><h4>${BLN_PNJ[m]} ${y}</h4><button class="btn" data-k="0">Hari ini</button><button class="btn" data-k="1" aria-label="Bulan berikutnya"><span class="ms">chevron_right</span></button></div>
+    <div class="kl-g">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((x, i) => `<div class="kl-w${i > 4 ? ' we' : ''}">${x}</div>`).join('')}${cells.join('')}</div>
+    <div class="kl-lg">${Object.values(JENIS).map(x => `<span><i style="background:${x[3]}"></i>${x[0]}</span>`).join('')}<span><i style="background:#cbd5e1"></i>Sabtu/Minggu (otomatis libur)</span></div>
+    <div class="kl-ls">${bulanIni.length ? bulanIni.map(r => `<div><b>${tgl(r.tanggal)}</b><span>${esc(r.keterangan)}</span>${lJenis(r.jenis)}</div>`).join('') : '<span class="text-gray-400">Tidak ada hari libur yang tercatat bulan ini.</span>'}</div>`;
+  $('kal').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (!k) kb = { y: +hariIni.slice(0, 4), m: +hariIni.slice(5, 7) - 1 }; else { const d = new Date(Date.UTC(kb.y, kb.m + k, 1)); kb = { y: d.getUTCFullYear(), m: d.getUTCMonth() }; } kalender(); });
+  $('kal').querySelectorAll('.kc[data-s]').forEach(b => b.onclick = () => {
+    if (b.dataset.id) return ubah(+b.dataset.id);
+    if (akhirPekan(b.dataset.s)) return toast('Sabtu/Minggu sudah otomatis libur');
+    $('t1').value = b.dataset.s; $('t2').value = ''; $('t2').min = b.dataset.s; pratinjau(); $('fa').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('kt').focus();
+  });
+}
+$('vw').querySelectorAll('button').forEach(b => b.onclick = () => { mode = b.dataset.v; gambar(); });
+
+/* ===== Impor libur nasional ===== */
+$('im').onclick = () => {
+  const d = dialogBaru(`<div class="p-6 grid gap-4"><h2 class="text-lg font-extrabold">Impor libur nasional</h2>
+    <p class="text-sm text-gray-600">Daftar menurut SKB 3 Menteri. Tanggal yang sudah ada dan yang jatuh pada Sabtu/Minggu dilewati. Periksa kembali dengan kalender pendidikan sekolah, karena sekolah bisa punya penyesuaian sendiri.</p>
+    <select class="inp" data-th>${Object.entries(PRESET).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select>
+    <div class="pr-l" data-l></div>
+    <p class="text-sm text-red-600 hidden" data-er></p>
+    <div class="flex justify-end gap-2"><button type="button" class="btn" data-b>Batal</button><button type="button" class="btn btn-p" data-y>Impor</button></div></div>`, 560);
+  const ada = new Set(semua.map(r => r.tanggal)), th = d.querySelector('[data-th]'), L = d.querySelector('[data-l]'), Y = d.querySelector('[data-y]');
+  const hitung = () => { const n = L.querySelectorAll('input:checked').length; Y.textContent = n ? `Impor ${n} hari` : 'Impor'; Y.disabled = !n; };
+  const isi = () => {
+    L.innerHTML = PRESET[th.value].data.map(([s, nm, j], i) => { const off = ada.has(s) ? 'Sudah ada' : akhirPekan(s) ? 'Akhir pekan' : '';
+      return `<label class="${off ? 'off' : ''}"><input type="checkbox" data-i="${i}" ${off ? 'disabled' : 'checked'}><span class="tg">${tgl(s)}</span><span class="kt">${esc(nm)}${off ? ` <span class="text-xs text-gray-400">· ${off}</span>` : ''}</span>${lJenis(j)}</label>`; }).join('');
+    L.querySelectorAll('input').forEach(i => i.onchange = hitung); hitung();
+  };
+  th.onchange = isi; isi();
+  d.querySelector('[data-b]').onclick = () => d.close();
+  Y.onclick = async () => {
+    const pilih = [...L.querySelectorAll('input:checked')].map(i => PRESET[th.value].data[+i.dataset.i]); Y.disabled = true; let ok = 0; const gagal = [];
+    for (const [s, nm, j] of pilih) { try { await api('/hari-libur', { method: 'POST', body: { tanggal: s, keterangan: nm, jenis: j } }); ok++; } catch (x) { gagal.push(`${tglPendek(s)}: ${errText(x)}`); } }
+    d.close(); await segarkan(); tab = 'mendatang'; gambar(); toast(gagal.length ? `${ok} berhasil, ${gagal.length} gagal. ${gagal[0]}` : `${ok} hari libur diimpor`);
+  };
+};
+let timer; $('q').oninput = e => { clearTimeout(timer); timer = setTimeout(() => { q = e.target.value; page = 1; gambar(); }, 200); };
+(async () => {
+  try { zona = (await api('/pengaturan')).zonaWaktu || zona; } catch (e) { /* pakai bawaan */ }
+  tentukanHariIni();
+  try { await muat(); gambar(); } catch (e) { $('tb').innerHTML = `<tr><td colspan="5" class="p-6 text-red-600">${esc(errText(e))}</td></tr>`; }
+})();
+</script>
+</body>
 </html>

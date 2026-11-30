@@ -35,7 +35,7 @@ const ringkasSesi = (s, durasi) => s && ({ id: s.id, status: s.status, aktif: se
 sesi.get('/hari-ini', wrap(async (req, res) => {
   const peng = await ambilPengaturan(), w = waktuSekolah(peng.zonaWaktu), tanggal = tglDate(w.tanggal);
   const libur = await prisma.hariLibur.findUnique({ where: { tanggal } });
-  if (!w.hari || libur) return res.json({ tanggal: w.tanggal, hariLibur: libur?.keterangan || 'Hari Minggu', data: [] });
+  if (!w.hari || libur) return res.json({ tanggal: w.tanggal, hariLibur: libur?.keterangan || w.liburPekan, data: [] });
   const g = await guruSaya(req.user), kelasId = parseInt(req.query.kelasId) || undefined;
   if (req.user.role === 'GURU' && !g) return res.json({ tanggal: w.tanggal, hariLibur: null, data: [] });
   const where = { hari: w.hari, kelas: { tahunAjaran: { aktif: true } }, ...(kelasId && { kelasId }),

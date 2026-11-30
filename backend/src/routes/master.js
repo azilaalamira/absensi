@@ -59,7 +59,7 @@ const resources = {
     check: d => d.jamMulai && d.jamSelesai && d.jamSelesai <= d.jamMulai && 'jamSelesai harus setelah jamMulai' },
   'tahun-ajaran': { model: 'tahunAjaran', spec: { nama: 's', semester: 'e:GANJIL|GENAP', mulai: 'd', selesai: 'd', aktif: 'b?' }, search: ['nama'],
     check: d => d.mulai && d.selesai && d.selesai <= d.mulai && 'selesai harus setelah mulai' },
-  'hari-libur': { model: 'hariLibur', spec: { tanggal: 'd', keterangan: 's' }, search: ['keterangan'], orderBy: { tanggal: 'asc' } },
+  'hari-libur': { model: 'hariLibur', spec: { tanggal: 'd', keterangan: 's', jenis: 'e:NASIONAL|CUTI_BERSAMA|SEKOLAH?' }, search: ['keterangan'], orderBy: { tanggal: 'asc' } },
 };
 for (const [path, cfg] of Object.entries(resources)) master.use('/' + path, crud(cfg));
 

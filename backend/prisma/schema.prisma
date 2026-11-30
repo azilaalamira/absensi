@@ -153,10 +153,17 @@ model Jadwal {
   @@index([kelasId, hari])
 }
 
+enum JenisLibur {
+  NASIONAL
+  CUTI_BERSAMA
+  SEKOLAH
+}
+
 model HariLibur {
-  id         Int      @id @default(autoincrement())
-  tanggal    DateTime @unique @db.Date
+  id         Int        @id @default(autoincrement())
+  tanggal    DateTime   @unique @db.Date
   keterangan String
+  jenis      JenisLibur @default(NASIONAL)
 }
 
 model Pengaturan {

@@ -5,19 +5,121 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Jadwal Pelajaran - SIHADIR</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../assets/css/app.css" />
+    <style>
+      .jp-wrap{max-width:1320px;margin:0 auto}
+      .jp-panel{position:relative;overflow:hidden;margin-bottom:25px;padding:24px;border:1px solid #dceee4;border-radius:24px;background:linear-gradient(125deg,#fff 0%,#f0fdf4 52%,#eff6ff 100%);box-shadow:0 14px 35px -28px rgba(15,91,59,.55)}
+      .jp-panel:after{content:"";position:absolute;width:260px;height:260px;right:-105px;top:-150px;border-radius:50%;background:rgba(34,197,94,.08);pointer-events:none}
+      .jp-panel>*{position:relative;z-index:1}
+      .jp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+      .jp-kicker{display:flex;align-items:center;gap:7px;color:#15803d;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+      .jp-title{margin-top:7px;color:#123c2b;font-size:24px;font-weight:800;letter-spacing:-.035em}
+      .jp-copy{margin-top:4px;color:#64748b;font-size:13px}
+      .jp-period{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #bbf7d0;border-radius:14px;background:#fff;color:#166534;font-size:12px;font-weight:800}
+      .jp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:21px}
+      .jp-stat{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid rgba(226,232,240,.85);border-radius:16px;background:rgba(255,255,255,.82)}
+      .jp-stat-icon{display:grid;place-items:center;width:39px;height:39px;flex:none;border-radius:13px;background:#dcfce7;color:#15803d}
+      .jp-stat-icon.blue{background:#dbeafe;color:#2563eb}.jp-stat-icon.amber{background:#fef3c7;color:#b45309}
+      .jp-stat strong{display:block;color:#0f172a;font-size:20px;font-weight:800;line-height:1.15}
+      .jp-stat span:last-child{display:block;margin-top:3px;color:#64748b;font-size:11px;font-weight:600}
+      .jp-board{overflow:hidden;border:1px solid #e2e8f0;border-radius:21px;background:#fff;box-shadow:0 8px 28px -25px rgba(15,23,42,.4)}
+      .jp-board-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:19px 20px 14px}
+      .jp-board-title{display:flex;align-items:center;gap:10px}
+      .jp-board-title .ms{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:#f0fdf4;color:#15803d}
+      .jp-board-title h2{color:#0f172a;font-size:16px;font-weight:800}
+      .jp-board-title p{margin-top:2px;color:#64748b;font-size:11px}
+      .jp-controls{display:flex;gap:9px;flex-wrap:wrap}
+      .jp-controls .inp{min-width:155px;width:auto;padding:8px 11px;font-size:12px}
+      .jp-days{display:flex;gap:7px;overflow-x:auto;padding:0 20px 15px;scrollbar-width:thin}
+      .jp-day{flex:none;padding:7px 12px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;color:#475569;font-size:11px;font-weight:700;cursor:pointer;transition:.15s}
+      .jp-day:hover{border-color:#86efac;color:#15803d;background:#f0fdf4}
+      .jp-day.on{border-color:#15803d;background:#15803d;color:#fff;box-shadow:0 5px 12px -8px #15803d}
+      .jp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:12px;padding:0 20px 20px}
+      .jp-daycol{min-width:0;overflow:hidden;border:1px solid #e8eef2;border-radius:16px;background:#fbfdfc}
+      .jp-dayhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;border-bottom:1px solid #e8eef2;background:linear-gradient(90deg,#f0fdf4,#f8fafc)}
+      .jp-dayhead strong{color:#166534;font-size:12px;font-weight:800}
+      .jp-count{padding:3px 7px;border-radius:999px;background:#fff;color:#64748b;font-size:10px;font-weight:800}
+      .jp-cards{display:grid;gap:8px;padding:9px}
+      .jp-card{position:relative;display:grid;grid-template-columns:54px minmax(0,1fr);gap:9px;padding:10px;border:1px solid #e2e8f0;border-radius:13px;background:#fff;transition:transform .15s,box-shadow .15s,border-color .15s}
+      .jp-card:hover{transform:translateY(-1px);border-color:#bbf7d0;box-shadow:0 6px 15px -12px rgba(21,128,61,.55)}
+      .jp-card.jp-now{border-color:#4ade80;background:linear-gradient(115deg,#f0fdf4,#fff);box-shadow:0 0 0 2px rgba(34,197,94,.1),0 8px 18px -14px rgba(21,128,61,.65)}
+      .jp-live{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:3px 7px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:9px;font-weight:800}
+      .jp-live i{width:6px;height:6px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px rgba(34,197,94,.15);animation:jp-pulse 1.5s infinite}
+      @keyframes jp-pulse{50%{box-shadow:0 0 0 5px rgba(34,197,94,0)}}
+      .jp-time{align-self:start;padding:6px 4px;border-radius:9px;background:#f0fdf4;color:#15803d;text-align:center;font-size:10px;font-weight:800;line-height:1.35}
+      .jp-subject{overflow:hidden;color:#0f172a;font-size:11px;font-weight:800;line-height:1.4;text-overflow:ellipsis}
+      .jp-detail{display:flex;align-items:center;gap:4px;margin-top:4px;overflow:hidden;color:#64748b;font-size:10px;white-space:nowrap;text-overflow:ellipsis}
+      .jp-detail .ms{font-size:13px}
+      .jp-tag{display:inline-flex;margin-top:6px;padding:3px 7px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:9px;font-weight:800}
+      .jp-empty{padding:22px 12px;color:#94a3b8;text-align:center;font-size:11px}
+      .jp-empty .ms{display:block;margin-bottom:5px;font-size:22px;color:#cbd5e1}
+      .jp-listhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:24px 0 11px}
+      .jp-listhead h2{color:#0f172a;font-size:17px;font-weight:800}
+      .jp-listhead p{margin-top:3px;color:#64748b;font-size:12px}
+      .jp-grid.jp-five{grid-template-columns:repeat(6,minmax(0,1fr))}
+      .jp-grid.jp-five .jp-daycol{grid-column:span 2}
+      .jp-grid.jp-five .jp-daycol:nth-child(4),.jp-grid.jp-five .jp-daycol:nth-child(5){grid-column:span 3}
+      .jp-listhead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:28px 0 12px;padding:17px 20px;border:1px solid #dceee4;border-radius:18px;background:linear-gradient(110deg,#fff,#f0fdf4);box-shadow:0 8px 24px -22px rgba(21,128,61,.5)}
+      .jp-list-title{display:flex;align-items:center;gap:12px}
+      .jp-list-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#dcfce7;color:#15803d}
+      .jp-listhead h2{color:#123c2b;font-size:17px;font-weight:800}
+      .jp-listhead p{margin-top:3px;color:#64748b;font-size:12px}
+      .jp-list-tag{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #dceee4;border-radius:999px;background:#fff;color:#15803d;font-size:11px;font-weight:800}
+      #crud>div:first-child{align-items:center;margin-bottom:12px;padding:13px;border:1px solid #e5e7eb;border-radius:17px;background:#fff;box-shadow:0 8px 24px -24px rgba(15,23,42,.45)}
+      #crud>div:first-child>div:first-child{gap:9px}
+      #crud #q{max-width:340px!important;min-height:42px;border-color:#dbe3e8;border-radius:12px;background:#fbfdfc}
+      #crud #q:focus{background:#fff}
+      #crud .btn-p{min-height:42px;padding:9px 15px;border-radius:12px;box-shadow:0 6px 14px -10px rgba(21,128,61,.85)}
+      #crud>.card{overflow-x:auto;border-color:#e2e8f0;border-radius:18px;box-shadow:0 10px 28px -25px rgba(15,23,42,.5)}
+      #crud table.tbl{font-size:13px}
+      #crud .tbl th{padding:13px 15px;background:#effaf3;color:#166534;font-size:11px;letter-spacing:.025em}
+      #crud .tbl td{height:55px;padding:9px 15px;border-top-color:#eef2f5}
+      #crud .tbl tbody tr:nth-child(even) td{background:#fbfdfc}
+      #crud .tbl tbody tr:hover td{background:#f0fdf4}
+      #crud .tbl td .btn{width:36px;height:36px;padding:0;justify-content:center;border-radius:11px}
+      #crud #pg{padding:12px 2px;color:#64748b}
+      @media(max-width:920px){.jp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.jp-grid.jp-five{grid-template-columns:repeat(2,minmax(0,1fr))}.jp-grid.jp-five .jp-daycol{grid-column:auto}.jp-grid.jp-five .jp-daycol:nth-child(4),.jp-grid.jp-five .jp-daycol:nth-child(5){grid-column:auto}.jp-grid.jp-five .jp-daycol:last-child{grid-column:1/-1}}
+      @media(max-width:640px){.jp-panel{padding:18px;border-radius:20px}.jp-stats{gap:8px}.jp-stat{gap:8px;padding:10px}.jp-stat-icon{width:32px;height:32px;border-radius:10px}.jp-stat strong{font-size:17px}.jp-stat span:last-child{font-size:10px}.jp-board-top{padding:16px 14px 12px}.jp-days{padding-right:14px;padding-left:14px}.jp-grid,.jp-grid.jp-five{grid-template-columns:1fr;padding:0 14px 14px}.jp-grid.jp-five .jp-daycol:last-child{grid-column:auto}.jp-controls{width:100%}.jp-controls .inp{flex:1;min-width:120px}.jp-listhead{align-items:flex-start}.jp-list-tag{display:none}#crud>div:first-child{padding:10px}#crud>div:first-child>div:first-child{width:100%}#crud #q{max-width:none!important}#crud>div:first-child>div:last-child{width:100%}#crud>div:first-child>div:last-child .btn-p{width:100%;justify-content:center}}
+      @media(prefers-reduced-motion:reduce){.jp-card,.jp-day{transition:none}}
+    </style>
   </head>
   <body>
-    <div
-      id="page"
-      data-title="Jadwal Pelajaran"
-      data-desc="Jadwal tiap sesi mapel. Absensi siswa dibuat per sesi sesuai jadwal ini."
-    >
-      <div id="crud"></div>
+    <div id="page" data-title="Jadwal Pelajaran" data-desc="Atur jadwal tiap sesi mata pelajaran. Jadwal menjadi dasar pembuatan sesi absensi.">
+      <div class="jp-wrap">
+        <section class="jp-panel" aria-label="Ringkasan jadwal pelajaran">
+          <div class="jp-head">
+            <div>
+              <div class="jp-kicker"><span class="ms">calendar_view_week</span> Ruang kendali jadwal</div>
+              <h2 class="jp-title">Satu pekan, lebih mudah dibaca.</h2>
+              <p class="jp-copy">Lihat susunan pelajaran per hari, kelas, dan periode akademik.</p>
+            </div>
+            <div class="jp-period"><span class="ms">school</span><span id="jp-period">Memuat periode...</span></div>
+          </div>
+          <div class="jp-stats">
+            <div class="jp-stat"><span class="jp-stat-icon"><span class="ms">event_note</span></span><div><strong id="jp-total">—</strong><span>Total sesi pelajaran</span></div></div>
+            <div class="jp-stat"><span class="jp-stat-icon blue"><span class="ms">groups</span></span><div><strong id="jp-kelas">—</strong><span>Kelas terjadwal</span></div></div>
+            <div class="jp-stat"><span class="jp-stat-icon amber"><span class="ms">person</span></span><div><strong id="jp-guru">—</strong><span>Guru pengampu</span></div></div>
+          </div>
+        </section>
+
+        <section class="jp-board" aria-labelledby="jp-board-title">
+          <div class="jp-board-top">
+            <div class="jp-board-title"><span class="ms">view_week</span><div><h2 id="jp-board-title">Pratinjau jadwal mingguan</h2><p>Pilih periode, kelas, dan hari untuk meninjau jadwal.</p></div></div>
+            <div class="jp-controls">
+              <select id="jp-ta" class="inp" aria-label="Tahun ajaran"><option value="">Semua tahun ajaran</option></select>
+              <select id="jp-kelas-filter" class="inp" aria-label="Filter kelas"><option value="">Semua kelas</option></select>
+            </div>
+          </div>
+          <div id="jp-days" class="jp-days" aria-label="Pilih hari"></div>
+          <div id="jp-grid" class="jp-grid"><div class="jp-empty"><span class="ms">hourglass_top</span>Memuat jadwal...</div></div>
+        </section>
+
+        <section aria-labelledby="jp-list-title">
+          <div class="jp-listhead"><div class="jp-list-title"><span class="jp-list-icon ms">edit_calendar</span><div><h2 id="jp-list-title">Kelola jadwal</h2><p>Tambah, cari, ubah, atau hapus sesi pelajaran.</p></div></div><span class="jp-list-tag"><span class="ms" style="font-size:16px">tune</span>Pengaturan sesi</span></div>
+          <div id="crud"></div>
+        </section>
+      </div>
     </div>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/ui.js"></script>
@@ -28,41 +130,115 @@
         path: "jadwal",
         title: "Jadwal",
         columns: [
-          { label: "Hari", get: (r) => cap(r.hari) },
+          { label: "Hari", get: r => cap(r.hari) },
           { key: "jamMulai", label: "Mulai" },
           { key: "jamSelesai", label: "Selesai" },
-          { label: "Kelas", get: (r) => r.kelas?.nama },
-          { label: "Mata Pelajaran", get: (r) => r.mapel?.nama },
-          { label: "Guru", get: (r) => r.guru?.nama },
+          { label: "Kelas", get: r => r.kelas?.nama },
+          { label: "Mata Pelajaran", get: r => r.mapel?.nama },
+          { label: "Guru", get: r => r.guru?.nama },
           { key: "ruang", label: "Ruang" },
         ],
         fields: [
-          {
-            key: "hari",
-            label: "Hari",
-            options: ["SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"].map(
-              (h) => ({ value: h, label: cap(h) }),
-            ),
-          },
+          { key: "hari", label: "Hari", options: ["SENIN","SELASA","RABU","KAMIS","JUMAT","SABTU"].map(h => ({ value: h, label: cap(h) })) },
           { key: "jamMulai", label: "Jam Mulai", type: "time" },
           { key: "jamSelesai", label: "Jam Selesai", type: "time" },
-          {
-            key: "kelasId",
-            label: "Kelas",
-            from: { path: "kelas", label: (k) => k.nama },
-          },
-          {
-            key: "mapelId",
-            label: "Mata Pelajaran",
-            from: { path: "mapel", label: (m) => m.kode + " - " + m.nama },
-          },
-          {
-            key: "guruId",
-            label: "Guru Pengampu",
-            from: { path: "guru", label: (g) => g.nama },
-          },
+          { key: "kelasId", label: "Kelas", from: { path: "kelas", label: k => {
+            const ta = k.tahunAjaran ? " · " + k.tahunAjaran.nama + " " + cap(k.tahunAjaran.semester) : "";
+            return k.nama + ta;
+          }}},
+          { key: "mapelId", label: "Mata Pelajaran", from: { path: "mapel", label: m => m.kode + " - " + m.nama }},
+          { key: "guruId", label: "Guru Pengampu", from: { path: "guru", label: g => g.nama }},
           { key: "ruang", label: "Ruang", optional: 1 },
         ],
+      });
+
+      const HARI = ["SENIN","SELASA","RABU","KAMIS","JUMAT"];
+      const NAMA_HARI = { SENIN:"Senin",SELASA:"Selasa",RABU:"Rabu",KAMIS:"Kamis",JUMAT:"Jumat" };
+      const jpEsc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      const jpHariSekolah = { Monday:"SENIN",Tuesday:"SELASA",Wednesday:"RABU",Thursday:"KAMIS",Friday:"JUMAT" };
+      let zonaSekolah = "Asia/Makassar";
+      function waktuSekolahSekarang() {
+        const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone:zonaSekolah, weekday:"long", hour:"2-digit", minute:"2-digit", hourCycle:"h23" }).formatToParts(new Date()).map(x => [x.type,x.value]));
+        return { hari:jpHariSekolah[parts.weekday] || "", menit:Number(parts.hour) * 60 + Number(parts.minute) };
+      }
+      let jadwal = [], pilihHari = "SEMUA";
+      const taSelect = document.getElementById("jp-ta"), kelasSelect = document.getElementById("jp-kelas-filter");
+      async function ambilJadwal() {
+        const data = []; let page = 1, meta;
+        do { const r = await api("/jadwal?page=" + page + "&limit=100"); data.push(...r.data); meta = r.meta; page++; } while (page <= meta.totalPages);
+        return data;
+      }
+      function isiPilihan() {
+        const tahun = new Map(), kelas = new Map();
+        jadwal.forEach(j => {
+          const ta = j.kelas?.tahunAjaran;
+          if (ta) tahun.set(String(ta.id), { nama:ta.nama, semester:ta.semester, aktif:ta.aktif });
+        });
+        const tahunUrut = [...tahun.entries()].sort((a,b) => String(b[1].nama).localeCompare(String(a[1].nama)));
+        taSelect.innerHTML = '<option value="">Semua tahun ajaran</option>' + tahunUrut.map(([id,t]) => '<option value="' + jpEsc(id) + '">' + jpEsc(t.nama) + ' · ' + (t.semester === "GANJIL" ? "Ganjil" : "Genap") + (t.aktif ? " · Aktif" : "") + '</option>').join("");
+        const aktif = tahunUrut.find(([,t]) => t.aktif);
+        if (aktif) taSelect.value = aktif[0];
+        const isiKelas = () => {
+          const current = kelasSelect.value;
+          const data = jadwal.filter(j => !taSelect.value || String(j.kelas?.tahunAjaran?.id) === taSelect.value);
+          const daftar = new Map(data.map(j => [String(j.kelasId), j.kelas]));
+          kelasSelect.innerHTML = '<option value="">Semua kelas</option>' + [...daftar.entries()].sort((a,b) => String(a[1]?.nama).localeCompare(String(b[1]?.nama))).map(([id,k]) => '<option value="' + jpEsc(id) + '">' + jpEsc(k?.nama || "Kelas") + '</option>').join("");
+          if ([...daftar.keys()].includes(current)) kelasSelect.value = current;
+        };
+        isiKelas();
+        taSelect.onchange = () => { isiKelas(); gambar(); };
+        kelasSelect.onchange = gambar;
+      }
+      function gambar() {
+        const terfilter = jadwal.filter(j =>
+          (!taSelect.value || String(j.kelas?.tahunAjaran?.id) === taSelect.value) &&
+          (!kelasSelect.value || String(j.kelasId) === kelasSelect.value) &&
+          (pilihHari === "SEMUA" || j.hari === pilihHari)
+        );
+        const kelasUnik = new Set(terfilter.map(j => j.kelasId));
+        const guruUnik = new Set(terfilter.map(j => j.guruId));
+        document.getElementById("jp-total").textContent = terfilter.length;
+        document.getElementById("jp-kelas").textContent = kelasUnik.size;
+        document.getElementById("jp-guru").textContent = guruUnik.size;
+        const periode = taSelect.selectedOptions[0]?.textContent || "Semua tahun ajaran";
+        document.getElementById("jp-period").textContent = periode;
+        const hariTampil = pilihHari === "SEMUA" ? HARI : [pilihHari];
+        document.getElementById("jp-grid").classList.toggle("jp-five", hariTampil.length === 5);
+        document.getElementById("jp-days").innerHTML = '<button type="button" class="jp-day ' + (pilihHari === "SEMUA" ? "on" : "") + '" data-day="SEMUA">Semua hari</button>' +
+          HARI.map(h => '<button type="button" class="jp-day ' + (pilihHari === h ? "on" : "") + '" data-day="' + h + '">' + NAMA_HARI[h] + '</button>').join("");
+        const cards = h => {
+          const rows = terfilter.filter(j => j.hari === h).sort((a,b) => a.jamMulai.localeCompare(b.jamMulai) || String(a.kelas?.nama).localeCompare(String(b.kelas?.nama)));
+          return rows.length ? rows.map(j => '<article class="jp-card" data-jadwal="' + jpEsc(j.id) + '"><div class="jp-time">' + jpEsc(j.jamMulai) + '<br>—<br>' + jpEsc(j.jamSelesai) + '</div><div><div class="jp-subject" title="' + jpEsc(j.mapel?.nama) + '">' + jpEsc(j.mapel?.nama || "Mata pelajaran") + '</div><div class="jp-detail"><span class="ms">groups</span>' + jpEsc(j.kelas?.nama || "-") + '</div><div class="jp-detail"><span class="ms">person</span>' + jpEsc(j.guru?.nama || "-") + (j.ruang ? ' · <span class="ms">meeting_room</span>' + jpEsc(j.ruang) : "") + '</div><span class="jp-tag">' + jpEsc(j.kelas?.tahunAjaran?.nama || "Periode") + (j.kelas?.tahunAjaran?.semester ? " · " + (j.kelas.tahunAjaran.semester === "GANJIL" ? "Ganjil" : "Genap") : "") + '</span></div></article>').join("") : '<div class="jp-empty"><span class="ms">event_busy</span>Belum ada jadwal</div>';
+        };
+        document.getElementById("jp-grid").innerHTML = hariTampil.map(h => '<section class="jp-daycol"><div class="jp-dayhead"><strong>' + NAMA_HARI[h] + '</strong><span class="jp-count">' + terfilter.filter(j => j.hari === h).length + ' sesi</span></div><div class="jp-cards">' + cards(h) + '</div></section>').join("");
+        const sekarang = waktuSekolahSekarang();
+        document.querySelectorAll("#jp-grid .jp-card[data-jadwal]").forEach(card => {
+          const sesi = jadwal.find(j => String(j.id) === card.dataset.jadwal);
+          if (!sesi || sesi.hari !== sekarang.hari) return;
+          const menitMulai = Number(sesi.jamMulai.slice(0,2)) * 60 + Number(sesi.jamMulai.slice(3,5));
+          const menitSelesai = Number(sesi.jamSelesai.slice(0,2)) * 60 + Number(sesi.jamSelesai.slice(3,5));
+          if (sekarang.menit < menitMulai || sekarang.menit >= menitSelesai) return;
+          card.classList.add("jp-now");
+          card.querySelector(".jp-subject")?.insertAdjacentHTML("afterend", '<span class="jp-live"><i></i>Sedang berlangsung</span>');
+        });
+      }
+      document.getElementById("jp-days").addEventListener("click", e => {
+        const button = e.target.closest("[data-day]");
+        if (!button) return;
+        pilihHari = button.dataset.day;
+        gambar();
+      });
+      api("/pengaturan").then(p => { zonaSekolah = p.zonaWaktu || zonaSekolah; gambar(); }).catch(() => {});
+      setInterval(gambar, 15000);
+      window.addEventListener('crud-data-changed', e => { if (e.detail.path !== 'jadwal') return; ambilJadwal().then(data => { jadwal = data; isiPilihan(); gambar(); }).catch(() => {}); });
+
+      ambilJadwal().then(data => {
+        jadwal = data;
+        isiPilihan();
+        gambar();
+      }).catch(e => {
+        document.getElementById("jp-period").textContent = "Data belum tersedia";
+        document.getElementById("jp-grid").innerHTML = '<div class="jp-empty"><span class="ms">cloud_off</span>' + jpEsc(errText(e)) + '</div>';
       });
     </script>
   </body>

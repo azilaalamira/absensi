@@ -4,14 +4,14 @@
    filter{key,label,options}, buttons[{icon,label,run(reload)}], actions[{icon,title,when(r),run(r,reload)}], canEdit(r), canDelete(r), deleteMsg. */
 async function createCrud(cfg) {
   const root = document.getElementById('crud');
-  let rows = [], meta = { page: 1, totalPages: 1, total: 0 }, q = '', flt = '', page = 1, editId = null, timer;
+  let rows = [], meta = { page: 1, totalPages: 1, total: 0 }, q = '', flt = cfg.filter ? new URLSearchParams(location.search).get(cfg.filter.key) || '' : '', page = 1, editId = null, timer;
   const opts = {}, cols = cfg.columns.length + 1, acts = cfg.actions || [], btns = cfg.buttons || [];
   const ok = (fn, r) => (typeof fn === 'function' ? fn(r) : true);
 
   root.innerHTML = `
     <div class="flex flex-wrap gap-3 justify-between mb-4">
       <div class="flex flex-wrap gap-2"><input id="q" class="inp" style="max-width:280px" placeholder="Cari ${esc(cfg.title.toLowerCase())}...">
-        ${cfg.filter ? `<select id="flt" class="inp" style="max-width:200px"><option value="">${esc(cfg.filter.label)}</option>${cfg.filter.options.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}</select>` : ''}</div>
+        ${cfg.filter ? `<select id="flt" class="inp" style="max-width:200px"><option value="">${esc(cfg.filter.label)}</option>${(cfg.filter.options || []).map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}</select>` : ''}</div>
       <div class="flex flex-wrap gap-2">${btns.map((b, i) => `<button class="btn" data-xb="${i}"><span class="ms">${b.icon}</span>${esc(b.label)}</button>`).join('')}
         <button id="add" class="btn btn-p"><span class="ms">add</span>Tambah ${esc(cfg.title)}</button></div>
     </div>
@@ -25,11 +25,18 @@ async function createCrud(cfg) {
   const showErr = m => { $('er').textContent = m || ''; $('er').classList.toggle('hidden', !m); };
 
   try {
+    if (cfg.filter?.from) opts.__filter = (await api("/" + cfg.filter.from.path + "?limit=100")).data.map(x => ({ value: cfg.filter.from.value ? cfg.filter.from.value(x) : x.id, label: cfg.filter.from.label(x), active: cfg.filter.from.active?.(x) }));
     for (const f of cfg.fields) {
       if (f.from) opts[f.key] = (await api(`/${f.from.path}?limit=100`)).data.map(x => ({ value: x.id, label: f.from.label(x) }));
       else if (f.options) opts[f.key] = f.options.map(o => (typeof o === 'string' ? { value: o, label: o } : o));
     }
   } catch (e) { toast(errText(e)); }
+  if (cfg.filter) {
+    const filterOptions = opts.__filter || cfg.filter.options || [];
+    $("flt").innerHTML = '<option value="">' + esc(cfg.filter.label) + '</option>' + filterOptions.map(o => '<option value="' + esc(o.value) + '">' + esc(o.label) + '</option>').join("");
+    if (!flt && cfg.filter.defaultActive) flt = String(filterOptions.find(o => o.active)?.value || "");
+    $("flt").value = flt;
+  }
 
   const cell = (c, r) => {
     let v = c.get ? c.get(r) : r[c.key];
@@ -83,7 +90,7 @@ async function createCrud(cfg) {
     try {
       if (b.dataset.e) open(+b.dataset.e);
       else if (b.dataset.a !== undefined) await acts[+b.dataset.a].run(rows.find(r => r.id === +b.dataset.id), load);
-      else if (b.dataset.d && confirm(cfg.deleteMsg || 'Hapus data ini?')) { await api(`/${cfg.path}/${b.dataset.d}`, { method: 'DELETE' }); toast('Data dihapus'); load(); }
+      else if (b.dataset.d && confirm(typeof cfg.deleteMsg === 'function' ? cfg.deleteMsg(rows.find(r => r.id === +b.dataset.d)) : cfg.deleteMsg || 'Hapus data ini?')) { await api(`/${cfg.path}/${b.dataset.d}`, { method: 'DELETE' }); toast('Data dihapus'); window.dispatchEvent(new CustomEvent('crud-data-changed', { detail: { path: cfg.path } })); load(); }
     } catch (err) { toast(errText(err)); }
   };
   $('fm').onsubmit = async e => {
@@ -96,7 +103,7 @@ async function createCrud(cfg) {
     }
     try {
       const res = await api(editId ? `/${cfg.path}/${editId}` : `/${cfg.path}`, { method: editId ? 'PUT' : 'POST', body });
-      dlg.close(); toast('Data tersimpan'); load();
+      dlg.close(); toast('Data tersimpan'); window.dispatchEvent(new CustomEvent('crud-data-changed', { detail: { path: cfg.path } })); load();
       // Akun siswa/guru baru: password awal hanya ada di jawaban ini, jadi langsung ditampilkan ke admin.
       if (res && res.passwordAwal) tampilKredensial([{ nama: res.nama, username: res.nis || res.nip || res.username, password: res.passwordAwal }], 'Akun baru dibuat');
     } catch (err) { showErr(errText(err)); }

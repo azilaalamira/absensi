@@ -1,12 +1,14 @@
 // Semua perhitungan hari/jam memakai zona waktu sekolah (Pengaturan.zonaWaktu), bukan zona server atau perangkat siswa.
-const HARI = { Monday: 'SENIN', Tuesday: 'SELASA', Wednesday: 'RABU', Thursday: 'KAMIS', Friday: 'JUMAT', Saturday: 'SABTU' };
+// Hari sekolah: Senin-Jumat. Sabtu dan Minggu otomatis libur (tidak ada sesi absensi, tidak perlu dimasukkan ke Hari Libur).
+const HARI = { Monday: 'SENIN', Tuesday: 'SELASA', Wednesday: 'RABU', Thursday: 'KAMIS', Friday: 'JUMAT' };
+const LIBUR_PEKAN = { Saturday: 'Hari Sabtu', Sunday: 'Hari Minggu' };
 
-/** -> { tanggal: 'YYYY-MM-DD', hari: 'SENIN'.. | null (Minggu), menit: menit sejak 00:00 (pecahan bila ada detik) } */
+/** -> { tanggal: 'YYYY-MM-DD', hari: 'SENIN'..'JUMAT' | null (Sabtu/Minggu), liburPekan: 'Hari Sabtu' | 'Hari Minggu' | null, menit: menit sejak 00:00 (pecahan bila ada detik) } */
 export function waktuSekolah(zona = 'Asia/Jakarta', now = new Date()) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
     timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', weekday: 'long',
   }).formatToParts(now).map(x => [x.type, x.value]));
-  return { tanggal: `${p.year}-${p.month}-${p.day}`, hari: HARI[p.weekday] || null, menit: +p.hour * 60 + +p.minute + +p.second / 60 };
+  return { tanggal: `${p.year}-${p.month}-${p.day}`, hari: HARI[p.weekday] || null, liburPekan: LIBUR_PEKAN[p.weekday] || null, menit: +p.hour * 60 + +p.minute + +p.second / 60 };
 }
 /** Kolom DATE disimpan sebagai tengah malam UTC dari tanggal kalender sekolah. */
 export const tglDate = s => new Date(s + 'T00:00:00.000Z');

@@ -36,7 +36,7 @@ saya.get('/profil', wrap(async (req, res) => {
 saya.get('/jadwal-hari-ini', wrap(async (req, res) => {
   const siswa = await profil(req.user), peng = await ambilPengaturan(), w = waktuSekolah(peng.zonaWaktu), tanggal = tglDate(w.tanggal);
   const libur = await prisma.hariLibur.findUnique({ where: { tanggal } });
-  if (!siswa.kelasId || !w.hari || libur) return res.json({ tanggal: w.tanggal, hariLibur: libur?.keterangan || (w.hari ? null : 'Hari Minggu'), data: [] });
+  if (!siswa.kelasId || !w.hari || libur) return res.json({ tanggal: w.tanggal, hariLibur: libur?.keterangan || (w.hari ? null : w.liburPekan), data: [] });
   const rows = await prisma.jadwal.findMany({ where: { kelasId: siswa.kelasId, hari: w.hari, kelas: { tahunAjaran: { aktif: true } } },
     include: { mapel: true, guru: true, sesi: { where: { tanggal }, include: { kehadiran: { where: { siswaId: siswa.id } } } } }, orderBy: [{ jamMulai: 'asc' }, { id: 'asc' }] });
   res.json({ tanggal: w.tanggal, hariLibur: null, data: rows.map(j => {

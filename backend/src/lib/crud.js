@@ -13,7 +13,7 @@ const bersihkan = (user, v) => {
 const json = x => (x == null ? undefined : JSON.stringify(x)); // disimpan sebagai teks (kompatibel MariaDB/XAMPP)
 
 /** Pembuat endpoint CRUD standar. Baca: ADMIN/KEPSEK/GURU. Tulis: ADMIN. Semua perubahan masuk log audit. */
-export function crud({ model, spec, search = [], include, orderBy = { id: 'asc' }, check, extra, afterDelete, afterUpdate, lingkupBaca }) {
+export function crud({ model, spec, search = [], filters = [], include, orderBy = { id: 'asc' }, check, extra, afterDelete, afterUpdate, lingkupBaca }) {
   const r = Router(), m = prisma[model];
   const READ = roles('ADMIN', 'KEPSEK', 'GURU'), WRITE = roles('ADMIN');
   const idOf = req => { const n = Number(req.params.id); if (!Number.isInteger(n)) throw new HttpError(400, 'ID tidak valid'); return n; };
@@ -26,8 +26,10 @@ export function crud({ model, spec, search = [], include, orderBy = { id: 'asc' 
   r.get('/', READ, wrap(async (req, res) => {
     const page = Math.max(1, parseInt(req.query.page) || 1), limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
     const q = String(req.query.q || '').trim();
-    const cari = q && search.length ? { OR: search.map(f => ({ [f]: { contains: q } })) } : null, batas = await lingkupBaca?.(req);
-    const where = cari || batas ? { AND: [cari, batas].filter(Boolean) } : undefined;
+    const polaCari = f => String(f).split(".").reverse().reduce((hasil, k) => ({ [k]: hasil }), { contains: q });
+    const cari = q && search.length ? { OR: search.map(polaCari) } : null, batas = await lingkupBaca?.(req);
+    const filterWhere = filters.flatMap(k => { const v = String(req.query[k] ?? "").trim(); if (!v) return []; const n = Number(v); if (!Number.isSafeInteger(n) || n < 1) throw new HttpError(400, k + " tidak valid"); return [{ [k]: n }]; });
+    const where = cari || batas || filterWhere.length ? { AND: [cari, batas, ...filterWhere].filter(Boolean) } : undefined;
     const [data, total] = await Promise.all([
       m.findMany({ where, include, orderBy, skip: (page - 1) * limit, take: limit }), m.count({ where })]);
     res.json({ data: bersihkan(req.user, data), meta: { page, limit, total, totalPages: Math.ceil(total / limit) } });
