@@ -41,9 +41,18 @@ sesi.get('/hari-ini', wrap(async (req, res) => {
   const where = { hari: w.hari, kelas: { tahunAjaran: { aktif: true } }, ...(kelasId && { kelasId }),
     ...(g && (req.query.kelasWali ? { kelas: { tahunAjaran: { aktif: true }, waliGuruId: g.id } } : { guruId: g.id })) };
   const rows = await prisma.jadwal.findMany({ where, include: { kelas: true, mapel: true, guru: true, sesi: { where: { tanggal } } }, orderBy: [{ jamMulai: 'asc' }, { id: 'asc' }] });
+  // Ringkasan kehadiran per sesi (untuk kartu jadwal): hadir/terlambat/izin/sakit/alpa + jumlah siswa aktif di kelas.
+  const sesiIds = rows.map(j => j.sesi[0]?.id).filter(Boolean), kelasIds = [...new Set(rows.map(j => j.kelasId))];
+  const [hitung, jumlah] = await Promise.all([
+    sesiIds.length ? prisma.kehadiran.groupBy({ by: ['sesiId', 'status'], where: { sesiId: { in: sesiIds } }, _count: { _all: true } }) : [],
+    sesiIds.length ? prisma.siswa.groupBy({ by: ['kelasId'], where: { kelasId: { in: kelasIds }, aktif: true }, _count: { _all: true } }) : []]);
+  const perSesi = new Map(), perKelas = new Map(jumlah.map(x => [x.kelasId, x._count._all]));
+  for (const x of hitung) { const o = perSesi.get(x.sesiId) || {}; o[x.status] = x._count._all; perSesi.set(x.sesiId, o); }
+  const ringkasan = j => { const s = j.sesi[0]; if (!s) return null; const o = perSesi.get(s.id) || {};
+    return { hadir: o.HADIR || 0, terlambat: o.TERLAMBAT || 0, izin: o.IZIN || 0, sakit: o.SAKIT || 0, alpa: o.ALPA || 0, total: perKelas.get(j.kelasId) || 0 }; };
   res.json({ tanggal: w.tanggal, hariLibur: null, data: rows.map(j => ({
     jadwalId: j.id, kelas: { id: j.kelas.id, nama: j.kelas.nama }, mapel: { id: j.mapel.id, nama: j.mapel.nama }, guru: { id: j.guru.id, nama: j.guru.nama },
-    jamMulai: j.jamMulai, jamSelesai: j.jamSelesai, ruang: j.ruang, sesi: ringkasSesi(j.sesi[0], peng.durasiSesiMenit) || null })) });
+    jamMulai: j.jamMulai, jamSelesai: j.jamSelesai, ruang: j.ruang, sesi: ringkasSesi(j.sesi[0], peng.durasiSesiMenit) || null, ringkasan: ringkasan(j) })) });
 }));
 
 // Jadwal mengajar satu minggu (tahun ajaran aktif). GURU: yang diampu. ADMIN/KEPSEK: semua (?kelasId=).

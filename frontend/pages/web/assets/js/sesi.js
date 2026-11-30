@@ -3,18 +3,21 @@
 async function mulaiSesi({ admin = false } = {}) {
   const root = document.getElementById('sesi');
   if (!root || !localStorage.getItem('token')) return;
-  let zona = 'Asia/Jakarta', jadwal = [], libur = null, tanggal = '', kelasFilter = '', saring = 'semua';
+  let zona = 'Asia/Jakarta', jadwal = [], libur = null, tanggal = '', kelasFilter = '', saring = 'semua', filterJd = '', cariJd = '';
   let sesiId = null, d = null, kodeKini = null, tPoll = null, tQr = null, sibuk = false, bacaSaja = false;
   // Sesi guru lain di kelas perwalian: kartu bernuansa biru dan hanya memantau (server tetap menolak buka/tutup/QR selain pengampu atau admin).
-  document.head.insertAdjacentHTML('beforeend', '<style>.jd.pantau{background:#EFF6FF;border:1px dashed #60A5FA}.jd.pantau.aktif{border-color:#16A34A}.bagian-h{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;margin:4px 0 4px}.bagian-p{font-size:13px;color:#64748B;margin-bottom:10px}.chip-pantau{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#1D4ED8;background:#DBEAFE;border-radius:999px;padding:2px 10px}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>.jd.pantau{background:#EFF6FF;border:1px dashed #60A5FA}.jd.pantau.aktif{border-color:#16A34A}.bagian-h{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;margin:4px 0 4px}.bagian-p{font-size:13px;color:#64748B;margin-bottom:10px}.chip-pantau{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#1D4ED8;background:#DBEAFE;border-radius:999px;padding:2px 10px}.sx-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.sx-fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sx-cari{position:relative}.sx-cari .ms{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:20px;color:#9ca3af;pointer-events:none}.sx-cari .inp{padding-left:38px;width:210px;max-width:100%}.sx-fl .inp,.sx-fl .btn{height:42px}.sx-ks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}@media(max-width:900px){.sx-ks{grid-template-columns:repeat(2,minmax(0,1fr))}}.sx-sc{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:0;border-radius:18px;padding:14px 16px;border-bottom:4px solid var(--w);box-shadow:0 2px 12px -4px rgba(15,23,42,.14);text-align:left;font:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s;width:100%}.sx-sc:hover{transform:translateY(-1px);box-shadow:0 8px 20px -8px rgba(15,23,42,.25)}.sx-sc.on{outline:2px solid var(--w);outline-offset:2px}.sx-sc .lb{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#475569}.sx-sc .n{font-size:28px;font-weight:800;line-height:1.1;color:#0f172a}.sx-sc .sb{font-size:11px;color:#94a3b8}.sx-sc .ik{flex:none;width:46px;height:46px;border-radius:13px;background:var(--w);color:#fff;display:grid;place-items:center}.sx-sc .ik .ms{font-size:25px}.sx-fi.hidden,.sx-ks.hidden,.btn.hidden{display:none}.sx-fi{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#475569;margin:-4px 0 14px}.sx-fi button{border:0;background:none;color:#15803D;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}.sx-g{scroll-margin-top:16px;display:flex;align-items:center;gap:10px;margin:18px 0 10px}.sx-g:first-child{margin-top:0}.sx-jam{font-size:16px;font-weight:800;color:#0f172a}.sx-n{font-size:12px;font-weight:600;color:#64748b}.sx-g::after{content:"";flex:1;height:1px;background:#e2e8f0}.sx-now{font-size:11px;font-weight:800;color:#15803D;background:#DCFCE7;padding:2px 9px;border-radius:999px}.jd.f-berlangsung{background:#F0FDF4;border:2px solid #16A34A}.jd.f-sekarang{border:2px solid #60A5FA}.jd.f-terlewat{border-color:#FDBA74}.jd.f-selesai{background:#F8FAFC}.sx-pr{display:grid;gap:5px}.sx-pr .tx{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#475569;font-weight:600}.sx-pr .bar{height:7px;border-radius:99px;background:#E2E8F0;overflow:hidden}.sx-pr .bar i{display:block;height:100%;background:#16A34A;border-radius:99px}.sx-pr .ket{font-size:11px;color:#64748b}</style>');
   const $ = s => root.querySelector(s);
 
   root.innerHTML = `
-    <div id="bar" class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div id="bar" class="sx-bar">
       <div><p id="tgl" class="font-bold"></p><p class="text-sm text-gray-500">Pilih jadwal lalu buka sesi. QR berganti otomatis tiap 30 detik.</p></div>
-      <div class="flex flex-wrap gap-2">${admin ? '<select id="kf" class="inp" style="max-width:220px"><option value="">Semua kelas</option></select>' : ''}
-        <button id="rf" class="btn"><span class="ms">refresh</span>Muat ulang</button></div>
+      <div class="sx-fl"><div class="sx-cari"><span class="ms">search</span><input id="cj" class="inp" type="search" placeholder="Cari mapel, guru, atau kelas" aria-label="Cari jadwal"></div>${admin ? '<select id="kf" class="inp" style="width:160px"><option value="">Semua kelas</option></select>' : ''}
+        <button id="kn" class="btn hidden" title="Gulir ke jam pelajaran yang sedang berjalan"><span class="ms">my_location</span>Ke sekarang</button>
+        <button id="rf" class="btn" title="Muat ulang jadwal" aria-label="Muat ulang jadwal" style="width:42px;padding:0;justify-content:center"><span class="ms">refresh</span></button></div>
     </div>
+    <div id="ks" class="sx-ks hidden"></div>
+    <div id="fi" class="sx-fi hidden"></div>
     <div id="libur" class="hidden card p-4 mb-4 bg-yellow-50 border-yellow-200 text-yellow-800 font-semibold"></div>
     <div id="jd" class="mb-6"></div>
     <section id="pn" class="hidden grid gap-4 lg:grid-cols-[minmax(0,380px)_1fr] items-start">
@@ -81,25 +84,57 @@ async function mulaiSesi({ admin = false } = {}) {
   function gambarJadwal() {
     $('#tgl').textContent = tanggal ? fmtHariPanjang(tanggal) : '';
     $('#libur').classList.toggle('hidden', !libur); if (libur) $('#libur').textContent = `Tidak ada pelajaran hari ini: ${libur}`;
+    const sekarang = new Intl.DateTimeFormat('en-GB', { timeZone: zona, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+    const fase = j => { const s = j.sesi; if (s) return s.aktif ? 'berlangsung' : 'selesai'; return sekarang >= j.jamSelesai ? 'terlewat' : sekarang >= j.jamMulai ? 'sekarang' : 'nanti'; };
+    const FASE_CHIP = {
+      berlangsung: '<span class="st st-DIBUKA">Berlangsung</span>', selesai: '<span class="st">Selesai</span>', nanti: '<span class="st">Belum dibuka</span>',
+      sekarang: '<span class="st" style="background:#DBEAFE;color:#1D4ED8" title="Jam pelajaran ini sedang berjalan">Jam ini</span>',
+      terlewat: '<span class="st" style="background:#FFEDD5;color:#C2410C" title="Jam pelajaran sudah lewat dan sesi belum dibuka"><span class="ms" style="font-size:14px">schedule</span>Terlewat</span>' };
+    // ---- kartu ringkasan (bisa diklik untuk menyaring) ----
+    const fj = jadwal.map(fase), hit = k => fj.filter(x => k === 'belum' ? ['nanti', 'sekarang', 'terlewat'].includes(x) : x === k).length, lewat = fj.filter(x => x === 'terlewat').length;
+    const sc = (k, lb, n, sb, ik, w) => `<button type="button" class="sx-sc ${filterJd === k ? 'on' : ''}" data-fj="${k}" style="--w:${w}"><div><div class="lb">${lb}</div><div class="n">${n}</div><div class="sb">${sb}</div></div><div class="ik"><span class="ms">${ik}</span></div></button>`;
+    $('#ks').innerHTML = sc('', 'Jadwal hari ini', jadwal.length, 'semua sesi', 'calendar_view_day', '#16A34A') + sc('berlangsung', 'Berlangsung', hit('berlangsung'), 'sesi sedang dibuka', 'play_circle', '#2563EB')
+      + sc('belum', 'Belum dibuka', hit('belum'), lewat ? `${lewat} sudah terlewat` : 'menunggu dibuka', 'pending_actions', lewat ? '#F59E0B' : '#94A3B8') + sc('selesai', 'Selesai', hit('selesai'), 'sesi ditutup', 'task_alt', '#8B5CF6');
+    $('#ks').classList.toggle('hidden', !jadwal.length);
     const kartu = j => {
-      const s = j.sesi, st = !s ? 'BELUM_DIBUKA' : s.aktif ? 'DIBUKA' : 'DITUTUP', info = `<p class="font-bold">${esc(j.mapel.nama)}</p><p class="text-sm text-gray-500">${esc(j.kelas.nama)}${j.ruang ? ' &middot; ' + esc(j.ruang) : ''}${admin ? '<br>' + esc(j.guru.nama) : ''}</p>`;
-      if (!j.milik) return `<div class="jd pantau ${s?.aktif ? 'aktif' : ''}"><div class="flex items-start justify-between gap-2"><div><p class="jam">${esc(j.jamMulai)} - ${esc(j.jamSelesai)}</p>${info}
-        <p class="text-sm text-gray-500">Pengajar: ${esc(j.guru.nama)}</p></div>${lencana(st)}</div>
+      const s = j.sesi, f = fase(j), r = j.ringkasan, nama = `<p class="font-bold">${esc(j.mapel.nama)}</p><p class="text-sm text-gray-500">${esc(j.kelas.nama)}${j.ruang ? ' &middot; ' + esc(j.ruang) : ''}${admin || !j.milik ? '<br>' + esc(j.guru.nama) : ''}</p>`;
+      let prog = '';
+      if (s && r && r.total) {
+        const h = r.hadir + r.terlambat, pct = Math.round(h / r.total * 100);
+        const sisa = f === 'berlangsung' && s.berakhirPada ? Math.max(0, Math.round((new Date(s.berakhirPada).getTime() - Date.now()) / 60000)) : null;
+        prog = `<div class="sx-pr"><div class="tx"><span>Hadir ${h}/${r.total}</span><span>${pct}%</span></div><div class="bar"><i style="width:${pct}%"></i></div>
+          <div class="ket">${f === 'berlangsung' ? `${r.izin + r.sakit ? `${r.izin + r.sakit} izin/sakit &middot; ` : ''}${sisa !== null ? (sisa > 0 ? `sisa ${sisa} menit` : 'segera ditutup') + ' &middot; ' : ''}tutup otomatis ${s.berakhirPada ? jamZ(s.berakhirPada) : ''}` : `${r.terlambat ? r.terlambat + ' terlambat &middot; ' : ''}${r.izin + r.sakit ? r.izin + ' izin, ' + r.sakit + ' sakit &middot; ' : ''}${r.alpa} alpa`}</div></div>`;
+      }
+      if (!j.milik) return `<div class="jd pantau f-${f} ${s?.aktif ? 'aktif' : ''}"><div class="flex items-start justify-between gap-2"><div>${nama}</div>${FASE_CHIP[f]}</div>${prog}
         <div class="flex flex-wrap items-center gap-2"><span class="chip-pantau"><span class="ms" style="font-size:14px">visibility</span>Hanya memantau</span>
         ${s ? `<button class="btn" data-lihat="${s.id}"><span class="ms">fact_check</span>Lihat kehadiran</button>` : '<span class="text-xs text-gray-500">Menunggu guru pengajar membuka sesi</span>'}</div></div>`;
       const tombol = s ? `<button class="btn ${s.aktif ? 'btn-p' : ''}" data-lihat="${s.id}"><span class="ms">${s.aktif ? 'qr_code_2' : 'fact_check'}</span>${s.aktif ? 'Kelola sesi' : 'Lihat kehadiran'}</button>`
         : `<button class="btn btn-p" data-buka="${j.jadwalId}"><span class="ms">play_circle</span>Buka sesi</button>`;
-      return `<div class="jd ${s?.aktif ? 'aktif' : ''}"><div class="flex items-start justify-between gap-2"><div><p class="jam">${esc(j.jamMulai)} - ${esc(j.jamSelesai)}</p>${info}</div>${lencana(st)}</div><div>${tombol}</div></div>`;
+      return `<div class="jd f-${f}"><div class="flex items-start justify-between gap-2"><div style="min-width:0">${nama}</div>${FASE_CHIP[f]}</div>${prog}<div>${tombol}</div></div>`;
     };
-    const kisi = c => `<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">${c}</div>`;
-    const milikSaya = jadwal.filter(j => j.milik), pantau = jadwal.filter(j => !j.milik);
+    // ---- saring + kelompokkan per jam pelajaran ----
+    const kt = cariJd.toLowerCase(), cocok = (j, i) => (!filterJd || (filterJd === 'belum' ? ['nanti', 'sekarang', 'terlewat'].includes(fj[i]) : fj[i] === filterJd))
+      && (!kt || [j.mapel.nama, j.guru.nama, j.kelas.nama, j.ruang || ''].some(x => x.toLowerCase().includes(kt)));
+    const tampil = jadwal.filter((j, i) => cocok(j, i));
+    const kelompok = daftar => {
+      if (!daftar.length) return '<p class="text-gray-500 py-6 text-center">Tidak ada jadwal yang cocok dengan pencarian atau filter ini.</p>';
+      const peta = new Map(); daftar.forEach(j => { const k = `${j.jamMulai}|${j.jamSelesai}`; (peta.get(k) || peta.set(k, []).get(k)).push(j); });
+      return [...peta.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, isi]) => { const [m, s] = k.split('|'), kini = sekarang >= m && sekarang < s;
+        return `<div class="sx-g"><span class="sx-jam">${esc(m)} &ndash; ${esc(s)}</span><span class="sx-n">${isi.length} kelas</span>${kini ? '<span class="sx-now">Sekarang</span>' : ''}</div>
+          <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">${isi.map(kartu).join('')}</div>`; }).join('');
+    };
+    const milikSaya = tampil.filter(j => j.milik), pantau = tampil.filter(j => !j.milik);
+    const aktifFilter = !!(filterJd || kt);
+    $('#fi').classList.toggle('hidden', !aktifFilter || !jadwal.length);
+    if (aktifFilter) $('#fi').innerHTML = `<span class="ms" style="font-size:18px;color:#15803D">filter_alt</span><span>Menampilkan <b>${tampil.length}</b> dari ${jadwal.length} jadwal</span><button type="button" id="rs">Reset filter</button>`;
+    $('#kn').classList.toggle('hidden', !jadwal.some(j => sekarang >= j.jamMulai && sekarang < j.jamSelesai));
     if (!jadwal.length) { $('#libur').classList.add('hidden'); $('#jd').innerHTML = kosongHtml(); if (!admin) isiBerikutnya(); return; }
-    if (!pantau.length) { $('#jd').innerHTML = kisi(milikSaya.map(kartu).join('')); return; }
-    const kelasWali = [...new Set(pantau.map(j => j.kelas.nama))].join(', ');
+    if (!jadwal.some(j => !j.milik)) { $('#jd').innerHTML = kelompok(milikSaya); return; }
+    const kelasWali = [...new Set(jadwal.filter(j => !j.milik).map(j => j.kelas.nama))].join(', ');
     $('#jd').innerHTML = `<h2 class="bagian-h"><span class="ms" style="color:#16A34A">co_present</span>Sesi yang saya ajar</h2><p class="bagian-p">Jadwal mengajar Anda. Hanya di sini Anda bisa membuka sesi, menampilkan QR, dan menutup sesi.</p>
-      ${milikSaya.length ? kisi(milikSaya.map(kartu).join('')) : '<p class="text-gray-500 mb-2">Tidak ada jadwal mengajar Anda hari ini.</p>'}
+      ${milikSaya.length ? kelompok(milikSaya) : '<p class="text-gray-500 mb-2">Tidak ada jadwal mengajar Anda yang cocok.</p>'}
       <h2 class="bagian-h" style="margin-top:28px"><span class="ms" style="color:#2563EB">visibility</span>Kelas perwalian ${esc(kelasWali)} (hanya memantau)</h2>
-      <p class="bagian-p">Anda wali kelas ini. Sesi di bawah diampu guru lain, jadi Anda hanya melihat apakah sesinya sudah dibuka dan siapa yang sudah absen.</p>${kisi(pantau.map(kartu).join(''))}`;
+      <p class="bagian-p">Anda wali kelas ini. Sesi di bawah diampu guru lain, jadi Anda hanya melihat apakah sesinya sudah dibuka dan siapa yang sudah absen.</p>${pantau.length ? kelompok(pantau) : '<p class="text-gray-500">Tidak ada jadwal yang cocok.</p>'}`;
   }
 
   /* ---------- buka / pilih sesi ---------- */
@@ -206,6 +241,9 @@ async function mulaiSesi({ admin = false } = {}) {
     else if (t.dataset.f) { saring = t.dataset.f; gambarPanel(); }
     else if (t.id === 'tp') tutup();
     else if (t.id === 'bt') batal();
+    else if (t.dataset.fj !== undefined) { filterJd = t.dataset.fj; gambarJadwal(); }
+    else if (t.id === 'rs') { filterJd = ''; cariJd = ''; $('#cj').value = ''; gambarJadwal(); }
+    else if (t.id === 'kn') { filterJd = ''; cariJd = ''; $('#cj').value = ''; gambarJadwal(); $('#jd .sx-now')?.closest('.sx-g')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else if (t.id === 'rf') { muatJadwal(); muatDetail(); }
     else if (t.id === 'fs') { const el = $('#qb'); (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.()) ?.catch?.(() => toast('Layar penuh tidak didukung browser ini')); }
   });
@@ -213,6 +251,7 @@ async function mulaiSesi({ admin = false } = {}) {
     try { const k = await api('/kelas?limit=100'); $('#kf').insertAdjacentHTML('beforeend', k.data.map(x => `<option value="${x.id}">${esc(x.nama)}</option>`).join('')); } catch (e) {}
     $('#kf').onchange = e => { kelasFilter = e.target.value; muatJadwal(); };
   }
+  $('#cj').oninput = e => { cariJd = e.target.value.trim(); gambarJadwal(); };
   try { zona = (await api('/pengaturan')).zonaWaktu || zona; } catch (e) {}
   await muatJadwal();
   // Dari beranda guru: sesi.html?sesi=ID langsung membuka panel sesi tersebut.
