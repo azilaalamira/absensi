@@ -45,6 +45,78 @@ const cabutTokenGuru = (tx, ids) => ids.length
   ? tx.user.updateMany({ where: { guru: { is: { id: { in: ids } } } }, data: { tokenVersion: { increment: 1 } } }) : null;
 
 // Akun siswa/guru dibuat otomatis: username = NIS/NIP, password awal ACAK (dikirim sekali di respons POST sebagai `passwordAwal`), wajib diganti saat login pertama.
+const namaTahunAjaranValid = n => /^\d{4}\/\d{4}$/.test(n) && +n.slice(5) === +n.slice(0, 4) + 1;
+/** Periode tidak boleh tumpang tindih dengan periode lain, dan hanya satu periode yang boleh aktif (yang lama otomatis dinonaktifkan). Dipanggil di dalam transaksi. */
+async function periodeValid(d, tx, selfId) {
+  const lain = selfId ? { id: { not: selfId } } : {};
+  const bentrok = await tx.tahunAjaran.findFirst({ where: { ...lain, mulai: { lte: d.selesai }, selesai: { gte: d.mulai } } });
+  if (bentrok) throw new HttpError(400, 'Data tidak valid', { mulai: `bentrok dengan ${bentrok.nama} ${bentrok.semester === 'GANJIL' ? 'Ganjil' : 'Genap'} (${bentrok.mulai.toISOString().slice(0, 10)} s/d ${bentrok.selesai.toISOString().slice(0, 10)})` });
+  if (d.aktif) await tx.tahunAjaran.updateMany({ where: { ...lain, aktif: true }, data: { aktif: false } });
+}
+/** Ringkasan isi tiap tahun ajaran: nama kelas, jumlah siswa aktif, dan jumlah jadwal. Didaftarkan sebelum CRUD agar tidak dibaca sebagai :id. */
+master.get('/tahun-ajaran/ringkasan', auth, roles('ADMIN'), wrap(async (req, res) => {
+  const [kelas, siswa, jadwal, periode] = await Promise.all([
+    prisma.kelas.findMany({ select: { id: true, nama: true, tahunAjaranId: true }, orderBy: { nama: 'asc' } }),
+    prisma.siswa.groupBy({ by: ['kelasId'], where: { aktif: true, kelasId: { not: null } }, _count: { _all: true } }),
+    prisma.jadwal.groupBy({ by: ['kelasId'], _count: { _all: true } }),
+    prisma.tahunAjaran.findMany({ select: { id: true } }),
+  ]);
+  const sis = new Map(siswa.map(x => [x.kelasId, x._count._all])), jad = new Map(jadwal.map(x => [x.kelasId, x._count._all]));
+  res.json(periode.map(t => { const k = kelas.filter(x => x.tahunAjaranId === t.id);
+    return { id: t.id, kelas: k.map(x => x.nama), siswa: k.reduce((n, x) => n + (sis.get(x.id) || 0), 0), jadwal: k.reduce((n, x) => n + (jad.get(x.id) || 0), 0) }; }));
+}));
+/** Salin kelas dari periode lain ke periode ini. Kelas yang namanya sudah ada di periode ini dilewati.
+ *  Opsi: pindahkan siswa aktif ke kelas baru, dan/atau salin jadwal pelajarannya. Semuanya dalam satu transaksi. */
+master.post('/tahun-ajaran/:id/salin-kelas', auth, roles('ADMIN'), wrap(async (req, res) => {
+  const id = Number(req.params.id), dariId = Number(req.body?.dariId), pindahSiswa = req.body?.siswa === true, salinJadwal = req.body?.jadwal === true;
+  if (!Number.isInteger(id) || !Number.isInteger(dariId)) throw new HttpError(400, 'Data tidak valid', { dariId: 'wajib diisi' });
+  if (id === dariId) throw new HttpError(400, 'Data tidak valid', { dariId: 'tidak boleh sama dengan periode tujuan' });
+  const [tujuan, asal] = await Promise.all([prisma.tahunAjaran.findUnique({ where: { id } }), prisma.tahunAjaran.findUnique({ where: { id: dariId } })]);
+  if (!tujuan || !asal) throw new HttpError(404, 'Tahun ajaran tidak ditemukan');
+  const hasil = await prisma.$transaction(async tx => {
+    const sumber = await tx.kelas.findMany({ where: { tahunAjaranId: dariId }, orderBy: { nama: 'asc' } });
+    if (!sumber.length) throw new HttpError(400, 'Periode asal tidak punya kelas untuk disalin');
+    const ada = new Map((await tx.kelas.findMany({ where: { tahunAjaranId: id } })).map(k => [k.nama, k.id]));
+    const r = { kelasDibuat: 0, kelasDilewati: 0, siswaDipindah: 0, jadwalDisalin: 0 }, peta = new Map();
+    for (const k of sumber) {
+      if (ada.has(k.nama)) { r.kelasDilewati++; peta.set(k.id, ada.get(k.nama)); continue; }
+      const baru = await tx.kelas.create({ data: { nama: k.nama, tingkat: k.tingkat, jurusan: k.jurusan, waliGuruId: k.waliGuruId, tahunAjaranId: id } });
+      r.kelasDibuat++; peta.set(k.id, baru.id);
+      if (salinJadwal) {
+        const js = await tx.jadwal.findMany({ where: { kelasId: k.id } });
+        if (js.length) { await tx.jadwal.createMany({ data: js.map(j => ({ kelasId: baru.id, mapelId: j.mapelId, guruId: j.guruId, hari: j.hari, jamMulai: j.jamMulai, jamSelesai: j.jamSelesai, ruang: j.ruang })) }); r.jadwalDisalin += js.length; }
+      }
+    }
+    if (pindahSiswa) for (const [lama, baru] of peta) {
+      const sis = await tx.siswa.findMany({ where: { kelasId: lama, aktif: true }, select: { id: true, userId: true } });
+      if (!sis.length) continue;
+      await tx.siswa.updateMany({ where: { id: { in: sis.map(s => s.id) } }, data: { kelasId: baru } });
+      await tx.user.updateMany({ where: { id: { in: sis.map(s => s.userId).filter(Boolean) } }, data: { tokenVersion: { increment: 1 } } }); // pindah kelas -> login lama dicabut
+      r.siswaDipindah += sis.length;
+    }
+    await catat(tx, req.user.id, 'CREATE', 'SalinKelas', id, { dariId }, { ...r, siswa: pindahSiswa, jadwal: salinJadwal });
+    return r;
+  });
+  res.json(hasil);
+}));
+/** Jadwal tidak boleh bentrok dalam satu tahun ajaran: kelas, guru, atau ruang yang sama pada hari dan jam yang tumpang tindih. */
+async function jadwalValid(d, tx, selfId) {
+  const k = await tx.kelas.findUnique({ where: { id: d.kelasId }, select: { tahunAjaranId: true } });
+  if (!k) return; // kelas tidak ada: ditolak oleh relasi database
+  const atau = [{ kelasId: d.kelasId }, { guruId: d.guruId }]; if (d.ruang) atau.push({ ruang: d.ruang });
+  const lain = await tx.jadwal.findMany({
+    where: { ...(selfId ? { id: { not: selfId } } : {}), hari: d.hari, jamMulai: { lt: d.jamSelesai }, jamSelesai: { gt: d.jamMulai }, kelas: { tahunAjaranId: k.tahunAjaranId }, OR: atau },
+    include: { kelas: true, mapel: true, guru: true },
+  });
+  const salah = {};
+  for (const j of lain) {
+    const jam = `${j.jamMulai}-${j.jamSelesai}`;
+    if (j.kelasId === d.kelasId && !salah.kelasId) salah.kelasId = `Kelas ${j.kelas.nama} sudah punya jadwal ${j.mapel.nama} (${jam})`;
+    if (j.guruId === d.guruId && !salah.guruId) salah.guruId = `${j.guru.nama} sudah mengajar ${j.mapel.nama} di ${j.kelas.nama} (${jam})`;
+    if (d.ruang && j.ruang && j.ruang.toLowerCase() === d.ruang.toLowerCase() && !salah.ruang) salah.ruang = `Ruang ${j.ruang} dipakai ${j.kelas.nama} untuk ${j.mapel.nama} (${jam})`;
+  }
+  if (Object.keys(salah).length) throw new HttpError(400, 'Jadwal bentrok', salah);
+}
 const resources = {
   siswa: { model: 'siswa', spec: { nis: 's', nama: 's', jk: 'e:L|P', kelasId: 'i?', aktif: 'b?' }, search: ['nis', 'nama'], include: { kelas: true },
     extra: (d, tx) => akun(tx, d.nis, d.nama, 'SISWA'), afterDelete: hapusAkun, lingkupBaca: siswaBolehDibaca,
@@ -54,11 +126,13 @@ const resources = {
     afterUpdate: (b, r, tx) => sinkronAkun(b, r, tx, { kunci: 'nip', pindah: false }) },
   kelas: { model: 'kelas', spec: { nama: 's', tingkat: 'e:X|XI|XII', jurusan: 's?', waliGuruId: 'i?', tahunAjaranId: 'i' }, search: ['nama'], include: { waliGuru: true, tahunAjaran: true },
     afterUpdate: (b, r, tx) => b.waliGuruId !== r.waliGuruId && cabutTokenGuru(tx, [b.waliGuruId, r.waliGuruId].filter(Boolean)) },
-  mapel: { model: 'mataPelajaran', spec: { kode: 's', nama: 's', jamPerMinggu: 'i' }, search: ['kode', 'nama'] },
-  jadwal: { model: 'jadwal', spec: { kelasId: 'i', mapelId: 'i', guruId: 'i', hari: HARI, jamMulai: 't', jamSelesai: 't', ruang: 's?' }, include: { kelas: true, mapel: true, guru: true },
-    check: d => d.jamMulai && d.jamSelesai && d.jamSelesai <= d.jamMulai && 'jamSelesai harus setelah jamMulai' },
+  mapel: { model: 'mataPelajaran', spec: { kode: 's', nama: 's', jamPerMinggu: 'i', kelompok: 'e:UMUM|KEJURUAN?' }, search: ['kode', 'nama'] },
+  jadwal: { model: 'jadwal', spec: { kelasId: 'i', mapelId: 'i', guruId: 'i', hari: HARI, jamMulai: 't', jamSelesai: 't', ruang: 's?' }, include: { kelas: { include: { tahunAjaran: true } }, mapel: true, guru: true },
+    check: d => d.jamMulai && d.jamSelesai && d.jamSelesai <= d.jamMulai && 'jamSelesai harus setelah jamMulai',
+    extra: (d, tx) => jadwalValid(d, tx), afterUpdate: (b, r, tx) => jadwalValid(r, tx, r.id) },
   'tahun-ajaran': { model: 'tahunAjaran', spec: { nama: 's', semester: 'e:GANJIL|GENAP', mulai: 'd', selesai: 'd', aktif: 'b?' }, search: ['nama'],
-    check: d => d.mulai && d.selesai && d.selesai <= d.mulai && 'selesai harus setelah mulai' },
+    check: d => (d.mulai && d.selesai && d.selesai <= d.mulai && 'selesai harus setelah mulai') || (d.nama && !namaTahunAjaranValid(d.nama) && 'nama harus berformat 2026/2027 (tahun kedua = tahun pertama + 1)'),
+    extra: (d, tx) => periodeValid(d, tx), afterUpdate: (b, r, tx) => periodeValid(r, tx, r.id) },
   'hari-libur': { model: 'hariLibur', spec: { tanggal: 'd', keterangan: 's', jenis: 'e:NASIONAL|CUTI_BERSAMA|SEKOLAH?' }, search: ['keterangan'], orderBy: { tanggal: 'asc' } },
 };
 for (const [path, cfg] of Object.entries(resources)) master.use('/' + path, crud(cfg));

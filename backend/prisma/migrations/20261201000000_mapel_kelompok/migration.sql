@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE `MataPelajaran` ADD COLUMN `kelompok` ENUM('UMUM', 'KEJURUAN') NOT NULL DEFAULT 'UMUM';

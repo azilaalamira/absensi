@@ -57,6 +57,28 @@
       @media(max-width:850px){.mp-overview{grid-template-columns:1fr}.mp-chart{padding:15px}}
       @media(max-width:640px){.mp-overview{padding:17px;border-radius:20px}.mp-manage-card{margin-top:22px}#crud{padding:11px 12px 5px}.mp-title{font-size:22px}.mp-stats{gap:7px}.mp-stat{padding:10px}.mp-stat-top{font-size:9px}.mp-stat strong{font-size:20px}.mp-stat small{font-size:8px}.mp-manage{padding:14px}.mp-manage-tag{display:none}#crud>div:first-child{padding:10px}#crud>div:first-child>div:first-child{width:100%}#crud #q{max-width:none!important}#crud>div:first-child>div:last-child{width:100%}#crud>div:first-child>div:last-child .btn-p{width:100%;justify-content:center}}
       @media(prefers-reduced-motion:reduce){.mp-fill{transition:none}}
+      .mp-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 18px 6px}
+      .mp-cari{position:relative;flex:1;min-width:190px;max-width:300px}.mp-cari .ms{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:20px;pointer-events:none}.mp-cari .inp{padding-left:40px;height:42px;width:100%}
+      .mp-tools .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.mp-tools .sp .btn{height:42px}
+      .mp-f{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:6px 18px 12px}
+      .mp-seg{display:inline-flex;background:#f1f5f9;border-radius:12px;padding:4px;gap:2px;flex-wrap:wrap}
+      .mp-seg button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:#64748b;padding:7px 13px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+      .mp-seg button .c{font-size:11px;background:#e2e8f0;color:#475569;border-radius:999px;padding:1px 8px}
+      .mp-seg button.on{background:#fff;color:#15803D;box-shadow:0 1px 4px rgba(15,23,42,.12)}.mp-seg button.on .c{background:#DCFCE7;color:#15803D}
+      .mp-rs{border:0;background:transparent;color:#15803D;font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.mp-rs.hidden{display:none}.mp-rs .ms{font-size:18px}
+      .mp-x{overflow-x:auto}.mp-tb{width:100%;border-collapse:collapse;font-size:13px}
+      .mp-tb th{padding:13px 15px;background:#effaf3;color:#166534;font-size:11px;letter-spacing:.025em;text-align:left;text-transform:uppercase}
+      .mp-tb td{height:56px;padding:9px 15px;border-top:1px solid #eef2f5;vertical-align:middle;white-space:nowrap}
+      .mp-tb tbody tr:nth-child(even) td{background:#fbfdfc}.mp-tb tbody tr:hover td{background:#f0fdf4}
+      .mp-tb .kd{font-weight:700;color:#334155}
+      .ch{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+      .ch-u{background:#DBEAFE;color:#1D4ED8}.ch-k{background:#EDE9FE;color:#6D28D9}.ch-y{background:#FEF3C7;color:#B45309}.ch-g{background:#DCFCE7;color:#15803D}
+      .mp-act{display:flex;gap:6px}.mp-act .btn{width:36px;height:36px;padding:0;justify-content:center;border-radius:11px;text-decoration:none}.mp-act .btn .ms{font-size:19px}
+      .mp-act .btn:hover{background:#F0FDF4;border-color:#86EFAC;color:#15803D}.mp-act .btn.d{color:#dc2626}.mp-act .btn.d:hover{background:#FEF2F2;border-color:#FCA5A5;color:#DC2626}
+      .mp-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #eef2f5;font-size:13px;color:#64748b}
+      .mp-ko{padding:38px 16px;text-align:center;color:#94a3b8;font-size:14px}
+      .btn-x{background:#DC2626;color:#fff;border-color:#DC2626}.btn-x:hover{background:#B91C1C}
+      .mp-fm label.f{display:grid;gap:4px;font-size:13px;font-weight:700;color:#334155}.mp-fm label.f small{font-weight:400;color:#94a3b8}
     </style>
   </head>
   <body>
@@ -85,7 +107,13 @@
             <div class="mp-manage-title"><span class="mp-manage-icon ms">library_books</span><div><h2 id="mp-manage-title">Kelola mata pelajaran</h2><p>Tambah, cari, ubah, atau hapus data mata pelajaran.</p></div></div>
             <span class="mp-manage-tag"><span class="ms" style="font-size:16px">tune</span>Data akademik</span>
           </div>
-          <div id="crud"></div>
+          <div class="mp-tools">
+            <div class="mp-cari"><span class="ms">search</span><input id="mq" class="inp" placeholder="Cari kode atau nama..." /></div>
+            <div class="sp"><button class="btn" id="mi"><span class="ms">upload_file</span>Impor</button><button class="btn btn-p" id="ma"><span class="ms">add</span>Tambah Mata Pelajaran</button></div>
+          </div>
+          <div class="mp-f"><div class="mp-seg" id="mk"></div><div class="mp-seg" id="ms2"></div><button class="mp-rs hidden" id="mr"><span class="ms">restart_alt</span>Reset filter</button></div>
+          <div class="mp-x"><table class="mp-tb"><thead><tr><th>Kode</th><th>Nama Mata Pelajaran</th><th>Kelompok</th><th>Jam/Minggu</th><th>Di jadwal aktif</th><th style="width:1%">Aksi</th></tr></thead><tbody id="mt"></tbody></table></div>
+          <div class="mp-ft" id="mpg"></div>
           </div>
         </section>
       </div>
@@ -93,48 +121,130 @@
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/ui.js"></script>
     <script src="../assets/js/layout.js"></script>
-    <script src="../assets/js/crud.js"></script>
     <script>
-      createCrud({
-        path: "mapel",
-        title: "Mata Pelajaran",
-        columns: [
-          { key: "kode", label: "Kode" },
-          { key: "nama", label: "Nama Mata Pelajaran" },
-          { key: "jamPerMinggu", label: "Jam/Minggu" },
-        ],
-        fields: [
-          { key: "kode", label: "Kode" },
-          { key: "nama", label: "Nama Mata Pelajaran" },
-          { key: "jamPerMinggu", label: "Jam per Minggu", type: "number" },
-        ],
-      });
+      const $ = id => document.getElementById(id);
+      const mpEsc = esc;
+      const KEL = { UMUM: ["Umum", "ch-u"], KEJURUAN: ["Kejuruan", "ch-k"] }, PER = 12;
+      let M = [], JD = [], f = { q: "", kel: "SEMUA", st: "SEMUA" }, page = 1;
+      const pesan = e => e.details ? Object.values(e.details).join(". ") : errText(e);
+      async function semua(path) { const out = []; let p = 1, tp = 1; do { const r = await api(`/${path}?page=${p}&limit=100`); out.push(...r.data); tp = r.meta.totalPages; p++; } while (p <= tp); return out; }
+      async function muat() { [M, JD] = await Promise.all([semua("mapel"), semua("jadwal")]); M.sort((a, b) => (a.kelompok === "KEJURUAN") - (b.kelompok === "KEJURUAN") || String(a.nama).localeCompare(String(b.nama))); }
+      const aktif = j => j.kelas?.tahunAjaran?.aktif;
+      const pakai = id => { const a = JD.filter(j => j.mapelId === id && aktif(j)); return { sesi: a.length, kelas: new Set(a.map(j => j.kelasId)).size, semua: JD.filter(j => j.mapelId === id).length }; };
 
-      const mpEsc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-      async function ambilSemua(path) {
-        const data = []; let page = 1, meta;
-        do { const r = await api("/" + path + "?page=" + page + "&limit=100"); data.push(...r.data); meta = r.meta; page++; } while (page <= meta.totalPages);
-        return data;
+      /* ===== Ringkasan (kartu atas) ===== */
+      function ringkasan() {
+        const terjadwal = new Set(JD.filter(aktif).map(j => j.mapelId)), totalJam = M.reduce((n, m) => n + Number(m.jamPerMinggu || 0), 0);
+        $("mp-total").textContent = M.length; $("mp-jam").textContent = totalJam; $("mp-terjadwal").textContent = [...terjadwal].filter(id => M.some(m => m.id === id)).length;
+        const daftar = [...M].sort((a, b) => Number(b.jamPerMinggu || 0) - Number(a.jamPerMinggu || 0) || String(a.nama).localeCompare(String(b.nama))), max = Math.max(1, ...daftar.map(m => Number(m.jamPerMinggu || 0)));
+        $("mp-bars").innerHTML = daftar.length ? daftar.slice(0, 6).map(m => { const jam = Number(m.jamPerMinggu || 0), lebar = Math.max(3, Math.round(jam / max * 100));
+          return `<div class="mp-bar-row"><span class="mp-bar-name" title="${mpEsc(m.nama)}">${mpEsc(m.nama)}</span><div class="mp-track"><div class="mp-fill" style="width:${lebar}%"></div></div><span class="mp-bar-value">${jam} jam</span></div>`; }).join("")
+          : '<div class="mp-empty">Belum ada mata pelajaran. Tambahkan data pertama di bagian kelola.</div>';
       }
-      async function muatRingkasan() {
-        const [mapel, jadwal] = await Promise.all([ambilSemua("mapel"), ambilSemua("jadwal")]);
-        const jadwalAktif = jadwal.filter(j => j.kelas?.tahunAjaran?.aktif);
-        const terjadwal = new Set(jadwalAktif.map(j => j.mapelId));
-        const totalJam = mapel.reduce((sum, m) => sum + Number(m.jamPerMinggu || 0), 0);
-        document.getElementById("mp-total").textContent = mapel.length;
-        document.getElementById("mp-jam").textContent = totalJam;
-        document.getElementById("mp-terjadwal").textContent = terjadwal.size;
-        const daftar = [...mapel].sort((a,b) => Number(b.jamPerMinggu || 0) - Number(a.jamPerMinggu || 0) || String(a.nama).localeCompare(String(b.nama)));
-        const max = Math.max(1, ...daftar.map(m => Number(m.jamPerMinggu || 0)));
-        document.getElementById("mp-bars").innerHTML = daftar.length ? daftar.slice(0,6).map(m => {
-          const jam = Number(m.jamPerMinggu || 0), lebar = Math.max(3, Math.round(jam / max * 100));
-          return '<div class="mp-bar-row"><span class="mp-bar-name" title="' + mpEsc(m.nama) + '">' + mpEsc(m.nama) + '</span><div class="mp-track"><div class="mp-fill" style="width:' + lebar + '%"></div></div><span class="mp-bar-value">' + jam + ' jam</span></div>';
-        }).join("") : '<div class="mp-empty">Belum ada mata pelajaran. Tambahkan data pertama di bagian kelola.</div>';
+
+      /* ===== Filter & tabel ===== */
+      const adaJadwal = m => pakai(m.id).sesi > 0;
+      function tampil() {
+        const c = f.q.trim().toLowerCase();
+        return M.filter(m => (f.kel === "SEMUA" || m.kelompok === f.kel) && (f.st === "SEMUA" || (f.st === "ADA") === adaJadwal(m)) && (!c || m.kode.toLowerCase().includes(c) || m.nama.toLowerCase().includes(c)));
       }
-      muatRingkasan().catch(e => { document.getElementById("mp-bars").innerHTML = '<div class="mp-empty">' + mpEsc(errText(e)) + '</div>'; });
-      window.addEventListener("crud-data-changed", e => {
-        if (["mapel","jadwal","kelas","tahun-ajaran"].includes(e.detail?.path)) muatRingkasan().catch(() => {});
-      });
+      function segmen() {
+        const dasarKel = M.filter(m => f.st === "SEMUA" || (f.st === "ADA") === adaJadwal(m)), dasarSt = M.filter(m => f.kel === "SEMUA" || m.kelompok === f.kel);
+        const K = [["SEMUA", "Semua", dasarKel.length], ["UMUM", "Umum", dasarKel.filter(m => m.kelompok === "UMUM").length], ["KEJURUAN", "Kejuruan", dasarKel.filter(m => m.kelompok === "KEJURUAN").length]];
+        const S = [["SEMUA", "Semua jadwal", dasarSt.length], ["ADA", "Sudah dijadwalkan", dasarSt.filter(adaJadwal).length], ["BELUM", "Belum dijadwalkan", dasarSt.filter(m => !adaJadwal(m)).length]];
+        const gbr = (el, arr, kunci) => { $(el).innerHTML = arr.map(([k, l, c]) => `<button type="button" data-k="${k}" class="${f[kunci] === k ? "on" : ""}">${l}<span class="c">${c}</span></button>`).join(""); $(el).querySelectorAll("button").forEach(b => b.onclick = () => { f[kunci] = b.dataset.k; page = 1; gambar(); }); };
+        gbr("mk", K, "kel"); gbr("ms2", S, "st"); $("mr").classList.toggle("hidden", !(f.q || f.kel !== "SEMUA" || f.st !== "SEMUA"));
+      }
+      function gambar() {
+        ringkasan(); segmen();
+        const r = tampil(), tp = Math.max(1, Math.ceil(r.length / PER)); page = Math.min(page, tp); const v = r.slice((page - 1) * PER, page * PER);
+        $("mt").innerHTML = v.length ? v.map(m => { const p = pakai(m.id), k = KEL[m.kelompok] || KEL.UMUM;
+          return `<tr><td class="kd">${mpEsc(m.kode)}</td><td>${mpEsc(m.nama)}</td><td><span class="ch ${k[1]}">${k[0]}</span></td><td>${m.jamPerMinggu}</td>
+            <td>${p.sesi ? `<span class="ch ch-g">${p.kelas} kelas · ${p.sesi} sesi</span>` : '<span class="ch ch-y">Belum dijadwalkan</span>'}</td>
+            <td><div class="mp-act"><a class="btn" href="jadwal.html?mapel=${m.id}" title="Lihat jadwal mapel ini" aria-label="Lihat jadwal"><span class="ms">event_note</span></a><button class="btn" data-e="${m.id}" title="Ubah" aria-label="Ubah"><span class="ms">edit</span></button><button class="btn d" data-d="${m.id}" title="Hapus" aria-label="Hapus"><span class="ms">delete</span></button></div></td></tr>`; }).join("")
+          : `<tr><td colspan="6"><div class="mp-ko">${M.length ? "Tidak ada mata pelajaran yang cocok dengan filter." : "Belum ada mata pelajaran. Klik Tambah Mata Pelajaran atau Impor."}</div></td></tr>`;
+        $("mt").querySelectorAll("[data-e]").forEach(b => b.onclick = () => form(M.find(x => x.id === +b.dataset.e)));
+        $("mt").querySelectorAll("[data-d]").forEach(b => b.onclick = () => hapus(+b.dataset.d));
+        $("mpg").innerHTML = `<span>${r.length ? `Menampilkan ${(page - 1) * PER + 1}–${(page - 1) * PER + v.length} dari ${r.length}` : "0 data"}</span>${tp > 1 ? `<span class="flex items-center gap-2"><button class="btn" id="mpv" ${page <= 1 ? "disabled" : ""}>Sebelumnya</button><span>${page} / ${tp}</span><button class="btn" id="mnx" ${page >= tp ? "disabled" : ""}>Berikutnya</button></span>` : ""}`;
+        if (tp > 1) { $("mpv").onclick = () => { page--; gambar(); }; $("mnx").onclick = () => { page++; gambar(); }; }
+      }
+      let timer; $("mq").oninput = e => { clearTimeout(timer); timer = setTimeout(() => { f.q = e.target.value; page = 1; gambar(); }, 200); };
+      $("mr").onclick = () => { f = { q: "", kel: "SEMUA", st: "SEMUA" }; $("mq").value = ""; page = 1; gambar(); };
+      $("ma").onclick = () => form(null); $("mi").onclick = () => impor();
+
+      /* ===== Dialog ===== */
+      function yakin({ judul, isi, ya, bahaya, tanpaBatal }) {
+        return new Promise(res => { let v = false;
+          const d = dialogBaru(`<div class="p-6 grid gap-4"><h2 class="text-lg font-extrabold">${mpEsc(judul)}</h2><div class="text-sm text-gray-600 grid gap-2">${isi}</div>
+            <div class="flex justify-end gap-2">${tanpaBatal ? "" : '<button type="button" class="btn" data-b>Batal</button>'}<button type="button" class="btn ${bahaya ? "btn-x" : "btn-p"}" data-y>${mpEsc(ya)}</button></div></div>`, 460);
+          const b = d.querySelector("[data-b]"); if (b) b.onclick = () => d.close();
+          d.querySelector("[data-y]").onclick = () => { v = true; d.close(); }; d.addEventListener("close", () => res(v)); });
+      }
+      function form(r) {
+        const v0 = r ? { kode: r.kode, nama: r.nama, kelompok: r.kelompok || "UMUM", jam: r.jamPerMinggu } : { kode: "", nama: "", kelompok: f.kel === "KEJURUAN" ? "KEJURUAN" : "UMUM", jam: 2 };
+        const d = dialogBaru(`<form class="p-6 grid gap-4 mp-fm"><h2 class="text-lg font-extrabold">${r ? "Ubah" : "Tambah"} Mata Pelajaran</h2>
+          <label class="f">Kode<input name="kode" class="inp" required maxlength="20" placeholder="MTK" style="text-transform:uppercase" value="${mpEsc(v0.kode)}" /></label>
+          <label class="f">Nama mata pelajaran<input name="nama" class="inp" required maxlength="100" value="${mpEsc(v0.nama)}" /></label>
+          <label class="f">Kelompok<select name="kelompok" class="inp"><option value="UMUM"${v0.kelompok === "UMUM" ? " selected" : ""}>Umum</option><option value="KEJURUAN"${v0.kelompok === "KEJURUAN" ? " selected" : ""}>Kejuruan</option></select></label>
+          <label class="f">Jam per minggu<input name="jam" type="number" min="1" max="40" class="inp" required value="${v0.jam}" /><small>Jumlah jam pelajaran (JP) per minggu, dipakai untuk memeriksa beban di halaman Jadwal.</small></label>
+          <p class="text-sm text-red-600 hidden" data-er></p>
+          <div class="flex justify-end gap-2"><button type="button" class="btn" data-b>Batal</button><button class="btn btn-p">Simpan</button></div></form>`, 460);
+        const fm = d.querySelector("form"), er = d.querySelector("[data-er]"); d.querySelector("[data-b]").onclick = () => d.close();
+        fm.onsubmit = async e => {
+          e.preventDefault(); er.classList.add("hidden");
+          const v = { kode: fm.kode.value.trim().toUpperCase(), nama: fm.nama.value.trim(), kelompok: fm.kelompok.value, jamPerMinggu: Number(fm.jam.value) }, salah = m => { er.textContent = m; er.classList.remove("hidden"); };
+          if (!/^[A-Z0-9._-]{2,20}$/.test(v.kode)) return salah("Kode 2-20 karakter: huruf, angka, titik, atau strip (tanpa spasi).");
+          if (!Number.isInteger(v.jamPerMinggu) || v.jamPerMinggu < 1 || v.jamPerMinggu > 40) return salah("Jam per minggu harus bilangan bulat 1-40.");
+          if (M.some(x => x.id !== r?.id && x.kode.toUpperCase() === v.kode)) return salah(`Kode ${v.kode} sudah dipakai mata pelajaran lain.`);
+          if (r && v.kode === r.kode && v.nama === r.nama && v.kelompok === (r.kelompok || "UMUM") && v.jamPerMinggu === r.jamPerMinggu) return d.close();
+          try { await api(r ? `/mapel/${r.id}` : "/mapel", { method: r ? "PUT" : "POST", body: v }); d.close(); await segarkan(); toast(r ? "Mata pelajaran diperbarui" : "Mata pelajaran ditambahkan"); }
+          catch (x) { salah(pesan(x)); }
+        };
+      }
+      async function hapus(id) {
+        const m = M.find(x => x.id === id); if (!m) return; const p = pakai(id);
+        if (p.semua) { await yakin({ judul: "Tidak bisa dihapus", isi: `<p><b>${mpEsc(m.nama)}</b> masih dipakai di <b>${p.semua} jadwal</b>.</p><p class="text-xs text-gray-500">Hapus atau ganti dulu jadwal tersebut dari halaman Jadwal Pelajaran.</p>`, ya: "Mengerti", tanpaBatal: true }); return; }
+        if (!(await yakin({ judul: "Hapus mata pelajaran?", isi: `<p>Apakah Anda yakin ingin menghapus <b>${mpEsc(m.nama)}</b> (${mpEsc(m.kode)})?</p><p class="text-xs text-gray-500">Mata pelajaran ini belum dipakai di jadwal mana pun.</p>`, ya: "Ya, hapus", bahaya: true }))) return;
+        try { await api(`/mapel/${id}`, { method: "DELETE" }); await segarkan(); toast("Mata pelajaran dihapus"); } catch (x) { toast(pesan(x)); }
+      }
+
+      /* ===== Impor CSV / Excel ===== */
+      function impor() {
+        let file = null, tersimpan = false;
+        const d = dialogBaru('<div class="p-6 grid gap-4"><h2 class="text-lg font-extrabold">Impor mata pelajaran</h2><div id="im" class="grid gap-3"></div><p id="im-er" class="text-sm text-red-600 hidden"></p><div id="im-ft" class="flex justify-end gap-2 flex-wrap"></div></div>', 640);
+        const body = d.querySelector("#im"), foot = d.querySelector("#im-ft"), er = d.querySelector("#im-er"), err = m => { er.textContent = m || ""; er.classList.toggle("hidden", !m); };
+        const tombol = (t, k, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn " + k; b.textContent = t; b.onclick = fn; foot.appendChild(b); return b; };
+        d.addEventListener("close", () => { if (tersimpan) segarkan(); });
+        const kirim = mode => { const fd = new FormData(); fd.append("file", file); return api(`/mapel/impor?mode=${mode}`, { method: "POST", body: fd }); };
+        function langkah1() {
+          err(""); foot.innerHTML = "";
+          body.innerHTML = `<p class="text-sm text-gray-500">Kolom: <b>Kode, Nama, Jam per Minggu</b>, dan <b>Kelompok</b> (Umum atau Kejuruan, boleh kosong). Berkas .xlsx atau .csv, maksimal 200 baris dan 2 MB.</p>
+            <div><button type="button" id="im-tpl" class="btn"><span class="ms">download</span>Unduh template</button></div>
+            <label class="text-sm font-semibold">Berkas<input id="im-file" type="file" accept=".xlsx,.csv" class="inp mt-1"></label>`;
+          d.querySelector("#im-tpl").onclick = async () => { try { unduhBlob(await apiBlob("/mapel/impor/template"), "template-impor-mapel.xlsx"); } catch (e) { err(errText(e)); } };
+          d.querySelector("#im-file").onchange = e => { file = e.target.files[0] || null; pv.disabled = !file; };
+          tombol("Batal", "", () => d.close());
+          const pv = tombol("Pratinjau", "btn-p", async () => { err(""); pv.disabled = true; try { pratinjau(await kirim("pratinjau")); } catch (e) { err(errText(e)); pv.disabled = !file; } }); pv.disabled = !file;
+        }
+        function pratinjau(r) {
+          foot.innerHTML = "";
+          body.innerHTML = `<div class="flex flex-wrap gap-2"><span class="chip">Total <b>${r.total}</b></span><span class="chip">Valid <b class="text-green-700">${r.valid}</b></span><span class="chip">Gagal <b class="text-red-600">${r.gagal}</b></span></div>
+            <p class="text-sm text-gray-500">Baris yang gagal tidak akan disimpan. Perbaiki berkasnya lalu pratinjau ulang, atau simpan yang valid saja.</p>
+            <div class="overflow-x-auto" style="max-height:44vh"><table class="tbl"><thead><tr><th>Baris</th><th>Kode</th><th>Nama</th><th>Jam</th><th>Kelompok</th><th>Status</th></tr></thead><tbody>
+            ${r.baris.map(b => `<tr><td>${b.baris}</td><td>${mpEsc(b.kode)}</td><td>${mpEsc(b.nama)}</td><td>${mpEsc(b.jam)}</td><td>${mpEsc(KEL[b.kelompok]?.[0] || b.kelompok)}</td><td>${b.ok ? '<span class="bdg bdg-g">OK</span>' : `<span class="bdg bdg-r">Gagal</span> <span class="text-xs text-red-600">${mpEsc((b.galat || []).join("; "))}</span>`}</td></tr>`).join("")}</tbody></table></div>`;
+          tombol("Ganti berkas", "", langkah1);
+          const sv = tombol(`Simpan ${r.valid} mata pelajaran yang valid`, "btn-p", async () => { err(""); sv.disabled = true; try { hasil(await kirim("simpan")); } catch (e) { err(errText(e)); sv.disabled = false; } }); sv.disabled = r.valid === 0;
+        }
+        function hasil(r) {
+          tersimpan = true; foot.innerHTML = "";
+          body.innerHTML = `<div class="flex flex-wrap gap-2"><span class="chip">Berhasil <b class="text-green-700">${r.berhasil}</b></span><span class="chip">Gagal <b class="text-red-600">${r.gagal}</b></span></div>
+            ${r.baris_gagal?.length ? `<details class="text-sm" open><summary class="cursor-pointer font-semibold text-red-600">${r.baris_gagal.length} baris gagal</summary><ul class="mt-2 grid gap-1 text-xs text-gray-600">${r.baris_gagal.map(b => `<li>Baris ${b.baris} (${mpEsc(b.kode)}): ${mpEsc((b.galat || []).join("; "))}</li>`).join("")}</ul></details>` : ""}`;
+          tombol("Selesai", "btn-p", () => d.close());
+        }
+        langkah1();
+      }
+      async function segarkan() { await muat(); gambar(); }
+      muat().then(gambar).catch(e => { $("mp-bars").innerHTML = '<div class="mp-empty">' + mpEsc(errText(e)) + "</div>"; $("mt").innerHTML = `<tr><td colspan="6" class="mp-ko text-red-600">${mpEsc(errText(e))}</td></tr>`; });
     </script>
   </body>
 </html>

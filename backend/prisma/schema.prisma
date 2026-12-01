@@ -129,11 +129,17 @@ model Kelas {
   @@unique([nama, tahunAjaranId])
 }
 
+enum KelompokMapel {
+  UMUM
+  KEJURUAN
+}
+
 model MataPelajaran {
-  id           Int    @id @default(autoincrement())
-  kode         String @unique
+  id           Int          @id @default(autoincrement())
+  kode         String       @unique
   nama         String
   jamPerMinggu Int
+  kelompok     KelompokMapel @default(UMUM)
   jadwal       Jadwal[]
 }
 

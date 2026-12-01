@@ -34,6 +34,32 @@
       .ta-section-head p{margin-top:3px;color:#64748b;font-size:12px}
       @media(max-width:760px){.ta-overview{grid-template-columns:1fr;padding:19px;gap:16px}.ta-side{padding:15px}.ta-meta-item{font-size:11px}}
       @media(prefers-reduced-motion:reduce){.ta-progress span{transition:none}}
+      .ta-bn{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 20px;padding:12px 16px;border-radius:16px;font-size:13px;border:1px solid}
+      .ta-bn .ms{font-size:22px;flex:none}.ta-bn .tx{flex:1;min-width:220px}.ta-bn b{font-weight:800}.ta-bn .btn{height:36px;font-size:13px}
+      .ta-bn.w{background:#FFFBEB;border-color:#FDE68A;color:#92400E}.ta-bn.e{background:#FEF2F2;border-color:#FECACA;color:#991B1B}.ta-bn.i{background:#EFF6FF;border-color:#BFDBFE;color:#1E40AF}
+      .ta-bn.hidden{display:none}
+      .ta-bar{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+      .ta-cari{position:relative;flex:1;min-width:200px;max-width:340px}.ta-cari .ms{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:20px;pointer-events:none}.ta-cari .inp{padding-left:40px;height:42px}
+      .ta-bar .btn-p{height:42px;margin-left:auto}
+      .ta-tb{background:#fff;border:1px solid #e2e8f0;border-radius:22px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1);overflow:hidden}
+      .ta-x{overflow-x:auto}.ta-tb .tbl th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding:12px 16px}.ta-tb .tbl td{padding:12px 16px;vertical-align:middle;white-space:nowrap}
+      .ta-tb .nm{font-weight:700;color:#1f2937}.ta-tb small{display:block;font-size:12px;font-weight:500;color:#94a3b8}
+      .ch{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+      .ch-a{background:#DCFCE7;color:#15803D}.ch-d{background:#DBEAFE;color:#1D4ED8}.ch-s{background:#F1F5F9;color:#64748b}.ch-w{background:#FEF3C7;color:#B45309}
+      .ta-act{display:flex;gap:6px}.ta-act .btn{width:36px;height:36px;padding:0;justify-content:center}.ta-act .btn .ms{font-size:19px}
+      .ta-act .btn:hover{background:#F0FDF4;border-color:#86EFAC;color:#15803D}.ta-act .btn.d{color:#dc2626}.ta-act .btn.d:hover{background:#FEF2F2;border-color:#FCA5A5;color:#DC2626}.ta-act .btn.off{opacity:.4}
+      .ta-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid #f1f5f9;font-size:13px;color:#6b7280}
+      .ta-ko{padding:36px 16px;text-align:center;color:#94a3b8;font-size:14px}
+      .btn-x{background:#DC2626;color:#fff;border-color:#DC2626}.btn-x:hover{background:#B91C1C}
+      .ta-fm label.f{display:grid;gap:4px;font-size:13px;font-weight:700;color:#334155}.ta-fm label.f small{font-weight:400;color:#94a3b8}
+      .ta-fm .sw{display:flex;align-items:flex-start;gap:10px;font-size:14px;font-weight:600;padding:10px 12px;border:1px solid #e2e8f0;border-radius:12px;cursor:pointer}.ta-fm .sw input{width:18px;height:18px;accent-color:#16A34A;margin-top:1px;flex:none}.ta-fm .sw small{display:block;font-weight:400;color:#64748b;font-size:12px;margin-top:2px}
+          .ta-overview{padding:18px 22px;margin:0 0 16px;gap:20px}.ta-title{margin-top:0;font-size:clamp(22px,2.4vw,28px)}.ta-meta{margin-top:12px}.ta-side{padding:15px 17px}.ta-days{font-size:22px;margin-top:6px}.ta-progress{margin-top:11px}
+      .ta-main{display:flex;flex-direction:column;justify-content:center}.ta-next{display:flex;align-items:center;gap:7px;margin-top:14px;font-size:13px;color:#64748b}.ta-next .ms{font-size:18px;color:#94a3b8}.ta-next b{color:#334155}
+      .ta-sc-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 20px}@media(max-width:560px){.ta-sc-g{grid-template-columns:minmax(0,1fr)}}
+      .ta-sc{background:#fff;border-radius:18px;padding:14px 16px 12px;box-shadow:0 4px 18px -8px rgba(15,23,42,.18);border-bottom:4px solid var(--w);display:flex;align-items:center;justify-content:space-between;gap:8px}
+      .ta-sc .lb{font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748b;text-transform:uppercase}.ta-sc .n{font-size:28px;font-weight:800;line-height:1.1;margin-top:4px;color:#0f172a}.ta-sc .sb{font-size:12px;color:#64748b;margin-top:3px}
+      .ta-sc .ik{overflow:hidden;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--w);flex:none}.ta-sc .ik .ms{font-size:24px}
+      .ta-fm .wr{font-size:12px;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:9px 12px;line-height:1.5}
     </style>
   </head>
   <body>
@@ -41,13 +67,12 @@
       <div class="ta-wrap">
         <section class="ta-overview" aria-label="Ringkasan tahun ajaran aktif">
           <div class="ta-main">
-            <div class="ta-eyebrow"><span class="ms">auto_awesome</span> Pusat Periode Akademik</div>
             <div class="ta-title" id="ta-nama">Memuat tahun ajaran...</div>
-            <p class="ta-sub" id="ta-ket">Ringkasan semester aktif dan rentang waktunya.</p>
             <div class="ta-meta">
               <div class="ta-meta-item"><span class="ms">calendar_month</span><span id="ta-semester">Memuat semester</span></div>
               <div class="ta-meta-item"><span class="ms">event</span><span id="ta-tanggal">Memuat tanggal</span></div>
             </div>
+            <div class="ta-next" id="ta-next"></div>
           </div>
           <div class="ta-side">
             <div class="ta-side-top"><span class="ta-side-label">STATUS PERIODE</span><span class="ta-status" id="ta-status">Aktif</span></div>
@@ -56,80 +81,245 @@
             <div class="ta-progress-caption"><span id="ta-mulai">Tanggal mulai</span><span id="ta-persen">Progres semester</span></div>
           </div>
         </section>
+        <div class="ta-sc-g" id="ta-sc"></div>
+        <div class="ta-bn hidden" id="ta-bn"></div>
         <section aria-labelledby="ta-list-title">
           <div class="ta-section-head">
             <div><h2 id="ta-list-title">Daftar Tahun Ajaran</h2><p>Kelola periode, tanggal, dan semester yang digunakan sistem.</p></div>
           </div>
-          <div id="crud"></div>
+          <div class="ta-bar">
+            <div class="ta-cari"><span class="ms">search</span><input id="ta-q" class="inp" placeholder="Cari tahun ajaran..." /></div>
+            <button class="btn btn-p" id="ta-add"><span class="ms">add</span>Tambah Tahun Ajaran</button>
+          </div>
+          <div class="ta-tb">
+            <div class="ta-x"><table class="tbl"><thead><tr><th>Tahun Ajaran</th><th>Semester</th><th>Mulai</th><th>Selesai</th><th>Durasi</th><th>Status</th><th style="width:1%">Aksi</th></tr></thead><tbody id="ta-tb"></tbody></table></div>
+            <div class="ta-ft" id="ta-pg"></div>
+          </div>
         </section>
       </div>
     </div>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/ui.js"></script>
     <script src="../assets/js/layout.js"></script>
-    <script src="../assets/js/crud.js"></script>
     <script>
-      createCrud({
-        path: "tahun-ajaran",
-        title: "Tahun Ajaran",
-        columns: [
-          { key: "nama", label: "Tahun Ajaran" },
-          { label: "Semester", get: (r) => cap(r.semester) },
-          { key: "mulai", label: "Mulai", date: 1 },
-          { key: "selesai", label: "Selesai", date: 1 },
-          { key: "aktif", label: "Status", bool: 1 },
-        ],
-        fields: [
-          { key: "nama", label: "Tahun Ajaran" },
-          { key: "semester", label: "Semester", options: [
-            { value: "GANJIL", label: "Ganjil" },
-            { value: "GENAP", label: "Genap" },
-          ]},
-          { key: "mulai", label: "Tanggal Mulai", type: "date" },
-          { key: "selesai", label: "Tanggal Selesai", type: "date" },
-          { key: "aktif", label: "Status", bool: 1, def: false, options: AKTIF },
-        ],
-      });
+      const $ = id => document.getElementById(id);
+      const BLN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"], BLN_PNJ = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+      const SEM = { GANJIL: "Ganjil", GENAP: "Genap" }, PER = 10;
+      let daftar = [], ring = new Map(), hariIni = "", zona = "Asia/Jakarta", q = "", page = 1;
 
-      const taEsc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-      const tanggalId = d => new Date(d + "T00:00:00").toLocaleDateString("id-ID", {day:"numeric",month:"long",year:"numeric"});
-      api("/tahun-ajaran?limit=100").then(r => {
-        const daftar = r.data || [], aktif = daftar.find(x => x.aktif);
-        const nama = document.getElementById("ta-nama"), ket = document.getElementById("ta-ket");
-        const status = document.getElementById("ta-status");
+      const utc = s => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+      const hari = (a, b) => Math.round((utc(b) - utc(a)) / 864e5);
+      const tgl = s => { const d = new Date(utc(s)); return `${d.getUTCDate()} ${BLN[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+      const tglPnj = s => { const d = new Date(utc(s)); return `${d.getUTCDate()} ${BLN_PNJ[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+      const tambahHari = (s, n) => new Date(utc(s) + n * 864e5).toISOString().slice(0, 10);
+      const D = x => String(x).slice(0, 10);
+      const namaP = r => `${r.nama} ${SEM[r.semester]}`;
+      const isiK = id => ring.get(id) || { kelas: [], siswa: 0, jadwal: 0 };
+      const aktifSekarang = () => daftar.find(x => x.aktif);
+      const keadaan = r => { const m = D(r.mulai), s = D(r.selesai); return hariIni < m ? "depan" : hariIni > s ? "selesai" : "jalan"; };
+
+      async function ambilSemua(path) {
+        const out = []; let p = 1, tp = 1;
+        do { const r = await api(`${path}${path.includes("?") ? "&" : "?"}limit=100&page=${p}`); out.push(...r.data); tp = r.meta.totalPages; p++; } while (p <= tp);
+        return out;
+      }
+      async function muat() {
+        daftar = (await ambilSemua("/tahun-ajaran")).sort((a, b) => D(b.mulai).localeCompare(D(a.mulai)));
+        try { ring = new Map((await api("/tahun-ajaran/ringkasan")).map(x => [x.id, x])); } catch (e) { ring = new Map(); }
+      }
+      function tentukanHariIni() {
+        const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: zona, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+        hariIni = `${p.year}-${p.month}-${p.day}`;
+      }
+
+      /* ===== Ringkasan (kartu atas) ===== */
+      function berikutnya() {
+        const aktif = aktifSekarang(), depan = daftar.filter(r => D(r.mulai) > hariIni && !r.aktif).sort((a, b) => D(a.mulai).localeCompare(D(b.mulai)))[0];
+        $("ta-next").innerHTML = depan ? `<span class="ms">upcoming</span><span>Berikutnya: <b>${esc(namaP(depan))}</b>, mulai ${tgl(D(depan.mulai))} (${hari(hariIni, D(depan.mulai))} hari lagi)</span>` : aktif ? `<span class="ms">upcoming</span><span>Belum ada periode berikutnya</span>` : "";
+      }
+      function ringkasan() {
+        berikutnya();
+        const aktif = aktifSekarang(), status = $("ta-status");
+        status.className = "ta-status";
         if (!aktif) {
-          nama.textContent = "Belum ada periode aktif";
-          ket.textContent = "Tambahkan tahun ajaran, lalu tandai semester yang sedang berjalan sebagai aktif.";
-          document.getElementById("ta-semester").textContent = daftar.length ? daftar.length + " periode tersimpan" : "Belum ada data";
-          document.getElementById("ta-tanggal").textContent = "Periode belum ditentukan";
+          $("ta-nama").textContent = "Belum ada periode aktif";
+            $("ta-semester").textContent = daftar.length ? daftar.length + " periode tersimpan" : "Belum ada data";
+          $("ta-tanggal").textContent = "Periode belum ditentukan";
           status.textContent = "Perlu diatur"; status.classList.add("empty");
-          document.getElementById("ta-sisa").innerHTML = "Mulai dengan <small>menambahkan periode</small>";
-          document.getElementById("ta-mulai").textContent = "Tahun ajaran";
-          document.getElementById("ta-persen").textContent = daftar.length + " periode";
+          $("ta-sisa").innerHTML = "Mulai dengan <small>menambahkan periode</small>";
+          $("ta-bar").style.width = "0%"; $("ta-mulai").textContent = "Tahun ajaran"; $("ta-persen").textContent = daftar.length + " periode";
           return;
         }
-        const mulai = String(aktif.mulai).slice(0,10), selesai = String(aktif.selesai).slice(0,10);
-        document.getElementById("ta-nama").textContent = "Tahun Ajaran " + aktif.nama;
-        document.getElementById("ta-ket").textContent = "Periode akademik yang sedang digunakan untuk kelas, jadwal, dan rekap kehadiran.";
-        document.getElementById("ta-semester").textContent = "Semester " + (aktif.semester === "GANJIL" ? "Ganjil" : "Genap");
-        document.getElementById("ta-tanggal").textContent = tanggalId(mulai) + " – " + tanggalId(selesai);
-        const now = new Date(), m = new Date(mulai + "T00:00:00"), s = new Date(selesai + "T23:59:59");
-        const total = Math.max(1, s - m), elapsed = Math.min(total, Math.max(0, now - m));
-        const persen = Math.round(elapsed / total * 100);
-        document.getElementById("ta-bar").style.width = persen + "%";
-        document.getElementById("ta-persen").textContent = persen + "% periode";
-        document.getElementById("ta-mulai").textContent = tanggalId(mulai);
-        const sisa = Math.ceil((s - now) / 86400000);
-        const hari = Math.max(0, Math.ceil((now - m) / 86400000));
-        document.getElementById("ta-sisa").innerHTML = sisa >= 0 ? sisa + " <small>hari tersisa</small>" : "Periode <small>telah berakhir</small>";
-        if (now < m) { document.getElementById("ta-sisa").innerHTML = "Dimulai <small>dalam " + Math.max(0, Math.ceil((m-now)/86400000)) + " hari</small>"; status.textContent = "Akan datang"; status.classList.add("empty"); }
-        else if (now > s) { status.textContent = "Perlu diperbarui"; status.classList.add("empty"); }
-      }).catch(() => {
-        document.getElementById("ta-nama").textContent = "Ringkasan belum tersedia";
-        document.getElementById("ta-ket").textContent = "Daftar periode tetap dapat dikelola di bawah.";
-        document.getElementById("ta-status").textContent = "Tidak terhubung";
-        document.getElementById("ta-status").classList.add("empty");
-      });
+        const m = D(aktif.mulai), s = D(aktif.selesai), total = hari(m, s) + 1, lewat = Math.min(total, Math.max(0, hari(m, hariIni))), persen = Math.round(lewat / total * 100), sisa = hari(hariIni, s) + 1;
+        $("ta-nama").textContent = "Tahun Ajaran " + aktif.nama;
+        $("ta-semester").textContent = "Semester " + SEM[aktif.semester];
+        $("ta-tanggal").textContent = tglPnj(m) + " – " + tglPnj(s);
+        $("ta-bar").style.width = persen + "%"; $("ta-persen").textContent = persen + "% periode"; $("ta-mulai").textContent = tglPnj(m);
+        const k = keadaan(aktif);
+        if (k === "depan") { $("ta-sisa").innerHTML = `Dimulai <small>dalam ${hari(hariIni, m)} hari</small>`; status.textContent = "Akan datang"; status.classList.add("empty"); }
+        else if (k === "selesai") { $("ta-sisa").innerHTML = "Periode <small>telah berakhir</small>"; status.textContent = "Perlu diperbarui"; status.classList.add("empty"); }
+        else { $("ta-sisa").innerHTML = `${sisa} <small>hari tersisa</small>`; status.textContent = "Aktif"; }
+      }
+
+      function kartu() {
+        const a = aktifSekarang(), x = a ? isiK(a.id) : null, sb = a ? esc(namaP(a)) : "belum ada periode aktif";
+        const rata = v => x && x.kelas.length ? `rata-rata ${Math.round(v / x.kelas.length)} per kelas` : "belum ada kelas";
+        const K = [["Kelas", x ? x.kelas.length : "–", "class", "#16a34a", sb], ["Siswa aktif", x ? x.siswa : "–", "groups", "#2563eb", x ? rata(x.siswa) : sb], ["Jadwal pelajaran", x ? x.jadwal : "–", "calendar_month", "#7c3aed", x ? rata(x.jadwal) : sb]];
+        $("ta-sc").innerHTML = K.map(([lb, n, ik, w, s2]) => `<div class="ta-sc" style="--w:${w}"><div><div class="lb">${lb}</div><div class="n">${n}</div><div class="sb">${s2}</div></div><div class="ik"><span class="ms">${ik}</span></div></div>`).join("");
+      }
+
+      /* ===== Banner peringatan ===== */
+      function banner() {
+        const el = $("ta-bn"), aktif = aktifSekarang();
+        const depan = daftar.filter(r => D(r.mulai) > hariIni).sort((a, b) => D(a.mulai).localeCompare(D(b.mulai)))[0];
+        const akhir = aktif ? D(aktif.selesai) : null;
+        let kelas = "", ikon = "", isi = "", tombol = "";
+        const siapkan = `<button class="btn btn-p" data-a="baru"><span class="ms">add</span>Buat ${aktif && aktif.semester === "GANJIL" ? "Semester Genap" : "periode berikutnya"}</button>`;
+        if (!aktif) { kelas = "e"; ikon = "error"; isi = "<b>Tidak ada periode aktif.</b> Sesi absensi, dashboard, dan impor siswa membutuhkan periode aktif."; tombol = depan ? `<button class="btn btn-p" data-a="aktif" data-id="${depan.id}">Aktifkan ${esc(namaP(depan))}</button>` : daftar.length ? "" : siapkan; }
+        else if (hariIni > akhir) { kelas = "e"; ikon = "error"; isi = `<b>Periode aktif ${esc(namaP(aktif))} sudah berakhir pada ${tgl(akhir)}.</b> Sesi absensi tidak berjalan sampai periode baru diaktifkan.`; tombol = depan ? `<button class="btn btn-p" data-a="aktif" data-id="${depan.id}">Aktifkan ${esc(namaP(depan))}</button>` : siapkan; }
+        else if (hari(hariIni, akhir) <= 30) {
+          const n = hari(hariIni, akhir) + 1; kelas = "w"; ikon = "schedule";
+          if (depan) { isi = `<b>Periode berakhir dalam ${n} hari.</b> ${esc(namaP(depan))} sudah disiapkan (mulai ${tgl(D(depan.mulai))}).${isiK(depan.id).kelas.length ? " Jangan lupa mengaktifkannya setelah periode ini selesai." : " Namun belum punya kelas, jadi salin kelas dulu agar siswa dan jadwal ikut."}`; if (!isiK(depan.id).kelas.length) tombol = `<button class="btn btn-p" data-a="salin" data-id="${depan.id}"><span class="ms">content_copy</span>Salin kelas</button>`; }
+          else { isi = `<b>Periode berakhir dalam ${n} hari.</b> Belum ada periode berikutnya. Siapkan sekarang agar sesi absensi tidak terhenti.`; tombol = siapkan; }
+        }
+        el.className = "ta-bn" + (isi ? " " + kelas : " hidden");
+        el.innerHTML = isi ? `<span class="ms">${ikon}</span><span class="tx">${isi}</span>${tombol}` : "";
+        el.querySelectorAll("[data-a]").forEach(b => b.onclick = () => b.dataset.a === "baru" ? form(null, saranBaru()) : b.dataset.a === "salin" ? salin(+b.dataset.id) : aktifkan(+b.dataset.id));
+      }
+      function saranBaru() {
+        const a = aktifSekarang() || daftar[0]; if (!a) return null;
+        const th = +a.nama.slice(0, 4);
+        if (a.semester === "GANJIL") return { nama: a.nama, semester: "GENAP", mulai: tambahHari(D(a.selesai), 14), selesai: "" };
+        return { nama: `${th + 1}/${th + 2}`, semester: "GANJIL", mulai: tambahHari(D(a.selesai), 14), selesai: "" };
+      }
+
+      /* ===== Tabel ===== */
+      function chip(r) {
+        const k = keadaan(r);
+        if (r.aktif) return k === "selesai" ? '<span class="ch ch-w" title="Periode ini sudah lewat tetapi masih ditandai aktif">Aktif · sudah berakhir</span>' : k === "depan" ? '<span class="ch ch-w">Aktif · belum mulai</span>' : '<span class="ch ch-a">Aktif</span>';
+        return k === "depan" ? '<span class="ch ch-d">Akan datang</span>' : k === "selesai" ? '<span class="ch ch-s">Selesai</span>' : '<span class="ch ch-s">Nonaktif</span>';
+      }
+      function gambar() {
+        ringkasan(); kartu(); banner();
+        const c = q.trim().toLowerCase(); let r = daftar.filter(x => !c || namaP(x).toLowerCase().includes(c));
+        const tp = Math.max(1, Math.ceil(r.length / PER)); page = Math.min(page, tp); const v = r.slice((page - 1) * PER, page * PER);
+        $("ta-tb").innerHTML = v.length ? v.map(x => { const sx = isiK(x.id), nk = sx.kelas.length, hr = hari(D(x.mulai), D(x.selesai)) + 1;
+          return `<tr><td class="nm">${esc(x.nama)}<small>${nk ? `${nk} kelas · ${sx.siswa} siswa` : "belum ada kelas"}</small></td><td>${SEM[x.semester]}</td><td>${tgl(D(x.mulai))}</td><td>${tgl(D(x.selesai))}</td><td>${Math.round(hr / 7)} minggu<small>${hr} hari</small></td><td>${chip(x)}</td>
+          <td><div class="ta-act">${x.aktif ? "" : `<button class="btn" data-ak="${x.id}" title="Jadikan aktif" aria-label="Jadikan aktif"><span class="ms">check_circle</span></button>`}${nk ? "" : `<button class="btn" data-sk="${x.id}" title="Salin kelas dari periode lain" aria-label="Salin kelas"><span class="ms">content_copy</span></button>`}<button class="btn" data-e="${x.id}" title="Ubah" aria-label="Ubah"><span class="ms">edit</span></button><button class="btn d${nk ? " off" : ""}" data-d="${x.id}" title="${nk ? "Masih ada " + nk + " kelas" : "Hapus"}" aria-label="Hapus"><span class="ms">delete</span></button></div></td></tr>`; }).join("")
+          : `<tr><td colspan="7"><div class="ta-ko">${c ? "Tidak ada tahun ajaran yang cocok." : "Belum ada tahun ajaran. Klik Tambah Tahun Ajaran."}</div></td></tr>`;
+        $("ta-tb").querySelectorAll("[data-ak]").forEach(b => b.onclick = () => aktifkan(+b.dataset.ak));
+        $("ta-tb").querySelectorAll("[data-sk]").forEach(b => b.onclick = () => salin(+b.dataset.sk));
+        $("ta-tb").querySelectorAll("[data-e]").forEach(b => b.onclick = () => form(daftar.find(x => x.id === +b.dataset.e)));
+        $("ta-tb").querySelectorAll("[data-d]").forEach(b => b.onclick = () => hapus(+b.dataset.d));
+        $("ta-pg").innerHTML = `<span>${r.length} data · halaman ${page} dari ${tp}</span>${tp > 1 ? `<span class="flex gap-2"><button class="btn" id="ta-pv" ${page <= 1 ? "disabled" : ""}>Sebelumnya</button><button class="btn" id="ta-nx" ${page >= tp ? "disabled" : ""}>Berikutnya</button></span>` : ""}`;
+        if (tp > 1) { $("ta-pv").onclick = () => { page--; gambar(); }; $("ta-nx").onclick = () => { page++; gambar(); }; }
+      }
+      let timer; $("ta-q").oninput = e => { clearTimeout(timer); timer = setTimeout(() => { q = e.target.value; page = 1; gambar(); }, 200); };
+      $("ta-add").onclick = () => form(null, saranBaru());
+
+      /* ===== Dialog ===== */
+      function yakin({ judul, isi, ya, bahaya, tanpaBatal }) {
+        return new Promise(res => {
+          let v = false;
+          const d = dialogBaru(`<div class="p-6 grid gap-4"><h2 class="text-lg font-extrabold">${esc(judul)}</h2><div class="text-sm text-gray-600 grid gap-2">${isi}</div>
+            <div class="flex justify-end gap-2">${tanpaBatal ? "" : '<button type="button" class="btn" data-b>Batal</button>'}<button type="button" class="btn ${bahaya ? "btn-x" : "btn-p"}" data-y>${esc(ya)}</button></div></div>`, 480);
+          const b = d.querySelector("[data-b]"); if (b) b.onclick = () => d.close();
+          d.querySelector("[data-y]").onclick = () => { v = true; d.close(); };
+          d.addEventListener("close", () => res(v));
+        });
+      }
+      /** Kembalikan pesan kesalahan (string) atau "" bila valid. */
+      function periksa(v, selfId) {
+        if (!/^\d{4}\/\d{4}$/.test(v.nama) || +v.nama.slice(5) !== +v.nama.slice(0, 4) + 1) return "Nama harus berformat 2026/2027 (tahun kedua = tahun pertama + 1).";
+        if (!v.mulai || !v.selesai) return "Tanggal mulai dan selesai wajib diisi.";
+        if (v.selesai <= v.mulai) return "Tanggal selesai harus setelah tanggal mulai.";
+        const b = daftar.find(x => x.id !== selfId && D(x.mulai) <= v.selesai && D(x.selesai) >= v.mulai);
+        if (b) return `Rentang tanggal bentrok dengan ${namaP(b)} (${tgl(D(b.mulai))} – ${tgl(D(b.selesai))}).`;
+        if (daftar.some(x => x.id !== selfId && x.nama === v.nama && x.semester === v.semester)) return `${v.nama} ${SEM[v.semester]} sudah ada.`;
+        return "";
+      }
+      function form(r, saran) {
+        const v0 = r ? { nama: r.nama, semester: r.semester, mulai: D(r.mulai), selesai: D(r.selesai), aktif: r.aktif } : { nama: saran?.nama || "", semester: saran?.semester || "GANJIL", mulai: saran?.mulai || "", selesai: saran?.selesai || "", aktif: false };
+        const d = dialogBaru(`<form class="p-6 grid gap-4 ta-fm"><h2 class="text-lg font-extrabold">${r ? "Ubah" : "Tambah"} Tahun Ajaran</h2>
+          <label class="f">Tahun ajaran<input name="nama" class="inp" required maxlength="9" placeholder="2026/2027" value="${esc(v0.nama)}" /></label>
+          <label class="f">Semester<select name="semester" class="inp"><option value="GANJIL"${v0.semester === "GANJIL" ? " selected" : ""}>Ganjil</option><option value="GENAP"${v0.semester === "GENAP" ? " selected" : ""}>Genap</option></select></label>
+          <div class="grid grid-cols-2 gap-3"><label class="f">Tanggal mulai<input name="mulai" type="date" class="inp" required value="${v0.mulai}" /></label><label class="f">Tanggal selesai<input name="selesai" type="date" class="inp" required value="${v0.selesai}" /></label></div>
+          <label class="sw"><input type="checkbox" name="aktif" ${v0.aktif ? "checked" : ""} /><span>Jadikan periode aktif<small data-ink></small></span></label>
+          <p class="text-sm text-red-600 hidden" data-er></p>
+          <div class="flex justify-end gap-2"><button type="button" class="btn" data-b>Batal</button><button class="btn btn-p">Simpan</button></div></form>`, 460);
+        const f = d.querySelector("form"), er = d.querySelector("[data-er]"), ink = d.querySelector("[data-ink]");
+        const lama = daftar.find(x => x.aktif && x.id !== r?.id);
+        const info = () => { ink.textContent = f.aktif.checked && lama ? `${namaP(lama)} akan otomatis dinonaktifkan.` : "Hanya satu periode yang bisa aktif."; };
+        f.aktif.onchange = info; info();
+        d.querySelector("[data-b]").onclick = () => d.close();
+        f.onsubmit = async e => {
+          e.preventDefault(); er.classList.add("hidden");
+          const v = { nama: f.nama.value.trim(), semester: f.semester.value, mulai: f.mulai.value, selesai: f.selesai.value, aktif: f.aktif.checked };
+          const salah = periksa(v, r?.id); if (salah) { er.textContent = salah; er.classList.remove("hidden"); return; }
+          if (r && ["nama", "semester", "mulai", "selesai", "aktif"].every(k => v[k] === v0[k])) return d.close();
+          if (v.aktif && lama && !(r && r.aktif)) {
+            if (!(await yakin({ judul: "Ganti periode aktif?", isi: `<p>Apakah Anda yakin ingin menjadikan <b>${esc(v.nama + " " + SEM[v.semester])}</b> sebagai periode aktif?</p><p class="text-xs text-gray-500"><b>${esc(namaP(lama))}</b> akan dinonaktifkan. Dashboard, sesi absensi, dan impor siswa langsung memakai periode yang baru.</p>`, ya: "Ya, ganti" }))) return;
+          }
+          if (r && r.aktif && !v.aktif) {
+            if (!(await yakin({ judul: "Nonaktifkan periode aktif?", isi: `<p>Setelah <b>${esc(namaP(r))}</b> dinonaktifkan, tidak ada periode aktif sampai Anda mengaktifkan yang lain. Sesi absensi tidak berjalan selama itu.</p>`, ya: "Ya, nonaktifkan", bahaya: true }))) return;
+          }
+          try { await api(r ? `/tahun-ajaran/${r.id}` : "/tahun-ajaran", { method: r ? "PUT" : "POST", body: v }); d.close(); await segarkan(); toast(r ? "Tahun ajaran diperbarui" : "Tahun ajaran ditambahkan"); }
+          catch (x) { er.textContent = errText(x); er.classList.remove("hidden"); }
+        };
+      }
+      function salin(id) {
+        const t = daftar.find(x => x.id === id); if (!t) return;
+        const sumber = daftar.filter(x => x.id !== id && isiK(x.id).kelas.length).sort((a, b) => D(b.mulai).localeCompare(D(a.mulai)));
+        if (!sumber.length) return void yakin({ judul: "Belum ada kelas untuk disalin", isi: "<p>Belum ada periode lain yang punya kelas. Tambahkan kelas lebih dulu dari menu Kelas.</p>", ya: "Mengerti", tanpaBatal: true });
+        const d = dialogBaru(`<form class="p-6 grid gap-4 ta-fm"><h2 class="text-lg font-extrabold">Salin kelas ke ${esc(namaP(t))}</h2>
+          <label class="f">Salin dari<select name="dari" class="inp">${sumber.map(x => `<option value="${x.id}">${esc(namaP(x))} · ${isiK(x.id).kelas.length} kelas</option>`).join("")}</select></label>
+          <p class="text-sm text-gray-600" data-rg></p>
+          <label class="sw"><input type="checkbox" name="siswa" checked /><span>Pindahkan siswa aktif ke kelas baru<small>Tanpa ini, kelas baru kosong dan siswa tetap di kelas periode lama.</small></span></label>
+          <label class="sw"><input type="checkbox" name="jadwal" /><span>Salin jadwal pelajaran juga<small>Berguna bila jadwal semester ini sama dengan sebelumnya.</small></span></label>
+          <p class="wr" data-wr></p>
+          <p class="text-sm text-red-600 hidden" data-er></p>
+          <div class="flex justify-end gap-2"><button type="button" class="btn" data-b>Batal</button><button class="btn btn-p">Salin kelas</button></div></form>`, 480);
+        const f = d.querySelector("form"), rg = d.querySelector("[data-rg]"), wr = d.querySelector("[data-wr]"), er = d.querySelector("[data-er]");
+        const tampil = () => { const x = isiK(+f.dari.value); rg.innerHTML = `Akan menyalin <b>${x.kelas.length} kelas</b>${f.siswa.checked ? ` dan memindahkan <b>${x.siswa} siswa</b>` : ""}${f.jadwal.checked ? ` serta menyalin <b>${x.jadwal} jadwal</b>` : ""}. Kelas yang namanya sudah ada di periode ini dilewati.`;
+          wr.style.display = f.siswa.checked ? "" : "none"; wr.textContent = "Siswa yang dipindah harus login ulang, dan rekap kelas periode lama tidak lagi memuat mereka (data kehadiran per siswa tetap utuh)."; };
+        f.dari.onchange = f.siswa.onchange = f.jadwal.onchange = tampil; tampil();
+        d.querySelector("[data-b]").onclick = () => d.close();
+        f.onsubmit = async e => {
+          e.preventDefault(); er.classList.add("hidden");
+          if (f.siswa.checked && !(await yakin({ judul: "Pindahkan siswa?", isi: `<p>Apakah Anda yakin ingin memindahkan <b>${isiK(+f.dari.value).siswa} siswa</b> ke kelas baru di <b>${esc(namaP(t))}</b>?</p><p class="text-xs text-gray-500">Siswa harus login ulang. Tindakan ini tidak bisa dibatalkan otomatis.</p>`, ya: "Ya, pindahkan" }))) return;
+          try { const r = await api(`/tahun-ajaran/${id}/salin-kelas`, { method: "POST", body: { dariId: +f.dari.value, siswa: f.siswa.checked, jadwal: f.jadwal.checked } });
+            d.close(); await segarkan(); toast(`${r.kelasDibuat} kelas disalin${r.kelasDilewati ? `, ${r.kelasDilewati} dilewati` : ""}${r.siswaDipindah ? `, ${r.siswaDipindah} siswa dipindah` : ""}${r.jadwalDisalin ? `, ${r.jadwalDisalin} jadwal disalin` : ""}`); }
+          catch (x) { er.textContent = errText(x); er.classList.remove("hidden"); }
+        };
+      }
+      async function aktifkan(id) {
+        const r = daftar.find(x => x.id === id), lama = aktifSekarang(); if (!r || r.aktif) return;
+        const ok = await yakin({ judul: "Ganti periode aktif?", isi: `<p>Apakah Anda yakin ingin menjadikan <b>${esc(namaP(r))}</b> sebagai periode aktif?</p>${lama ? `<p class="text-xs text-gray-500"><b>${esc(namaP(lama))}</b> akan dinonaktifkan. Dashboard, sesi absensi, dan impor siswa langsung memakai periode yang baru.</p>` : ""}`, ya: "Ya, aktifkan" });
+        if (!ok) return;
+        try { await api(`/tahun-ajaran/${id}`, { method: "PUT", body: { aktif: true } }); await segarkan(); toast(namaP(r) + " sekarang aktif"); } catch (x) { toast(errText(x)); }
+      }
+      async function hapus(id) {
+        const r = daftar.find(x => x.id === id); if (!r) return;
+        const kelas = isiK(id).kelas;
+        if (kelas.length) {
+          await yakin({ judul: "Tidak bisa dihapus", isi: `<p><b>${esc(namaP(r))}</b> masih dipakai oleh <b>${kelas.length} kelas</b>: ${esc(kelas.slice(0, 8).join(", "))}${kelas.length > 8 ? ` dan ${kelas.length - 8} lainnya` : ""}.</p><p class="text-xs text-gray-500">Pindahkan atau hapus kelas tersebut lebih dulu dari menu Kelas.</p>`, ya: "Mengerti", tanpaBatal: true });
+          return;
+        }
+        const ok = await yakin({ judul: "Hapus tahun ajaran?", isi: `<p>Apakah Anda yakin ingin menghapus <b>${esc(namaP(r))}</b> (${tgl(D(r.mulai))} – ${tgl(D(r.selesai))})?</p>${r.aktif ? '<p class="text-xs text-red-600">Ini periode aktif. Setelah dihapus, tidak ada periode aktif dan sesi absensi tidak berjalan sampai Anda mengaktifkan periode lain.</p>' : '<p class="text-xs text-gray-500">Tidak ada kelas yang terhubung ke periode ini.</p>'}`, ya: "Ya, hapus", bahaya: true });
+        if (!ok) return;
+        try { await api(`/tahun-ajaran/${id}`, { method: "DELETE" }); await segarkan(); toast("Tahun ajaran dihapus"); } catch (x) { toast(errText(x)); }
+      }
+      async function segarkan() { await muat(); gambar(); }
+
+      (async () => {
+        try { zona = (await api("/pengaturan")).zonaWaktu || zona; } catch (e) { /* pakai bawaan */ }
+        tentukanHariIni();
+        try { await muat(); gambar(); }
+        catch (e) {
+          $("ta-nama").textContent = "Ringkasan belum tersedia"; $("ta-status").textContent = "Tidak terhubung"; $("ta-status").classList.add("empty");
+          $("ta-tb").innerHTML = `<tr><td colspan="7" class="p-6 text-red-600">${esc(errText(e))}</td></tr>`;
+        }
+      })();
     </script>
   </body>
 </html>
