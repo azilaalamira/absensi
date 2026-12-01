@@ -5,6 +5,7 @@ import { authRouter } from './routes/auth.js';
 import { pengguna } from './routes/pengguna.js';
 import { imporSiswa } from './routes/imporSiswa.js';
 import { imporMapel } from './routes/imporMapel.js';
+import { imporKelas } from './routes/imporKelas.js';
 import { sesi } from './routes/sesi.js';
 import { rekap } from './routes/rekap.js';
 import { dashboard } from './routes/dashboard.js';
@@ -27,6 +28,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/pengguna', pengguna);
 app.use('/api/siswa/impor', imporSiswa); // harus sebelum master agar tidak ditangkap /siswa/:id
 app.use('/api/mapel/impor', imporMapel); // idem: sebelum master agar tidak ditangkap /mapel/:id
+app.use('/api/kelas/impor', imporKelas); // idem: sebelum master agar tidak ditangkap /kelas/:id
 app.use('/api/sesi', sesi);
 app.use('/api/saya', saya);
 app.use('/api/pengajuan', pengajuan);

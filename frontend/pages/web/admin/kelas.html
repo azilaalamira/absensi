@@ -1,131 +1,225 @@
 <!doctype html>
 <html lang="id">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Data Kelas - SIHADIR</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../assets/css/app.css" />
-  <style>
-    .kl-wrap{max-width:1320px;margin:0 auto}
-    .kl-overview{position:relative;overflow:hidden;margin-bottom:24px;padding:22px;border:1px solid #dceee4;border-radius:22px;background:linear-gradient(125deg,#fff 0%,#f0fdf4 58%,#eff6ff 100%);box-shadow:0 14px 35px -28px rgba(15,91,59,.5)}
-    .kl-overview:after{content:"";position:absolute;width:220px;height:220px;right:-85px;top:-130px;border-radius:50%;background:rgba(34,197,94,.08);pointer-events:none}
-    .kl-overview>*{position:relative;z-index:1}
-    .kl-kicker{display:flex;align-items:center;gap:7px;color:#15803d;font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
-    .kl-title{margin-top:7px;color:#123c2b;font-size:24px;font-weight:800;letter-spacing:-.035em}
-    .kl-copy{margin-top:4px;color:#64748b;font-size:12px}
-    .kl-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:17px}
-    .kl-stat{display:flex;align-items:center;gap:11px;padding:12px 14px;border:1px solid rgba(226,232,240,.9);border-radius:15px;background:rgba(255,255,255,.84)}
-    .kl-stat-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:#dcfce7;color:#15803d}
-    .kl-stat-icon.blue{background:#dbeafe;color:#2563eb}.kl-stat-icon.amber{background:#fef3c7;color:#b45309}
-    .kl-stat strong{display:block;color:#0f172a;font-size:22px;font-weight:800;line-height:1}
-    .kl-stat small{display:block;margin-top:4px;color:#64748b;font-size:10px;font-weight:600}
-    .kl-list{overflow:hidden;border:1px solid #dceee4;border-radius:20px;background:#fff;box-shadow:0 12px 30px -26px rgba(15,91,59,.55)}
-    .kl-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 19px;border-bottom:1px solid #e3efe7;background:linear-gradient(110deg,#fff,#f0fdf4)}
-    .kl-head-title{display:flex;align-items:center;gap:12px}
-    .kl-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#dcfce7;color:#15803d}
-    .kl-head h2{color:#123c2b;font-size:17px;font-weight:800}
-    .kl-head p{margin-top:3px;color:#64748b;font-size:12px}
-    .kl-tag{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #dceee4;border-radius:999px;background:#fff;color:#15803d;font-size:11px;font-weight:800}
-    #crud{padding:14px 18px 5px}
-    #crud>div:first-child{align-items:center;margin-bottom:12px;padding:0 0 13px;border:0;border-radius:0;background:transparent;box-shadow:none}
-    #crud>div:first-child>div:first-child{gap:9px}
-    #crud #q{max-width:320px!important;min-height:42px;border-color:#dbe3e8;border-radius:12px;background:#fbfdfc}
-    #crud #q:focus{background:#fff}
-    #crud #flt{max-width:240px!important;min-height:42px;border-color:#dbe3e8;border-radius:12px}
-    #crud .btn-p{min-height:42px;padding:9px 15px;border-radius:12px;box-shadow:0 6px 14px -10px rgba(21,128,61,.85)}
-    #crud>.card{overflow-x:auto;border:0;border-radius:0;box-shadow:none}
-    #crud table.tbl{font-size:13px}
-    #crud .tbl th{padding:13px 14px;background:#effaf3;color:#166534;font-size:11px;letter-spacing:.02em}
-    #crud .tbl td{height:55px;padding:9px 14px;border-top-color:#eef2f5}
-    #crud .tbl tbody tr:nth-child(even) td{background:#fbfdfc}
-    #crud .tbl tbody tr:hover td{background:#f0fdf4}
-    #crud .tbl td .btn{width:36px;height:36px;padding:0;justify-content:center;border-radius:11px}
-    #crud #pg{padding:12px 2px;color:#64748b}
-    @media(max-width:640px){.kl-overview{padding:17px;border-radius:20px}.kl-title{font-size:22px}.kl-stats{gap:7px}.kl-stat{gap:8px;padding:9px}.kl-stat-icon{width:32px;height:32px;border-radius:10px}.kl-stat strong{font-size:19px}.kl-stat small{font-size:9px}.kl-list{border-radius:17px}.kl-head{padding:13px}.kl-tag{display:none}#crud{padding:11px 12px 5px}#crud>div:first-child>div:first-child{width:100%}#crud #q{max-width:none!important}#crud #flt{max-width:none!important;flex:1}#crud>div:first-child>div:last-child{width:100%}#crud>div:first-child>div:last-child .btn-p{width:100%;justify-content:center}}
-  </style>
-</head>
-<body>
-  <div id="page" data-title="Data Kelas" data-desc="Kelola kelas, tingkat, dan wali kelas untuk setiap tahun ajaran.">
-    <div class="kl-wrap">
-      <section class="kl-overview" aria-label="Ringkasan kelas">
-        <div class="kl-kicker"><span class="ms">account_tree</span> Struktur kelas sekolah</div>
-        <h2 class="kl-title">Kelas yang tertata, siswa lebih mudah dipantau.</h2>
-        <p class="kl-copy">Ringkasan menggunakan tahun ajaran aktif. Atur periode dari filter untuk melihat kelas lainnya.</p>
-        <div class="kl-stats">
-          <div class="kl-stat"><span class="kl-stat-icon"><span class="ms">meeting_room</span></span><div><strong id="kl-total">—</strong><small>Kelas pada periode aktif</small></div></div>
-          <div class="kl-stat"><span class="kl-stat-icon blue"><span class="ms">groups</span></span><div><strong id="kl-siswa">—</strong><small>Siswa pada periode aktif</small></div></div>
-          <div class="kl-stat"><span class="kl-stat-icon amber"><span class="ms">person_off</span></span><div><strong id="kl-tanpa-wali">—</strong><small>Kelas belum punya wali</small></div></div>
-        </div>
-      </section>
-
-      <section class="kl-list" aria-labelledby="kl-title-list">
-        <header class="kl-head">
-          <div class="kl-head-title"><span class="kl-icon ms">class</span><div><h2 id="kl-title-list">Kelola kelas</h2><p>Cari kelas, cek jumlah siswa, dan buka daftar siswa dengan cepat.</p></div></div>
-          <span class="kl-tag"><span class="ms" style="font-size:16px">school</span>Data akademik</span>
-        </header>
-        <div id="crud"></div>
-      </section>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Data Kelas - SIHADIR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/app.css" />
+    <style>
+      .kl-wrap{max-width:1320px;margin:0 auto}
+      .kl-sc-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+      @media(max-width:1100px){.kl-sc-g{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.kl-sc-g{grid-template-columns:minmax(0,1fr)}}
+      .kl-sc{background:#fff;border-radius:18px;padding:14px 16px 12px;box-shadow:0 4px 18px -8px rgba(15,23,42,.18);border:0;border-bottom:4px solid var(--w);display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;font-family:inherit;text-align:left;width:100%}
+      button.kl-sc{cursor:pointer}button.kl-sc.on{outline:2px solid var(--w);outline-offset:-2px}
+      .kl-sc .lb{font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748b;text-transform:uppercase}.kl-sc .n{font-size:28px;font-weight:800;line-height:1.1;margin-top:4px;color:#0f172a}.kl-sc .sb{font-size:12px;color:#64748b;margin-top:3px}
+      .kl-sc .ik{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--w);flex:none;overflow:hidden}.kl-sc .ik .ms{font-size:24px}
+      .ch-o{background:#ffedd5;color:#9a3412}.ch-r{background:#fee2e2;color:#991b1b}
+      .kl-manage-card{overflow:hidden;border:1px solid #dceee4;border-radius:20px;background:#fff;box-shadow:0 2px 12px -4px rgba(15,23,42,.1)}
+      .kl-tb th[data-s]{cursor:pointer;user-select:none}.kl-tb th[data-s]:hover{color:#14532d}.kl-tb th .ar{font-size:15px;vertical-align:-3px;margin-left:2px;opacity:.35}.kl-tb th.on .ar{opacity:1}
+      .kl-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 18px 6px}
+      .kl-cari{position:relative;flex:1;min-width:190px;max-width:300px}.kl-cari .ms{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:20px;pointer-events:none}.kl-cari .inp{padding-left:40px;height:42px;width:100%}
+      .kl-tools .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.kl-tools .sp .btn{height:42px}
+      .kl-f{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:6px 18px 12px}
+      .kl-seg{display:inline-flex;background:#f1f5f9;border-radius:12px;padding:4px;gap:2px;flex-wrap:wrap}
+      .kl-seg button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:#64748b;padding:7px 13px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+      .kl-seg button .c{font-size:11px;background:#e2e8f0;color:#475569;border-radius:999px;padding:1px 8px}
+      .kl-seg button.on{background:#fff;color:#15803D;box-shadow:0 1px 4px rgba(15,23,42,.12)}.kl-seg button.on .c{background:#DCFCE7;color:#15803D}
+      .kl-rs{border:0;background:transparent;color:#15803D;font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.kl-rs.hidden{display:none}.kl-rs .ms{font-size:18px}
+      .kl-x{overflow-x:auto}.kl-tb{width:100%;border-collapse:collapse;font-size:13px}
+      .kl-tb th{padding:13px 15px;background:#effaf3;color:#166534;font-size:11px;letter-spacing:.025em;text-align:left;text-transform:uppercase}
+      .kl-tb td{height:56px;padding:9px 15px;border-top:1px solid #eef2f5;vertical-align:middle;white-space:nowrap}
+      .kl-tb tbody tr:nth-child(even) td{background:#fbfdfc}.kl-tb tbody tr:hover td{background:#f0fdf4}
+      .kl-tb .kd{font-weight:700;color:#334155}
+      .ch{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+      .ch-u{background:#DBEAFE;color:#1D4ED8}.ch-k{background:#EDE9FE;color:#6D28D9}.ch-y{background:#FEF3C7;color:#B45309}.ch-g{background:#DCFCE7;color:#15803D}
+      .kl-act{display:flex;gap:6px}.kl-act .btn{width:36px;height:36px;padding:0;justify-content:center;border-radius:11px;text-decoration:none}.kl-act .btn .ms{font-size:19px}
+      .kl-act .btn:hover{background:#F0FDF4;border-color:#86EFAC;color:#15803D}.kl-act .btn.d{color:#dc2626}.kl-act .btn.d:hover{background:#FEF2F2;border-color:#FCA5A5;color:#DC2626}
+      .kl-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #eef2f5;font-size:13px;color:#64748b}
+      .kl-ko{padding:38px 16px;text-align:center;color:#94a3b8;font-size:14px}
+      .btn-x{background:#DC2626;color:#fff;border-color:#DC2626}.btn-x:hover{background:#B91C1C}
+      .kl-fm label.f{display:grid;gap:4px;font-size:13px;font-weight:700;color:#334155}.kl-fm label.f small{font-weight:400;color:#94a3b8}
+      .ch-o{background:#ffedd5;color:#9a3412}.kl-act .btn.w{width:auto;padding:0 12px;gap:5px;font-size:12px;font-weight:700}.kl-act .btn.w .ms{font-size:18px}
+      .kl-tb td.nm{font-weight:700;color:#334155}.kl-tb td.jr{max-width:280px;overflow:hidden;text-overflow:ellipsis}
+      .kl-fl{display:flex;align-items:center;gap:8px;font-size:12px;color:#64748b}.kl-fl select{height:38px;padding:0 10px;min-width:0;width:auto;max-width:260px}
+      .kl-fm option:disabled{color:#94a3b8}
+    </style>
+  </head>
+  <body>
+    <div id="page" data-title="Data Kelas" data-desc="Kelola kelas, tingkat, dan wali kelas untuk setiap tahun ajaran.">
+      <div class="kl-wrap">
+        <div class="kl-sc-g" id="kl-sc"></div>
+        <section class="kl-manage-card" aria-label="Daftar kelas">
+          <div class="kl-tools">
+            <div class="kl-cari"><span class="ms">search</span><input id="kq" class="inp" placeholder="Cari nama kelas, jurusan, atau wali..." /></div>
+            <label class="kl-fl">Periode<select id="kta" class="inp"></select></label>
+            <div class="sp"><a class="btn" href="tahun-ajaran.html" title="Salin kelas dari tahun ajaran lain"><span class="ms">content_copy</span>Salin dari periode lain</a><button class="btn" id="ki"><span class="ms">upload_file</span>Impor Excel</button><button class="btn btn-p" id="ka"><span class="ms">add</span>Tambah Kelas</button></div>
+          </div>
+          <div class="kl-f"><div class="kl-seg" id="ktg"></div><label class="kl-fl">Jurusan<select id="kjr" class="inp"></select></label><button class="kl-rs hidden" id="kr"><span class="ms">restart_alt</span>Reset filter</button></div>
+          <div class="kl-x"><table class="kl-tb"><thead id="kh"></thead><tbody id="kt"></tbody></table></div>
+          <div class="kl-ft" id="kpg"></div>
+        </section>
+      </div>
     </div>
-  </div>
-  <script src="../assets/js/api.js"></script>
-  <script src="../assets/js/ui.js"></script>
-  <script src="../assets/js/layout.js"></script>
-  <script src="../assets/js/crud.js"></script>
-  <script>
-    createCrud({
-      path: "kelas",
-      title: "Kelas",
-      filter: {
-        key: "tahunAjaranId",
-        label: "Semua tahun ajaran",
-        defaultActive: true,
-        from: { path: "tahun-ajaran", label: t => t.nama + " · " + cap(t.semester) + (t.aktif ? " · Aktif" : ""), value: t => t.id, active: t => t.aktif },
-      },
-      columns: [
-        { key: "nama", label: "Nama Kelas" },
-        { key: "tingkat", label: "Tingkat" },
-        { key: "jurusan", label: "Jurusan" },
-        { label: "Wali Kelas", get: r => r.waliGuru?.nama || "Belum ditentukan" },
-        { label: "Siswa", get: r => r._count?.siswa ?? 0 },
-        { label: "Tahun Ajaran", get: r => r.tahunAjaran && r.tahunAjaran.nama + " " + cap(r.tahunAjaran.semester) },
-      ],
-      fields: [
-        { key: "nama", label: "Nama Kelas" },
-        { key: "tingkat", label: "Tingkat", options: ["X","XI","XII"] },
-        { key: "jurusan", label: "Jurusan (contoh: Pengembangan Perangkat Lunak dan Gim)", optional: 1 },
-        { key: "waliGuruId", label: "Wali Kelas", from: { path: "guru", label: g => g.nama }, optional: 1 },
-        { key: "tahunAjaranId", label: "Tahun Ajaran", from: { path: "tahun-ajaran", label: t => t.nama + " " + cap(t.semester) } },
-      ],
-      actions: [{
-        icon: "groups",
-        title: "Lihat siswa kelas ini",
-        run: r => { location.href = urlHalaman("admin/siswa.html?kelasId=" + r.id); },
-      }],
-      deleteMsg: r => {
-        const siswa = r._count?.siswa || 0, jadwal = r._count?.jadwal || 0;
-        return siswa || jadwal
-          ? "Kelas " + r.nama + " masih memiliki " + siswa + " siswa dan " + jadwal + " jadwal. Hapus hanya jika data terkait memang sudah dipindahkan."
-          : "Hapus kelas " + r.nama + "?";
-      },
-    });
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/ui.js"></script>
+    <script src="../assets/js/layout.js"></script>
+    <script>
+      const $ = id => document.getElementById(id), klEsc = esc, PER = 12, TG = { X: 1, XI: 2, XII: 3 };
+      let K = [], TA = [], GR = [], f = { q: "", ta: "", tg: "SEMUA", jr: "", st: "SEMUA" }, page = 1, sort = { k: "", d: 1 };
+      const pesan = e => e.details ? Object.values(e.details).join(". ") : errText(e);
+      async function semua(path) { const out = []; let p = 1, tp = 1; do { const r = await api(`/${path}?page=${p}&limit=100`); out.push(...r.data); tp = r.meta.totalPages; p++; } while (p <= tp); return out; }
+      async function muat() { [K, TA, GR] = await Promise.all([semua("kelas"), semua("tahun-ajaran"), semua("guru")]); }
+      const nS = k => k._count?.siswa || 0, nJ = k => k._count?.jadwal || 0, namaTA = t => t ? `${t.nama} ${cap(t.semester)}` : "-";
+      const dasar = () => K.filter(k => !f.ta || String(k.tahunAjaranId) === f.ta);
+      const cocokSt = (k, st) => st === "WALI" ? !k.waliGuruId : st === "KOSONG" ? nS(k) === 0 : true;
+      function tampil() {
+        const c = f.q.trim().toLowerCase();
+        return dasar().filter(k => (f.tg === "SEMUA" || k.tingkat === f.tg) && (!f.jr || (k.jurusan || "") === f.jr) && cocokSt(k, f.st) && (!c || [k.nama, k.jurusan, k.waliGuru?.nama].some(x => String(x || "").toLowerCase().includes(c))));
+      }
 
-    async function semuaKelas() {
-      const rows = []; let page = 1, meta;
-      do { const r = await api("/kelas?page=" + page + "&limit=100"); rows.push(...r.data); meta = r.meta; page++; } while (page <= meta.totalPages);
-      return rows;
+      /* ===== Kartu statistik ===== */
+      function kartu() {
+        const D = dasar(), siswa = D.reduce((n, k) => n + nS(k), 0), tanpaWali = D.filter(k => !k.waliGuruId).length, kosong = D.filter(k => !nS(k)).length, per = t => D.filter(k => k.tingkat === t).length;
+        const C = [["Kelas", D.length, "meeting_room", "#16a34a", `${per("X")} X · ${per("XI")} XI · ${per("XII")} XII`, "", null],
+          ["Siswa aktif", siswa, "groups", "#2563eb", D.length ? `rata-rata ${String(Math.round(siswa / D.length * 10) / 10).replace(".", ",")} per kelas` : "belum ada kelas", "", null],
+          ["Belum punya wali", tanpaWali, tanpaWali ? "person_off" : "check_circle", tanpaWali ? "#d97706" : "#16a34a", tanpaWali ? "klik untuk menyaring" : "semua kelas punya wali", "WALI", tanpaWali],
+          ["Kelas kosong", kosong, kosong ? "event_busy" : "check_circle", kosong ? "#d97706" : "#16a34a", kosong ? "belum ada siswa, klik untuk menyaring" : "semua kelas berisi siswa", "KOSONG", kosong]];
+        $("kl-sc").innerHTML = C.map(([lb, n, ik, w, sb, st, klik]) => { const t = klik ? "button" : "div"; return `<${t}${klik ? ' type="button"' : ""} class="kl-sc${st && f.st === st ? " on" : ""}" style="--w:${w}"${klik ? ` data-st="${st}"` : ""}><div><div class="lb">${lb}</div><div class="n">${n}</div><div class="sb">${sb}</div></div><div class="ik"><span class="ms">${ik}</span></div></${t}>`; }).join("");
+        $("kl-sc").querySelectorAll("[data-st]").forEach(b => b.onclick = () => { f.st = f.st === b.dataset.st ? "SEMUA" : b.dataset.st; page = 1; gambar(); });
+      }
+
+      /* ===== Filter, kepala tabel, urutan ===== */
+      function filter() {
+        const D = dasar().filter(k => cocokSt(k, f.st) && (!f.jr || (k.jurusan || "") === f.jr));
+        $("ktg").innerHTML = [["SEMUA", "Semua", D.length], ["X", "Kelas X", D.filter(k => k.tingkat === "X").length], ["XI", "Kelas XI", D.filter(k => k.tingkat === "XI").length], ["XII", "Kelas XII", D.filter(k => k.tingkat === "XII").length]]
+          .map(([k, l, c]) => `<button type="button" data-k="${k}" class="${f.tg === k ? "on" : ""}">${l}<span class="c">${c}</span></button>`).join("");
+        $("ktg").querySelectorAll("button").forEach(b => b.onclick = () => { f.tg = b.dataset.k; page = 1; gambar(); });
+        const jr = [...new Set(dasar().map(k => k.jurusan).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+        $("kjr").innerHTML = `<option value="">Semua jurusan</option>` + jr.map(j => `<option value="${klEsc(j)}"${j === f.jr ? " selected" : ""}>${klEsc(j)}</option>`).join("");
+        $("kta").innerHTML = `<option value="">Semua tahun ajaran</option>` + TA.map(t => `<option value="${t.id}"${String(t.id) === f.ta ? " selected" : ""}>${klEsc(namaTA(t))}${t.aktif ? " · Aktif" : ""}</option>`).join("");
+        $("kr").classList.toggle("hidden", !(f.q || f.tg !== "SEMUA" || f.jr || f.st !== "SEMUA" || sort.k));
+      }
+      const KOL = [["nama", "Kelas"], ["tingkat", "Tingkat"], ["jurusan", "Jurusan"], ["wali", "Wali kelas"], ["siswa", "Siswa"], ["jadwal", "Jadwal"]];
+      function kepala() {
+        $("kh").innerHTML = "<tr>" + KOL.map(([k, l]) => `<th data-s="${k}" class="${sort.k === k ? "on" : ""}">${l}<span class="ms ar">${sort.k === k ? (sort.d > 0 ? "arrow_upward" : "arrow_downward") : "unfold_more"}</span></th>`).join("") + (f.ta ? "" : "<th>Tahun ajaran</th>") + '<th style="width:1%">Aksi</th></tr>';
+        $("kh").querySelectorAll("[data-s]").forEach(t => t.onclick = () => { sort = sort.k === t.dataset.s ? { k: t.dataset.s, d: -sort.d } : { k: t.dataset.s, d: 1 }; page = 1; gambar(); });
+      }
+      const alami = (a, b) => String(a).localeCompare(String(b), "id", { numeric: true, sensitivity: "base" });
+      function urut(r) {
+        const nilai = { nama: k => k.nama, tingkat: k => TG[k.tingkat] || 9, jurusan: k => k.jurusan || "", wali: k => k.waliGuru?.nama || "", siswa: nS, jadwal: nJ }[sort.k];
+        const dasarUrut = (a, b) => (TG[a.tingkat] || 9) - (TG[b.tingkat] || 9) || alami(a.nama, b.nama);
+        if (!nilai) return [...r].sort(dasarUrut);
+        return [...r].sort((a, b) => { const x = nilai(a), y = nilai(b); return ((typeof x === "number" ? x - y : alami(x, y)) || dasarUrut(a, b)) * sort.d; });
+      }
+
+      /* ===== Tabel ===== */
+      function gambar() {
+        kartu(); filter(); kepala();
+        const r = urut(tampil()), tp = Math.max(1, Math.ceil(r.length / PER)); page = Math.min(page, tp); const v = r.slice((page - 1) * PER, page * PER), kolom = 7 + (f.ta ? 0 : 1) - 1;
+        $("kt").innerHTML = v.length ? v.map(k => `<tr><td class="nm">${klEsc(k.nama)}</td><td>${klEsc(k.tingkat)}</td><td class="jr" title="${klEsc(k.jurusan || "")}">${klEsc(k.jurusan || "-")}</td>
+          <td>${k.waliGuru ? klEsc(k.waliGuru.nama) : '<span class="ch ch-y">Belum ada wali</span>'}</td>
+          <td>${nS(k) ? `<b>${nS(k)}</b> siswa` : '<span class="ch ch-y">Kosong</span>'}</td>
+          <td>${nJ(k) ? `${nJ(k)} sesi` : '<span class="ch ch-o">Belum ada</span>'}</td>${f.ta ? "" : `<td>${klEsc(namaTA(k.tahunAjaran))}</td>`}
+          <td><div class="kl-act"><a class="btn w" href="siswa.html?kelasId=${k.id}" title="Lihat siswa kelas ini" aria-label="Lihat siswa ${klEsc(k.nama)}"><span class="ms">groups</span>Siswa</a><button class="btn" data-e="${k.id}" title="Ubah kelas" aria-label="Ubah ${klEsc(k.nama)}"><span class="ms">edit</span></button><button class="btn d" data-d="${k.id}" title="Hapus kelas" aria-label="Hapus ${klEsc(k.nama)}"><span class="ms">delete</span></button></div></td></tr>`).join("")
+          : `<tr><td colspan="${kolom + 1}"><div class="kl-ko">${K.length ? "Tidak ada kelas yang cocok dengan filter." : "Belum ada kelas. Klik Tambah Kelas, Impor Excel, atau salin dari periode lain."}</div></td></tr>`;
+        $("kt").querySelectorAll("[data-e]").forEach(b => b.onclick = () => form(K.find(x => x.id === +b.dataset.e)));
+        $("kt").querySelectorAll("[data-d]").forEach(b => b.onclick = () => hapus(+b.dataset.d));
+        $("kpg").innerHTML = `<span>${r.length ? `Menampilkan ${(page - 1) * PER + 1}–${(page - 1) * PER + v.length} dari ${r.length}` : "0 data"}</span>${tp > 1 ? `<span class="flex items-center gap-2"><button class="btn" id="kpv" ${page <= 1 ? "disabled" : ""}>Sebelumnya</button><span>${page} / ${tp}</span><button class="btn" id="knx" ${page >= tp ? "disabled" : ""}>Berikutnya</button></span>` : ""}`;
+        if (tp > 1) { $("kpv").onclick = () => { page--; gambar(); }; $("knx").onclick = () => { page++; gambar(); }; }
+      }
+      let timer; $("kq").oninput = e => { clearTimeout(timer); timer = setTimeout(() => { f.q = e.target.value; page = 1; gambar(); }, 200); };
+      $("kta").onchange = e => { f.ta = e.target.value; f.jr = ""; page = 1; gambar(); };
+      $("kjr").onchange = e => { f.jr = e.target.value; page = 1; gambar(); };
+      $("kr").onclick = () => { f = { ...f, q: "", tg: "SEMUA", jr: "", st: "SEMUA" }; sort = { k: "", d: 1 }; $("kq").value = ""; page = 1; gambar(); };
+      $("ka").onclick = () => form(null); $("ki").onclick = () => imporKelas(segarkan);
+
+      /* ===== Dialog ===== */
+      function yakin({ judul, isi, ya, bahaya, tanpaBatal }) {
+        return new Promise(res => { let v = false;
+          const d = dialogBaru(`<div class="p-6 grid gap-4"><h2 class="text-lg font-extrabold">${klEsc(judul)}</h2><div class="text-sm text-gray-600 grid gap-2">${isi}</div>
+            <div class="flex justify-end gap-2">${tanpaBatal ? "" : '<button type="button" class="btn" data-b>Batal</button>'}<button type="button" class="btn ${bahaya ? "btn-x" : "btn-p"}" data-y>${klEsc(ya)}</button></div></div>`, 460);
+          const b = d.querySelector("[data-b]"); if (b) b.onclick = () => d.close();
+          d.querySelector("[data-y]").onclick = () => { v = true; d.close(); }; d.addEventListener("close", () => res(v)); });
+      }
+      function form(r) {
+        const taAktif = TA.find(t => t.aktif)?.id, v0 = r ? { nama: r.nama, tingkat: r.tingkat, jurusan: r.jurusan || "", wali: r.waliGuruId || "", ta: r.tahunAjaranId } : { nama: "", tingkat: f.tg !== "SEMUA" ? f.tg : "X", jurusan: f.jr, wali: "", ta: +f.ta || taAktif || TA[0]?.id };
+        const jr = [...new Set(K.map(k => k.jurusan).filter(Boolean))].sort();
+        const d = dialogBaru(`<form class="p-6 grid gap-4 kl-fm"><h2 class="text-lg font-extrabold">${r ? "Ubah" : "Tambah"} Kelas</h2>
+          <label class="f">Tahun ajaran<select name="ta" class="inp" required>${TA.map(t => `<option value="${t.id}"${t.id === v0.ta ? " selected" : ""}>${klEsc(namaTA(t))}${t.aktif ? " · Aktif" : ""}</option>`).join("")}</select></label>
+          <label class="f">Nama kelas<input name="nama" class="inp" required maxlength="50" placeholder="X RPL 1" value="${klEsc(v0.nama)}" /><small>Harus unik di dalam tahun ajaran yang sama.</small></label>
+          <label class="f">Tingkat<select name="tingkat" class="inp">${["X", "XI", "XII"].map(t => `<option${t === v0.tingkat ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+          <label class="f">Jurusan <small>(boleh kosong)</small><input name="jurusan" class="inp" list="kl-jr" maxlength="100" placeholder="Pengembangan Perangkat Lunak dan Gim" value="${klEsc(v0.jurusan)}" /><datalist id="kl-jr">${jr.map(j => `<option value="${klEsc(j)}">`).join("")}</datalist></label>
+          <label class="f">Wali kelas <small>(boleh kosong)</small><select name="wali" class="inp"></select><small id="kl-wi"></small></label>
+          <p class="text-sm text-red-600 hidden" data-er></p>
+          <div class="flex justify-end gap-2"><button type="button" class="btn" data-b>Batal</button><button class="btn btn-p">Simpan</button></div></form>`, 480);
+        const fm = d.querySelector("form"), er = d.querySelector("[data-er]"); d.querySelector("[data-b]").onclick = () => d.close();
+        const waliDi = (ta, guruId) => K.find(k => String(k.tahunAjaranId) === String(ta) && k.waliGuruId === guruId && k.id !== r?.id);
+        const isiWali = () => { const pilih = fm.wali.value || String(v0.wali || ""); fm.wali.innerHTML = '<option value="">- Belum ditentukan -</option>' + GR.filter(g => g.aktif || String(g.id) === pilih).map(g => { const lain = waliDi(fm.ta.value, g.id); return `<option value="${g.id}"${lain ? " disabled" : ""}${String(g.id) === pilih && !lain ? " selected" : ""}>${klEsc(g.nama)}${lain ? ` (wali ${klEsc(lain.nama)})` : ""}</option>`; }).join(""); };
+        isiWali(); fm.ta.onchange = () => { fm.wali.value = ""; isiWali(); };
+        fm.onsubmit = async e => {
+          e.preventDefault(); er.classList.add("hidden");
+          const v = { nama: fm.nama.value.replace(/\s+/g, " ").trim(), tingkat: fm.tingkat.value, jurusan: fm.jurusan.value.trim() || null, waliGuruId: fm.wali.value ? +fm.wali.value : null, tahunAjaranId: +fm.ta.value }, salah = m => { er.textContent = m; er.classList.remove("hidden"); };
+          if (!v.nama) return salah("Nama kelas wajib diisi.");
+          if (K.some(k => k.id !== r?.id && k.tahunAjaranId === v.tahunAjaranId && k.nama.toLowerCase() === v.nama.toLowerCase())) return salah(`Nama kelas ${v.nama} sudah dipakai pada tahun ajaran ini.`);
+          if (v.waliGuruId && waliDi(v.tahunAjaranId, v.waliGuruId)) return salah("Guru tersebut sudah menjadi wali kelas lain pada tahun ajaran ini.");
+          if (r && v.nama === r.nama && v.tingkat === r.tingkat && v.jurusan === (r.jurusan || null) && v.waliGuruId === (r.waliGuruId || null) && v.tahunAjaranId === r.tahunAjaranId) return d.close();
+          if (r && v.tahunAjaranId !== r.tahunAjaranId && (nS(r) || nJ(r)) && !(await yakin({ judul: "Pindahkan kelas ke tahun ajaran lain?", isi: `<p><b>${klEsc(r.nama)}</b> memiliki ${nS(r)} siswa dan ${nJ(r)} jadwal yang ikut berpindah periode.</p><p class="text-xs text-gray-500">Biasanya yang diinginkan adalah menyalin kelas lewat halaman Tahun Ajaran.</p>`, ya: "Tetap pindahkan" }))) return;
+          try { await api(r ? `/kelas/${r.id}` : "/kelas", { method: r ? "PUT" : "POST", body: v }); d.close(); await segarkan(); toast(r ? "Kelas diperbarui" : "Kelas ditambahkan"); }
+          catch (x) { salah(pesan(x)); }
+        };
+      }
+      async function hapus(id) {
+        const k = K.find(x => x.id === id); if (!k) return; const s = nS(k), j = nJ(k);
+        if (s || j) { await yakin({ judul: "Kelas belum bisa dihapus", isi: `<p><b>${klEsc(k.nama)}</b> masih memiliki <b>${s} siswa</b> dan <b>${j} jadwal</b>.</p><p class="text-xs text-gray-500">Pindahkan siswanya ke kelas lain lewat halaman <a class="text-green-700 font-semibold" href="siswa.html?kelasId=${k.id}">Siswa</a>, dan hapus jadwalnya lewat halaman <a class="text-green-700 font-semibold" href="jadwal.html">Jadwal Pelajaran</a>. Setelah itu kelas bisa dihapus.</p>`, ya: "Mengerti", tanpaBatal: true }); return; }
+        if (!(await yakin({ judul: "Hapus kelas?", isi: `<p>Apakah Anda yakin ingin menghapus kelas <b>${klEsc(k.nama)}</b>?</p><p class="text-xs text-gray-500">Kelas ini belum memiliki siswa maupun jadwal.</p>`, ya: "Ya, hapus", bahaya: true }))) return;
+        try { await api(`/kelas/${id}`, { method: "DELETE" }); await segarkan(); toast("Kelas dihapus"); } catch (x) { toast(pesan(x)); }
+      }
+
+    /* ===== Impor kelas dari Excel/CSV ===== */
+    async function imporKelas(selesai) {
+      let file = null, tersimpan = false, taId = "", periode = [];
+      try { periode = (await api("/tahun-ajaran?limit=100")).data; } catch (e) { toast(errText(e)); return; }
+      taId = String((periode.find(t => t.aktif) || periode[0] || {}).id || "");
+      const d = dialogBaru('<div class="p-6 grid gap-4"><h2 class="text-lg font-extrabold">Impor kelas</h2><div id="im" class="grid gap-3"></div><p id="im-er" class="text-sm text-red-600 hidden"></p><div id="im-ft" class="flex justify-end gap-2 flex-wrap"></div></div>', 680);
+      const body = d.querySelector("#im"), foot = d.querySelector("#im-ft"), er = d.querySelector("#im-er"), err = m => { er.textContent = m || ""; er.classList.toggle("hidden", !m); };
+      const tombol = (t, k, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn " + k; b.textContent = t; b.onclick = fn; foot.appendChild(b); return b; };
+      d.addEventListener("close", () => { if (tersimpan) selesai(); });
+      const kirim = mode => { const fd = new FormData(); fd.append("file", file); return api(`/kelas/impor?tahunAjaranId=${taId}&mode=${mode}`, { method: "POST", body: fd }); };
+      function langkah1() {
+        err(""); foot.innerHTML = "";
+        body.innerHTML = `<p class="text-sm text-gray-500">Kolom: <b>Nama Kelas, Tingkat</b> (X/XI/XII), <b>Jurusan</b> dan <b>NIP Wali Kelas</b> (dua terakhir boleh kosong). Berkas .xlsx atau .csv, maksimal 200 baris dan 2 MB.</p>
+          <div><button type="button" id="im-tpl" class="btn"><span class="ms">download</span>Unduh template</button></div>
+          <label class="text-sm font-semibold">Masukkan ke tahun ajaran<select id="im-ta" class="inp mt-1">${periode.map(t => `<option value="${t.id}"${String(t.id) === taId ? " selected" : ""}>${klEsc(t.nama)} ${klEsc(cap(t.semester))}${t.aktif ? " · Aktif" : ""}</option>`).join("")}</select></label>
+          <label class="text-sm font-semibold">Berkas<input id="im-file" type="file" accept=".xlsx,.csv" class="inp mt-1"></label>`;
+        d.querySelector("#im-tpl").onclick = async () => { try { unduhBlob(await apiBlob("/kelas/impor/template"), "template-impor-kelas.xlsx"); } catch (e) { err(errText(e)); } };
+        d.querySelector("#im-ta").onchange = e => { taId = e.target.value; };
+        d.querySelector("#im-file").onchange = e => { file = e.target.files[0] || null; pv.disabled = !file || !taId; };
+        tombol("Batal", "", () => d.close());
+        const pv = tombol("Pratinjau", "btn-p", async () => { err(""); pv.disabled = true; try { pratinjau(await kirim("pratinjau")); } catch (e) { err(errText(e)); pv.disabled = !file; } }); pv.disabled = !file || !taId;
+      }
+      function pratinjau(r) {
+        foot.innerHTML = "";
+        body.innerHTML = `<div class="flex flex-wrap gap-2"><span class="chip">Tahun ajaran <b>${klEsc(r.tahunAjaran)}</b></span><span class="chip">Total <b>${r.total}</b></span><span class="chip">Valid <b class="text-green-700">${r.valid}</b></span><span class="chip">Gagal <b class="text-red-600">${r.gagal}</b></span></div>
+          <p class="text-sm text-gray-500">Baris yang gagal tidak akan disimpan. Perbaiki berkasnya lalu pratinjau ulang, atau simpan yang valid saja.</p>
+          <div class="overflow-x-auto" style="max-height:44vh"><table class="tbl"><thead><tr><th>Baris</th><th>Kelas</th><th>Tingkat</th><th>Jurusan</th><th>Wali</th><th>Status</th></tr></thead><tbody>
+          ${r.baris.map(b => `<tr><td>${b.baris}</td><td>${klEsc(b.nama)}</td><td>${klEsc(b.tingkat)}</td><td>${klEsc(b.jurusan || "-")}</td><td>${klEsc(b.wali || "-")}</td><td>${b.ok ? '<span class="bdg bdg-g">OK</span>' : `<span class="bdg bdg-r">Gagal</span> <span class="text-xs text-red-600">${klEsc((b.galat || []).join("; "))}</span>`}</td></tr>`).join("")}</tbody></table></div>`;
+        tombol("Ganti berkas", "", langkah1);
+        const sv = tombol(`Simpan ${r.valid} kelas yang valid`, "btn-p", async () => { err(""); sv.disabled = true; try { hasil(await kirim("simpan")); } catch (e) { err(errText(e)); sv.disabled = false; } }); sv.disabled = r.valid === 0;
+      }
+      function hasil(r) {
+        tersimpan = true; foot.innerHTML = "";
+        body.innerHTML = `<div class="flex flex-wrap gap-2"><span class="chip">Berhasil <b class="text-green-700">${r.berhasil}</b></span><span class="chip">Gagal <b class="text-red-600">${r.gagal}</b></span></div>
+          ${r.baris_gagal?.length ? `<details class="text-sm" open><summary class="cursor-pointer font-semibold text-red-600">${r.baris_gagal.length} baris gagal</summary><ul class="mt-2 grid gap-1 text-xs text-gray-600">${r.baris_gagal.map(b => `<li>Baris ${b.baris} (${klEsc(b.nama)}): ${klEsc((b.galat || []).join("; "))}</li>`).join("")}</ul></details>` : ""}`;
+        tombol("Selesai", "btn-p", () => d.close());
+      }
+      langkah1();
     }
-    async function muatRingkasan() {
-      const rows = await semuaKelas(), aktif = rows.filter(k => k.tahunAjaran?.aktif), data = aktif.length ? aktif : rows;
-      document.getElementById("kl-total").textContent = data.length;
-      document.getElementById("kl-siswa").textContent = data.reduce((n,k) => n + Number(k._count?.siswa || 0), 0);
-      document.getElementById("kl-tanpa-wali").textContent = data.filter(k => !k.waliGuruId).length;
-    }
-    muatRingkasan().catch(() => {});
-    window.addEventListener("crud-data-changed", e => {
-      if (["kelas","siswa","tahun-ajaran"].includes(e.detail?.path)) muatRingkasan().catch(() => {});
-    });
-  </script>
-</body>
+
+      async function segarkan() { await muat(); gambar(); }
+      muat().then(() => { f.ta = new URLSearchParams(location.search).get("tahunAjaranId") || String(TA.find(t => t.aktif)?.id || ""); gambar(); })
+        .catch(e => { $("kt").innerHTML = `<tr><td colspan="8" class="kl-ko text-red-600">${klEsc(errText(e))}</td></tr>`; });
+    </script>
+  </body>
 </html>

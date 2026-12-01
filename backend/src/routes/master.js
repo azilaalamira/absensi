@@ -99,6 +99,23 @@ master.post('/tahun-ajaran/:id/salin-kelas', auth, roles('ADMIN'), wrap(async (r
   });
   res.json(hasil);
 }));
+/** Kelas: nama unik per tahun ajaran, dan satu guru hanya menjadi wali satu kelas pada tahun ajaran yang sama. */
+async function kelasValid(d, tx, selfId) {
+  const salah = {}, bukanDiri = selfId ? { id: { not: selfId } } : {};
+  const nama = String(d.nama || '').trim();
+  if (nama) {
+    const ada = await tx.kelas.findFirst({ where: { nama, tahunAjaranId: d.tahunAjaranId, ...bukanDiri } });
+    if (ada) salah.nama = `Nama kelas ${nama} sudah dipakai pada tahun ajaran ini`;
+  }
+  if (d.waliGuruId) {
+    const guru = await tx.guru.findUnique({ where: { id: d.waliGuruId } });
+    const lain = guru && await tx.kelas.findFirst({ where: { waliGuruId: d.waliGuruId, tahunAjaranId: d.tahunAjaranId, ...bukanDiri } });
+    if (guru && !guru.aktif) salah.waliGuruId = `${guru.nama} tidak aktif, pilih guru lain`;
+    else if (lain) salah.waliGuruId = `${guru.nama} sudah menjadi wali kelas ${lain.nama} pada tahun ajaran ini`;
+  }
+  if (Object.keys(salah).length) throw new HttpError(400, 'Data kelas tidak valid', salah);
+}
+
 /** Jadwal tidak boleh bentrok dalam satu tahun ajaran: kelas, guru, atau ruang yang sama pada hari dan jam yang tumpang tindih. */
 async function jadwalValid(d, tx, selfId) {
   const k = await tx.kelas.findUnique({ where: { id: d.kelasId }, select: { tahunAjaranId: true } });
@@ -124,8 +141,10 @@ const resources = {
   guru: { model: 'guru', spec: { nip: 's', nama: 's', email: 's?', aktif: 'b?' }, search: ['nip', 'nama', 'email'],
     extra: (d, tx) => akun(tx, d.nip, d.nama, 'GURU'), afterDelete: hapusAkun,
     afterUpdate: (b, r, tx) => sinkronAkun(b, r, tx, { kunci: 'nip', pindah: false }) },
-  kelas: { model: 'kelas', spec: { nama: 's', tingkat: 'e:X|XI|XII', jurusan: 's?', waliGuruId: 'i?', tahunAjaranId: 'i' }, search: ['nama'], include: { waliGuru: true, tahunAjaran: true },
-    afterUpdate: (b, r, tx) => b.waliGuruId !== r.waliGuruId && cabutTokenGuru(tx, [b.waliGuruId, r.waliGuruId].filter(Boolean)) },
+  kelas: { model: 'kelas', spec: { nama: 's', tingkat: 'e:X|XI|XII', jurusan: 's?', waliGuruId: 'i?', tahunAjaranId: 'i' }, search: ['nama'],
+    include: { waliGuru: true, tahunAjaran: true, _count: { select: { siswa: { where: { aktif: true } }, jadwal: true } } },
+    extra: (d, tx) => kelasValid(d, tx),
+    afterUpdate: async (b, r, tx) => { await kelasValid(r, tx, r.id); if (b.waliGuruId !== r.waliGuruId) await cabutTokenGuru(tx, [b.waliGuruId, r.waliGuruId].filter(Boolean)); } },
   mapel: { model: 'mataPelajaran', spec: { kode: 's', nama: 's', jamPerMinggu: 'i', kelompok: 'e:UMUM|KEJURUAN?' }, search: ['kode', 'nama'] },
   jadwal: { model: 'jadwal', spec: { kelasId: 'i', mapelId: 'i', guruId: 'i', hari: HARI, jamMulai: 't', jamSelesai: 't', ruang: 's?' }, include: { kelas: { include: { tahunAjaran: true } }, mapel: true, guru: true },
     check: d => d.jamMulai && d.jamSelesai && d.jamSelesai <= d.jamMulai && 'jamSelesai harus setelah jamMulai',
@@ -135,6 +154,14 @@ const resources = {
     extra: (d, tx) => periodeValid(d, tx), afterUpdate: (b, r, tx) => periodeValid(r, tx, r.id) },
   'hari-libur': { model: 'hariLibur', spec: { tanggal: 'd', keterangan: 's', jenis: 'e:NASIONAL|CUTI_BERSAMA|SEKOLAH?' }, search: ['keterangan'], orderBy: { tanggal: 'asc' } },
 };
+/** Kelas yang masih punya siswa atau jadwal tidak boleh dihapus (tanpa ini, siswa diam-diam kehilangan kelasnya). Didaftarkan sebelum CRUD. */
+master.delete('/kelas/:id', auth, roles('ADMIN'), wrap(async (req, res, next) => {
+  const id = Number(req.params.id); if (!Number.isInteger(id)) return next();
+  const [siswa, jadwal] = await Promise.all([prisma.siswa.count({ where: { kelasId: id } }), prisma.jadwal.count({ where: { kelasId: id } })]);
+  if (siswa || jadwal) throw new HttpError(409, `Kelas masih memiliki ${siswa} siswa (termasuk yang nonaktif) dan ${jadwal} jadwal. Pindahkan siswa dan hapus jadwalnya terlebih dahulu`);
+  next();
+}));
+
 for (const [path, cfg] of Object.entries(resources)) master.use('/' + path, crud(cfg));
 
 // Pengaturan kehadiran: satu baris tunggal (id = 1)
