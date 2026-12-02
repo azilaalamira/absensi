@@ -1,4 +1,4 @@
-/* Dashboard monitoring kehadiran (admin, wali kelas, kepala sekolah). Wadah: <div id="dash">.
+/* Dashboard monitoring kehadiran (admin, guru, kepala sekolah). Wadah: <div id="dash">.
    Dimuat setelah api.js, ui.js, absensi.js, layout.js, koreksi.js, (pengajuan.js untuk admin dan guru) dan Chart.js. Gaya: dashboard.css.
    Data dari /dashboard/* dan /sesi/:id. Angka tren dan perbandingan hanya dari sesi yang sudah ditutup; angka "hari ini" ikut sesi yang sedang berjalan. */
 const WARNA_STATUS = { hadir: '#16A34A', terlambat: '#F97316', izin: '#2563EB', sakit: '#9333EA', alpa: '#DC2626' };
@@ -23,7 +23,7 @@ function mulaiDashboard({ rekapUrl, pengajuanUrl }) {
   const urlSesi = user.role === 'ADMIN' ? 'qr.html' : user.role === 'GURU' ? 'sesi.html' : '';
   const $ = s => root.querySelector(s), grafik = {};
   const bulanIni = new Date().toLocaleDateString('sv-SE').slice(0, 7);
-  let semuaPerhatian = false, semuaBanding = false, zona = '', kelasId = '', per = 'hari', hariPerhatian = 30, bulan = bulanIni, tandaHari = '', pengRows = [];
+  let semuaPerhatian = false, semuaBanding = false, zona = '', kelasId = '', waliIds = new Set(), per = 'hari', hariPerhatian = 30, bulan = bulanIni, tandaHari = '', pengRows = [];
 
   document.head.insertAdjacentHTML('beforeend', '<style>.dk-sc{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:18px;padding:16px 18px;border:1px solid #e2e8f0;border-bottom:4px solid var(--w);box-shadow:0 2px 12px -4px rgba(15,23,42,.1);min-width:0}.dk-sc .lb{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#475569}.dk-sc .n{font-size:30px;font-weight:800;line-height:1.15;color:#0f172a}.dk-sc .n.t-hijau{color:#15803d}.dk-sc .n.t-merah{color:#b91c1c}.dk-sc .sb{font-size:13px;color:#64748b;margin-top:2px}.dk-sc .ik{flex:none;width:48px;height:48px;border-radius:14px;background:var(--w);color:#fff;display:grid;place-items:center}.dk-sc .ik .ms{font-size:26px}.dk-ring{display:grid;gap:12px}.dk-ring .big{font-size:34px;font-weight:800;line-height:1}.dk-box{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:20px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1);min-width:0;display:flex;flex-direction:column}.dk-box>.dk-isi{flex:1;min-width:0}.dk-box .dk-jd{font-size:16px;font-weight:800;color:#1f2937;display:flex;align-items:center;gap:8px}.dk-box .dk-jd .ms{font-size:20px;color:#15803d}.dk-box .dk-jd .ms.m{color:#DC2626}.dk-box .d-kartu{background:#f8fafc;box-shadow:none}.dk-lib{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:14px 18px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1)}.dk-lib .ic{width:44px;height:44px;border-radius:13px;background:#F0FDF4;color:#15803D;display:grid;place-items:center;flex:none}.dk-lib .ic .ms{font-size:24px}</style>');
   const kotakTren = `<div class="dk-box"><div class="d-hd mb-3"><h2 class="dk-jd"><span class="ms">monitoring</span>Tren kehadiran</h2><div id="pp2" class="d-pills"><button type="button" class="d-pill on" data-p="hari">Harian</button><button type="button" class="d-pill" data-p="minggu">Mingguan</button><button type="button" class="d-pill" data-p="bulan">Bulanan</button></div></div>
@@ -104,6 +104,11 @@ function mulaiDashboard({ rekapUrl, pengajuanUrl }) {
   /* ---------- Validasi pengajuan izin/sakit (admin dan wali kelas) ---------- */
   async function muatPengajuan(diam) {
     if (!pengajuanUrl) return;
+    if (adalahGuru && kelasId && !waliIds.has(+kelasId)) {
+      pengRows = []; $('#pv').dataset.t = ''; $('#pn').classList.add('hidden');
+      $('#pv').innerHTML = '<div class="d-kosong" style="grid-column:1/-1">Validasi pengajuan tersedia untuk kelas perwalian.</div>';
+      return;
+    }
     try {
       const r = await api('/pengajuan?status=MENUNGGU&limit=3' + (kelasId ? '&kelasId=' + kelasId : '')), t = JSON.stringify(r);
       if (diam && t === $('#pv').dataset.t) return;
@@ -246,17 +251,18 @@ function mulaiDashboard({ rekapUrl, pengajuanUrl }) {
 
   (async () => {
     try { zona = (await api('/pengaturan')).zonaWaktu || ''; } catch (e) { /* jam memakai zona perangkat */ }
-    $('#kp').innerHTML = pill('', adalahGuru ? 'Semua kelas perwalian' : 'Semua kelas', true);
+    $('#kp').innerHTML = pill('', adalahGuru ? 'Semua kelas saya' : 'Semua kelas', true);
     try {
-      const k = await api('/rekap/kelas-saya'), daftar = adalahGuru ? k.data.filter(x => x.wali) : k.data;
+      const k = await api('/rekap/kelas-saya'), daftar = k.data;
+      waliIds = new Set(k.data.filter(x => x.wali).map(x => x.id));
       if (adalahGuru && !daftar.length) {
         $('#isi').classList.add('hidden'); $('#kp').classList.add('hidden'); $('#mu').classList.add('hidden');
-        $('#kosong').classList.remove('hidden'); $('#kosong').textContent = 'Dashboard ini menampilkan kelas yang Anda walikan. Anda belum menjadi wali kelas, jadi belum ada yang ditampilkan.';
+        $('#kosong').classList.remove('hidden'); $('#kosong').textContent = 'Belum ada kelas perwalian atau jadwal mengajar yang terhubung ke akun Anda.';
         return;
       }
       if (daftar.length > BATAS_PILL) {
         $('#kp').classList.remove('d-pills');
-        $('#kp').innerHTML = `<select id="ks" class="inp" style="max-width:280px" aria-label="Kelas"><option value="">${adalahGuru ? 'Semua kelas perwalian' : 'Semua kelas'}</option>${daftar.map(x => `<option value="${x.id}">${esc(x.nama)}</option>`).join('')}</select>`;
+        $('#kp').innerHTML = `<select id="ks" class="inp" style="max-width:280px" aria-label="Kelas"><option value="">${adalahGuru ? 'Semua kelas saya' : 'Semua kelas'}</option>${daftar.map(x => `<option value="${x.id}">${esc(x.nama)}</option>`).join('')}</select>`;
         $('#kp').onchange = e => { if (e.target.id !== 'ks') return; kelasId = e.target.value; tandaHari = ''; muatSemua(); };
       } else if (daftar.length > 1 || !adalahGuru) $('#kp').insertAdjacentHTML('beforeend', daftar.map(x => pill(x.id, x.nama)).join(''));
       else $('#kp').classList.add('hidden');

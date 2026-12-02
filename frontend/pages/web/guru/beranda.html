@@ -165,14 +165,14 @@
             <div class="aksi-grid">
               <a class="aksi-mn p" href="sesi.html"><div class="chip"><span class="ms">qr_code_2</span></div><div><b>Buka Sesi Absensi</b><small>Tampilkan QR untuk kelas</small></div></a>
               <a class="aksi-mn" href="pengajuan.html"><div class="chip c-biru"><span class="ms">medical_services</span></div><div><b>Izin &amp; Sakit</b><small id="mp">Pengajuan siswa kelas perwalian</small></div></a>
-              <a class="aksi-mn" href="dashboard-kelas.html"><div class="chip c-hijau"><span class="ms">dashboard</span></div><div><b>Dashboard Kelas</b><small>Kehadiran kelas perwalian</small></div></a>
+              <a class="aksi-mn" href="dashboard-kelas.html"><div class="chip c-hijau"><span class="ms">dashboard</span></div><div><b>Dashboard Kelas</b><small>Kehadiran kelas yang saya walikan dan ajar</small></div></a>
               <a class="aksi-mn" href="rekap-kelas.html"><div class="chip c-ungu"><span class="ms">table_chart</span></div><div><b>Rekap &amp; Ekspor</b><small>Unduh rekap ke Excel</small></div></a>
             </div>
           </div>
         </div>
 
         <div id="kn" class="beranda-right">
-          <!-- Kehadiran kelas perwalian hari ini -->
+          <!-- Kehadiran kelas perwalian dan kelas ajar hari ini -->
           <div id="pie" class="pie-box" style="display:none"></div>
           <!-- Siswa perlu perhatian -->
           <div id="pr" class="side-box" style="display:none"></div>
@@ -345,20 +345,20 @@
             api("/dashboard/hari-ini").catch(() => null),
             api("/dashboard/perlu-perhatian?hari=30&limit=3").catch(() => null),
           ]);
-          const wali = kls.data.filter((k) => k.wali);
-          if (wali.length && hr && hr.ringkasan) {
+          const kelasGuru = kls.data;
+          if (kelasGuru.length && hr && hr.ringkasan) {
             const r = hr.ringkasan, seg = [["Hadir", r.hadir, "#16a34a"], ["Terlambat", r.terlambat, "#f97316"], ["Izin", r.izin, "#3b82f6"], ["Sakit", r.sakit, "#8b5cf6"], ["Alpa", r.alpa, "#ef4444"]];
             const tot = seg.reduce((a, x) => a + x[1], 0);
             let acc = 0;
             const grad = tot ? seg.map((x) => { const a = (acc / tot) * 100; acc += x[1]; return `${x[2]} ${a}% ${(acc / tot) * 100}%`; }).join(",") : "#e2e8f0 0 100%";
             $("pie").style.display = "";
-            $("pie").innerHTML = `<h3>Kelas ${wali.map((k) => esc(k.nama)).join(", ")} hari ini</h3>
+            $("pie").innerHTML = `<h3>Kelas ${kelasGuru.map((k) => esc(k.nama)).join(", ")} hari ini</h3>
               <div class="donut" style="background:conic-gradient(${grad})"><div class="pie-center"><span class="pie-pct">${r.persen === null || r.persen === undefined ? "-" : r.persen + "%"}</span><span class="pie-lbl">Hadir</span></div></div>
               <div class="pie-legend">${seg.map((x) => `<div class="pie-legend-item"><span class="pie-legend-label"><span class="pie-dot" style="background:${x[2]}"></span>${x[0]}</span><span class="pie-legend-val">${x[1]}</span></div>`).join("")}</div>
-              <p class="pie-ket">${tot ? "Dihitung dari sesi hari ini." : "Belum ada presensi hari ini."} <a href="dashboard-kelas.html" style="color:#15803d;font-weight:700;text-decoration:none">Buka dashboard</a></p>`;
+              <p class="pie-ket">Kelas perwalian mencakup semua mapel; kelas ajar hanya sesi mapel Anda. ${tot ? "Dihitung dari sesi hari ini." : "Belum ada presensi hari ini."} <a href="dashboard-kelas.html" style="color:#15803d;font-weight:700;text-decoration:none">Buka dashboard</a></p>`;
           }
           const sw = pp && pp.siswa ? pp.siswa : [];
-          if (wali.length || sw.length) {
+          if (kelasGuru.length || sw.length) {
             $("pr").style.display = "";
             $("pr").innerHTML = `<div class="side-box-header"><h3>Siswa Perlu Perhatian</h3><a href="dashboard-kelas.html">Lihat semua</a></div>
               <div class="grid gap-2">${sw.length
@@ -381,7 +381,7 @@
                 }).join("")}</div>`;
             }
           }
-          if (!wali.length && !sw.length && $("aj").style.display === "none") $("bt").classList.add("satu"); // tanpa kolom kanan: kolom kiri melebar penuh
+          if (!kelasGuru.length && !sw.length && $("aj").style.display === "none") $("bt").classList.add("satu"); // tanpa kolom kanan: kolom kiri melebar penuh
         }
 
         await muat();

@@ -135,10 +135,12 @@ async function jadwalValid(d, tx, selfId) {
   if (Object.keys(salah).length) throw new HttpError(400, 'Jadwal bentrok', salah);
 }
 const resources = {
-  siswa: { model: 'siswa', spec: { nis: 's', nama: 's', jk: 'e:L|P', kelasId: 'i?', aktif: 'b?' }, search: ['nis', 'nama'], include: { kelas: true },
+  siswa: { model: 'siswa', spec: { nis: 's', nama: 's', jk: 'e:L|P', kelasId: 'i?', aktif: 'b?' }, search: ['nis', 'nama'],
+    include: { kelas: { include: { tahunAjaran: true } }, user: { select: { lastLoginAt: true } }, _count: { select: { kehadiran: true, pengajuan: true } } },
     extra: (d, tx) => akun(tx, d.nis, d.nama, 'SISWA'), afterDelete: hapusAkun, lingkupBaca: siswaBolehDibaca,
     afterUpdate: (b, r, tx) => sinkronAkun(b, r, tx, { kunci: 'nis', pindah: b.kelasId !== r.kelasId }) },
   guru: { model: 'guru', spec: { nip: 's', nama: 's', email: 's?', aktif: 'b?' }, search: ['nip', 'nama', 'email'],
+    include: { _count: { select: { kelasWali: true, jadwal: true } }, user: { select: { lastLoginAt: true } } },
     extra: (d, tx) => akun(tx, d.nip, d.nama, 'GURU'), afterDelete: hapusAkun,
     afterUpdate: (b, r, tx) => sinkronAkun(b, r, tx, { kunci: 'nip', pindah: false }) },
   kelas: { model: 'kelas', spec: { nama: 's', tingkat: 'e:X|XI|XII', jurusan: 's?', waliGuruId: 'i?', tahunAjaranId: 'i' }, search: ['nama'],
@@ -154,6 +156,60 @@ const resources = {
     extra: (d, tx) => periodeValid(d, tx), afterUpdate: (b, r, tx) => periodeValid(r, tx, r.id) },
   'hari-libur': { model: 'hariLibur', spec: { tanggal: 'd', keterangan: 's', jenis: 'e:NASIONAL|CUTI_BERSAMA|SEKOLAH?' }, search: ['keterangan'], orderBy: { tanggal: 'asc' } },
 };
+/** Validasi data siswa sebelum disimpan: format NIS dan NIS unik (NIS = username akun login). */
+const cekSiswa = wrap(async (req, res, next) => {
+  const b = req.body || {}, id = req.params.id ? Number(req.params.id) : null, salah = {};
+  if (b.nis !== undefined) {
+    const nis = String(b.nis ?? '').trim();
+    if (!/^[A-Za-z0-9._-]{3,30}$/.test(nis)) salah.nis = 'NIS 3-30 karakter: huruf, angka, titik, strip (tanpa spasi)';
+    else {
+      const sendiri = id ? await prisma.siswa.findUnique({ where: { id }, select: { userId: true } }) : null;
+      const [s, u] = await Promise.all([prisma.siswa.findFirst({ where: { nis, ...(id ? { id: { not: id } } : {}) } }), prisma.user.findFirst({ where: { username: nis, ...(sendiri?.userId ? { id: { not: sendiri.userId } } : {}) } })]);
+      if (s || u) salah.nis = `NIS ${nis} sudah terdaftar${s ? ` atas nama ${s.nama}` : ''}`;
+    }
+  }
+  if (b.nama !== undefined && !String(b.nama ?? '').trim()) salah.nama = 'Nama wajib diisi';
+  if (Object.keys(salah).length) throw new HttpError(400, 'Data siswa tidak valid', salah);
+  next();
+});
+master.post('/siswa', auth, roles('ADMIN'), cekSiswa);
+master.put('/siswa/:id', auth, roles('ADMIN'), cekSiswa);
+/** Siswa yang sudah punya riwayat absensi atau pengajuan tidak boleh dihapus (nonaktifkan saja agar riwayat tetap utuh). */
+master.delete('/siswa/:id', auth, roles('ADMIN'), wrap(async (req, res, next) => {
+  const id = Number(req.params.id); if (!Number.isInteger(id)) return next();
+  const [hadir, pengajuan] = await Promise.all([prisma.kehadiran.count({ where: { siswaId: id } }), prisma.pengajuan.count({ where: { siswaId: id } })]);
+  if (hadir || pengajuan) throw new HttpError(409, `Siswa memiliki ${hadir} catatan kehadiran dan ${pengajuan} pengajuan izin/sakit. Nonaktifkan siswa agar riwayatnya tetap utuh`);
+  next();
+}));
+
+/** Validasi data guru sebelum disimpan, dengan pesan yang ramah: format NIP/email dan NIP unik (NIP = username akun login). */
+const cekGuru = wrap(async (req, res, next) => {
+  const b = req.body || {}, id = req.params.id ? Number(req.params.id) : null, salah = {};
+  if (b.nip !== undefined) {
+    const nip = String(b.nip ?? '').trim();
+    if (!/^[A-Za-z0-9._-]{3,30}$/.test(nip)) salah.nip = 'NIP 3-30 karakter: huruf, angka, titik, strip (tanpa spasi)';
+    else {
+      const sendiri = id ? await prisma.guru.findUnique({ where: { id }, select: { userId: true } }) : null;
+      const [g, u] = await Promise.all([prisma.guru.findFirst({ where: { nip, ...(id ? { id: { not: id } } : {}) } }), prisma.user.findFirst({ where: { username: nip, ...(sendiri?.userId ? { id: { not: sendiri.userId } } : {}) } })]);
+      if (g || u) salah.nip = `NIP ${nip} sudah terdaftar${g ? ` atas nama ${g.nama}` : ''}`;
+    }
+  }
+  if (b.nama !== undefined && !String(b.nama ?? '').trim()) salah.nama = 'Nama wajib diisi';
+  if (b.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email).trim())) salah.email = 'Format email tidak valid';
+  if (Object.keys(salah).length) throw new HttpError(400, 'Data guru tidak valid', salah);
+  next();
+});
+master.post('/guru', auth, roles('ADMIN'), cekGuru);
+master.put('/guru/:id', auth, roles('ADMIN'), cekGuru);
+
+/** Guru yang masih menjadi wali kelas atau punya jadwal mengajar tidak boleh dihapus (wali kelas akan kosong diam-diam). Didaftarkan sebelum CRUD. */
+master.delete('/guru/:id', auth, roles('ADMIN'), wrap(async (req, res, next) => {
+  const id = Number(req.params.id); if (!Number.isInteger(id)) return next();
+  const [wali, jadwal] = await Promise.all([prisma.kelas.count({ where: { waliGuruId: id } }), prisma.jadwal.count({ where: { guruId: id } })]);
+  if (wali || jadwal) throw new HttpError(409, `Guru masih menjadi wali ${wali} kelas dan mengajar ${jadwal} jadwal. Ganti penugasannya terlebih dahulu, atau nonaktifkan guru ini`);
+  next();
+}));
+
 /** Kelas yang masih punya siswa atau jadwal tidak boleh dihapus (tanpa ini, siswa diam-diam kehilangan kelasnya). Didaftarkan sebelum CRUD. */
 master.delete('/kelas/:id', auth, roles('ADMIN'), wrap(async (req, res, next) => {
   const id = Number(req.params.id); if (!Number.isInteger(id)) return next();

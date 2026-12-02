@@ -1,127 +1,238 @@
 <!doctype html>
 <html lang="id">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Data Guru - SIHADIR</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../assets/css/app.css" />
-  <style>
-    .gr-wrap{max-width:1320px;margin:0 auto}
-    .gr-overview{position:relative;overflow:hidden;margin-bottom:24px;padding:22px;border:1px solid #dceee4;border-radius:22px;background:linear-gradient(125deg,#fff 0%,#f0fdf4 58%,#eff6ff 100%);box-shadow:0 14px 35px -28px rgba(15,91,59,.5)}
-    .gr-overview:after{content:"";position:absolute;width:220px;height:220px;right:-85px;top:-130px;border-radius:50%;background:rgba(34,197,94,.08);pointer-events:none}
-    .gr-overview>*{position:relative;z-index:1}
-    .gr-kicker{display:flex;align-items:center;gap:7px;color:#15803d;font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
-    .gr-title{margin-top:7px;color:#123c2b;font-size:24px;font-weight:800;letter-spacing:-.035em}
-    .gr-copy{margin-top:4px;color:#64748b;font-size:12px}
-    .gr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:17px}
-    .gr-stat{display:flex;align-items:center;gap:11px;padding:12px 14px;border:1px solid rgba(226,232,240,.9);border-radius:15px;background:rgba(255,255,255,.84)}
-    .gr-stat-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:#dcfce7;color:#15803d}
-    .gr-stat-icon.blue{background:#dbeafe;color:#2563eb}.gr-stat-icon.amber{background:#fef3c7;color:#b45309}.gr-stat-icon.violet{background:#ede9fe;color:#7c3aed}
-    .gr-stat strong{display:block;color:#0f172a;font-size:22px;font-weight:800;line-height:1}
-    .gr-stat small{display:block;margin-top:4px;color:#64748b;font-size:10px;font-weight:600}
-    .gr-list{overflow:hidden;border:1px solid #dceee4;border-radius:20px;background:#fff;box-shadow:0 12px 30px -26px rgba(15,91,59,.55)}
-    .gr-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 19px;border-bottom:1px solid #e3efe7;background:linear-gradient(110deg,#fff,#f0fdf4)}
-    .gr-head-title{display:flex;align-items:center;gap:12px}
-    .gr-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#dcfce7;color:#15803d}
-    .gr-head h2{color:#123c2b;font-size:17px;font-weight:800}
-    .gr-head p{margin-top:3px;color:#64748b;font-size:12px}
-    .gr-tag{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #dceee4;border-radius:999px;background:#fff;color:#15803d;font-size:11px;font-weight:800}
-    #crud{padding:14px 18px 5px}
-    #crud>div:first-child{align-items:center;margin-bottom:12px;padding:0 0 13px;border:0;border-radius:0;background:transparent;box-shadow:none}
-    #crud>div:first-child>div:first-child{gap:9px}
-    #crud #q{max-width:340px!important;min-height:42px;border-color:#dbe3e8;border-radius:12px;background:#fbfdfc}
-    #crud #q:focus{background:#fff}
-    #crud .btn-p{min-height:42px;padding:9px 15px;border-radius:12px;box-shadow:0 6px 14px -10px rgba(21,128,61,.85)}
-    #crud>.card{overflow-x:auto;border:0;border-radius:0;box-shadow:none}
-    #crud table.tbl{font-size:13px}
-    #crud .tbl th{padding:13px 14px;background:#effaf3;color:#166534;font-size:11px;letter-spacing:.02em}
-    #crud .tbl td{height:55px;padding:9px 14px;border-top-color:#eef2f5}
-    #crud .tbl tbody tr:nth-child(even) td{background:#fbfdfc}
-    #crud .tbl tbody tr:hover td{background:#f0fdf4}
-    #crud .tbl td .btn{width:36px;height:36px;padding:0;justify-content:center;border-radius:11px}
-    #crud #pg{padding:12px 2px;color:#64748b}
-    @media(max-width:850px){.gr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:640px){.gr-overview{padding:17px;border-radius:20px}.gr-title{font-size:22px}.gr-stats{gap:7px}.gr-stat{gap:8px;padding:9px}.gr-stat-icon{width:32px;height:32px;border-radius:10px}.gr-stat strong{font-size:19px}.gr-stat small{font-size:9px}.gr-list{border-radius:17px}.gr-head{padding:13px}.gr-tag{display:none}#crud{padding:11px 12px 5px}#crud>div:first-child>div:first-child{width:100%}#crud #q{max-width:none!important}#crud>div:first-child>div:last-child{width:100%}#crud>div:first-child>div:last-child .btn-p{width:100%;justify-content:center}}
-  </style>
-</head>
-<body>
-  <div id="page" data-title="Data Guru" data-desc="Kelola data guru dan akun login guru. Username guru adalah NIP-nya.">
-    <div class="gr-wrap">
-      <section class="gr-overview" aria-label="Ringkasan data guru">
-        <div class="gr-kicker"><span class="ms">badge</span> Direktori tenaga pendidik</div>
-        <h2 class="gr-title">Data guru dan aktivitas mengajar.</h2>
-        <p class="gr-copy">Pantau status akun, kelas perwalian, dan keterlibatan guru pada jadwal sekolah.</p>
-        <div class="gr-stats">
-          <div class="gr-stat"><span class="gr-stat-icon"><span class="ms">groups</span></span><div><strong id="gr-total">—</strong><small>Total guru</small></div></div>
-          <div class="gr-stat"><span class="gr-stat-icon blue"><span class="ms">verified_user</span></span><div><strong id="gr-aktif">—</strong><small>Akun aktif</small></div></div>
-          <div class="gr-stat"><span class="gr-stat-icon amber"><span class="ms">supervisor_account</span></span><div><strong id="gr-wali">—</strong><small>Kelas dengan wali</small></div></div>
-          <div class="gr-stat"><span class="gr-stat-icon violet"><span class="ms">event_available</span></span><div><strong id="gr-jadwal">—</strong><small>Guru punya jadwal</small></div></div>
-        </div>
-      </section>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Data Guru - SIHADIR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/app.css" />
+    <style>
 
-      <section class="gr-list" aria-labelledby="gr-list-title">
-        <header class="gr-head">
-          <div class="gr-head-title"><span class="gr-icon ms">supervisor_account</span><div><h2 id="gr-list-title">Kelola data guru</h2><p>Cari berdasarkan NIP, nama, atau email. Reset kata sandi tersedia di tiap baris.</p></div></div>
-          <span class="gr-tag"><span class="ms" style="font-size:16px">manage_accounts</span>Akun guru</span>
-        </header>
-        <div id="crud"></div>
-      </section>
+      .kl-wrap{max-width:1320px;margin:0 auto}
+      .kl-sc-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+      @media(max-width:1100px){.kl-sc-g{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.kl-sc-g{grid-template-columns:minmax(0,1fr)}}
+      .kl-sc{background:#fff;border-radius:18px;padding:14px 16px 12px;box-shadow:0 4px 18px -8px rgba(15,23,42,.18);border:0;border-bottom:4px solid var(--w);display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;font-family:inherit;text-align:left;width:100%}
+      button.kl-sc{cursor:pointer}button.kl-sc.on{outline:2px solid var(--w);outline-offset:-2px}
+      .kl-sc .lb{font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748b;text-transform:uppercase}.kl-sc .n{font-size:28px;font-weight:800;line-height:1.1;margin-top:4px;color:#0f172a}.kl-sc .sb{font-size:12px;color:#64748b;margin-top:3px}
+      .kl-sc .ik{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--w);flex:none;overflow:hidden}.kl-sc .ik .ms{font-size:24px}
+      .ch-o{background:#ffedd5;color:#9a3412}.ch-r{background:#fee2e2;color:#991b1b}
+      .kl-manage-card{overflow:hidden;border:1px solid #dceee4;border-radius:20px;background:#fff;box-shadow:0 2px 12px -4px rgba(15,23,42,.1)}
+      .kl-tb th[data-s]{cursor:pointer;user-select:none}.kl-tb th[data-s]:hover{color:#14532d}.kl-tb th .ar{font-size:15px;vertical-align:-3px;margin-left:2px;opacity:.35}.kl-tb th.on .ar{opacity:1}
+      .kl-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 18px 6px}
+      .kl-cari{position:relative;flex:1;min-width:190px;max-width:300px}.kl-cari .ms{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:20px;pointer-events:none}.kl-cari .inp{padding-left:40px;height:42px;width:100%}
+      .kl-tools .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.kl-tools .sp .btn{height:42px}
+      .kl-f{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:6px 18px 12px}
+      .kl-seg{display:inline-flex;background:#f1f5f9;border-radius:12px;padding:4px;gap:2px;flex-wrap:wrap}
+      .kl-seg button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:#64748b;padding:7px 13px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+      .kl-seg button .c{font-size:11px;background:#e2e8f0;color:#475569;border-radius:999px;padding:1px 8px}
+      .kl-seg button.on{background:#fff;color:#15803D;box-shadow:0 1px 4px rgba(15,23,42,.12)}.kl-seg button.on .c{background:#DCFCE7;color:#15803D}
+      .kl-rs{border:0;background:transparent;color:#15803D;font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.kl-rs.hidden{display:none}.kl-rs .ms{font-size:18px}
+      .kl-x{overflow-x:auto}.kl-tb{width:100%;border-collapse:collapse;font-size:13px}
+      .kl-tb th{padding:13px 15px;background:#effaf3;color:#166534;font-size:11px;letter-spacing:.025em;text-align:left;text-transform:uppercase}
+      .kl-tb td{height:56px;padding:9px 15px;border-top:1px solid #eef2f5;vertical-align:middle;white-space:nowrap}
+      .kl-tb tbody tr:nth-child(even) td{background:#fbfdfc}.kl-tb tbody tr:hover td{background:#f0fdf4}
+      .kl-tb .kd{font-weight:700;color:#334155}
+      .ch{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+      .ch-u{background:#DBEAFE;color:#1D4ED8}.ch-k{background:#EDE9FE;color:#6D28D9}.ch-y{background:#FEF3C7;color:#B45309}.ch-g{background:#DCFCE7;color:#15803D}
+      .kl-act{display:flex;gap:6px}.kl-act .btn{width:36px;height:36px;padding:0;justify-content:center;border-radius:11px;text-decoration:none}.kl-act .btn .ms{font-size:19px}
+      .kl-act .btn:hover{background:#F0FDF4;border-color:#86EFAC;color:#15803D}.kl-act .btn.d{color:#dc2626}.kl-act .btn.d:hover{background:#FEF2F2;border-color:#FCA5A5;color:#DC2626}
+      .kl-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #eef2f5;font-size:13px;color:#64748b}
+      .kl-ko{padding:38px 16px;text-align:center;color:#94a3b8;font-size:14px}
+      .btn-x{background:#DC2626;color:#fff;border-color:#DC2626}.btn-x:hover{background:#B91C1C}
+      .kl-fm label.f{display:grid;gap:4px;font-size:13px;font-weight:700;color:#334155}.kl-fm label.f small{font-weight:400;color:#94a3b8}
+      .ch-o{background:#ffedd5;color:#9a3412}.kl-act .btn.w{width:auto;padding:0 12px;gap:5px;font-size:12px;font-weight:700}.kl-act .btn.w .ms{font-size:18px}
+      .kl-tb td.nm{font-weight:700;color:#334155}.kl-tb td.jr{max-width:280px;overflow:hidden;text-overflow:ellipsis}
+      .kl-fl{display:flex;align-items:center;gap:8px;font-size:12px;color:#64748b}.kl-fl select{height:38px;padding:0 10px;min-width:0;width:auto;max-width:260px}
+      .kl-fm option:disabled{color:#94a3b8}
+    
+      .kl-sw{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#334155}.kl-lk{color:#15803d;font-weight:700;text-decoration:none}.kl-lk:hover{text-decoration:underline}.ch-g{background:#dcfce7;color:#166534}.ch-s{background:#f1f5f9;color:#475569}
+    </style>
+  </head>
+  <body>
+    <div id="page" data-title="Data Guru" data-desc="Kelola data guru dan akun login guru. Username guru adalah NIP-nya.">
+      <div class="kl-wrap">
+        <div class="kl-sc-g" id="kl-sc"></div>
+        <section class="kl-manage-card" aria-label="Daftar guru">
+          <div class="kl-tools">
+            <div class="kl-cari"><span class="ms">search</span><input id="kq" class="inp" placeholder="Cari NIP, nama, atau email..." /></div>
+            <div class="sp"><button class="btn" id="ki"><span class="ms">upload_file</span>Impor Excel</button><button class="btn btn-p" id="ka"><span class="ms">add</span>Tambah Guru</button></div>
+          </div>
+          <div class="kl-f"><label class="kl-fl">Status<select id="fs" class="inp"><option value="">Semua</option><option value="AKTIF">Aktif</option><option value="NONAKTIF">Nonaktif</option></select></label>
+            <label class="kl-fl">Wali kelas<select id="fw" class="inp"><option value="">Semua</option><option value="YA">Wali kelas</option><option value="BUKAN">Bukan wali</option></select></label>
+            <label class="kl-fl">Jadwal<select id="fj" class="inp"><option value="">Semua</option><option value="ADA">Mengajar</option><option value="TANPA">Belum ada jadwal</option></select></label>
+            <button class="kl-rs hidden" id="kr"><span class="ms">restart_alt</span>Reset filter</button></div>
+          <div class="kl-x"><table class="kl-tb"><thead id="kh"></thead><tbody id="kt"></tbody></table></div>
+          <div class="kl-ft" id="kpg"></div>
+        </section>
+      </div>
     </div>
-  </div>
-  <script src="../assets/js/api.js"></script>
-  <script src="../assets/js/ui.js"></script>
-  <script src="../assets/js/layout.js"></script>
-  <script src="../assets/js/crud.js"></script>
-  <script>
-    createCrud({
-      path: "guru",
-      title: "Guru",
-      columns: [
-        { key: "nip", label: "NIP" },
-        { key: "nama", label: "Nama" },
-        { key: "email", label: "Email" },
-        { label: "Kelas Wali", get: r => r._count?.kelasWali ?? 0 },
-        { label: "Jadwal", get: r => r._count?.jadwal ?? 0 },
-        { key: "aktif", label: "Status", bool: 1 },
-      ],
-      fields: [
-        { key: "nip", label: "NIP" },
-        { key: "nama", label: "Nama" },
-        { key: "email", label: "Email", type: "email", optional: 1 },
-        { key: "aktif", label: "Status", bool: 1, options: AKTIF },
-      ],
-      actions: [{
-        icon: "key",
-        title: "Reset password",
-        when: r => !!r.userId,
-        run: async r => { await resetAkun(r.userId, r.nama, r.nip); },
-      }],
-      deleteMsg: r => {
-        const kelas = r._count?.kelasWali || 0, jadwal = r._count?.jadwal || 0;
-        return kelas || jadwal
-          ? "Guru " + r.nama + " masih menjadi wali " + kelas + " kelas dan mengajar " + jadwal + " jadwal. Ubah penugasan terlebih dahulu jika ingin menghapusnya."
-          : "Hapus data guru " + r.nama + "?";
-      },
-    });
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/ui.js"></script>
+    <script src="../assets/js/layout.js"></script>
+    <script>
+      const $ = id => document.getElementById(id), PER = 12;
+      let G = [], KW = new Map(), f = { q: "", sa: "", wl: "", jd: "" }, page = 1, sort = { k: "", d: 1 };
+      const pesan = e => e.details ? Object.values(e.details).join(". ") : errText(e);
+      async function semua(path) { const out = []; let p = 1, tp = 1; do { const r = await api(`/${path}?page=${p}&limit=100`); out.push(...r.data); tp = r.meta.totalPages; p++; } while (p <= tp); return out; }
+      async function muat() {
+        const [g, k] = await Promise.all([semua("guru"), semua("kelas")]); G = g; KW = new Map();
+        k.filter(x => x.waliGuruId && x.tahunAjaran?.aktif).forEach(x => KW.set(x.waliGuruId, [...(KW.get(x.waliGuruId) || []), x.nama]));
+      }
+      const nJ = g => g._count?.jadwal || 0, nW = g => KW.get(g.id)?.length || 0, nWsemua = g => g._count?.kelasWali || 0;
+      const cocok = g => (!f.sa || (f.sa === "AKTIF") === !!g.aktif) && (!f.wl || (f.wl === "YA") === (nW(g) > 0)) && (!f.jd || (f.jd === "ADA") === (nJ(g) > 0));
+      function tampil() { const c = f.q.trim().toLowerCase(); return G.filter(g => cocok(g) && (!c || [g.nip, g.nama, g.email].some(x => String(x || "").toLowerCase().includes(c)))); }
 
-    async function semuaGuru() {
-      const rows = []; let page = 1, meta;
-      do { const r = await api("/guru?page=" + page + "&limit=100"); rows.push(...r.data); meta = r.meta; page++; } while (page <= meta.totalPages);
-      return rows;
+      function kartu() {
+        const non = G.filter(g => !g.aktif).length, wali = G.filter(g => nW(g) > 0).length, kelasW = [...KW.values()].reduce((n, a) => n + a.length, 0), tanpa = G.filter(g => g.aktif && !nJ(g)).length;
+        const C = [["Total guru", G.length, "badge", "#16a34a", `${G.length - non} aktif · ${non} nonaktif`, "", null],
+          ["Wali kelas", wali, "supervisor_account", "#2563eb", `memegang ${kelasW} kelas periode aktif`, "", null],
+          ["Belum ada jadwal", tanpa, tanpa ? "event_busy" : "check_circle", tanpa ? "#d97706" : "#16a34a", tanpa ? "guru aktif, klik untuk menyaring" : "semua guru aktif mengajar", "TANPA", tanpa],
+          ["Guru nonaktif", non, non ? "person_off" : "check_circle", non ? "#64748b" : "#16a34a", non ? "klik untuk menyaring" : "semua guru aktif", "NONAKTIF", non]];
+        const on = st => st === "TANPA" ? f.jd === "TANPA" : st === "NONAKTIF" && f.sa === "NONAKTIF";
+        $("kl-sc").innerHTML = C.map(([lb, n, ik, w, sb, st, klik]) => { const t = klik ? "button" : "div"; return `<${t}${klik ? ' type="button"' : ""} class="kl-sc${st && on(st) ? " on" : ""}" style="--w:${w}"${klik ? ` data-st="${st}"` : ""}><div><div class="lb">${lb}</div><div class="n">${n}</div><div class="sb">${sb}</div></div><div class="ik"><span class="ms">${ik}</span></div></${t}>`; }).join("");
+        $("kl-sc").querySelectorAll("[data-st]").forEach(b => b.onclick = () => { if (b.dataset.st === "TANPA") f.jd = f.jd === "TANPA" ? "" : "TANPA"; else f.sa = f.sa === "NONAKTIF" ? "" : "NONAKTIF"; page = 1; gambar(); });
+      }
+
+      const KOL = [["nip", "NIP"], ["nama", "Nama"], ["email", "Email"], ["wali", "Wali kelas"], ["jadwal", "Jadwal"], ["login", "Login terakhir"], ["status", "Status"]];
+      function kepala() {
+        $("kh").innerHTML = "<tr>" + KOL.map(([k, l]) => `<th data-s="${k}" class="${sort.k === k ? "on" : ""}">${l}<span class="ms ar">${sort.k === k ? (sort.d > 0 ? "arrow_upward" : "arrow_downward") : "unfold_more"}</span></th>`).join("") + '<th style="width:1%">Aksi</th></tr>';
+        $("kh").querySelectorAll("[data-s]").forEach(t => t.onclick = () => { sort = sort.k === t.dataset.s ? { k: t.dataset.s, d: -sort.d } : { k: t.dataset.s, d: 1 }; page = 1; gambar(); });
+      }
+      const alami = (a, b) => String(a).localeCompare(String(b), "id", { numeric: true, sensitivity: "base" });
+      function urut(r) {
+        const nilai = { nip: g => g.nip, nama: g => g.nama, email: g => g.email || "", wali: nW, jadwal: nJ, login: g => g.user?.lastLoginAt ? new Date(g.user.lastLoginAt).getTime() : 0, status: g => g.aktif ? 1 : 0 }[sort.k];
+        const dasarUrut = (a, b) => alami(a.nama, b.nama);
+        if (!nilai) return [...r].sort(dasarUrut);
+        return [...r].sort((a, b) => { const x = nilai(a), y = nilai(b); return ((typeof x === "number" ? x - y : alami(x, y)) || dasarUrut(a, b)) * sort.d; });
+      }
+
+      function gambar() {
+        kartu(); kepala(); $("kr").classList.toggle("hidden", !(f.q || f.sa || f.wl || f.jd || sort.k));
+        const r = urut(tampil()), tp = Math.max(1, Math.ceil(r.length / PER)); page = Math.min(page, tp); const v = r.slice((page - 1) * PER, page * PER);
+        $("kt").innerHTML = v.length ? v.map(g => `<tr><td class="sandi">${esc(g.nip)}</td><td class="nm">${esc(g.nama)}</td><td class="jr" title="${esc(g.email || "")}">${esc(g.email || "-")}</td>
+          <td>${nW(g) ? esc(KW.get(g.id).join(", ")) : "-"}</td>
+          <td>${nJ(g) ? `<a class="kl-lk" href="jadwal.html?guru=${g.id}" title="Lihat jadwal mengajar ${esc(g.nama)}">${nJ(g)} sesi</a>` : '<span class="ch ch-o">Belum ada</span>'}</td>
+          <td>${esc(loginTerakhir(g.user?.lastLoginAt))}</td><td>${g.aktif ? '<span class="ch ch-g">Aktif</span>' : '<span class="ch ch-s">Nonaktif</span>'}</td>
+          <td><div class="kl-act"><button class="btn w" data-r="${g.id}" title="Reset password (buat password awal baru)" aria-label="Reset password ${esc(g.nama)}"><span class="ms">key</span>Reset</button><button class="btn" data-e="${g.id}" title="Ubah data guru" aria-label="Ubah ${esc(g.nama)}"><span class="ms">edit</span></button><button class="btn d" data-d="${g.id}" title="Hapus guru" aria-label="Hapus ${esc(g.nama)}"><span class="ms">delete</span></button></div></td></tr>`).join("")
+          : `<tr><td colspan="8"><div class="kl-ko">${G.length ? "Tidak ada guru yang cocok dengan filter." : "Belum ada guru. Klik Tambah Guru atau Impor Excel."}</div></td></tr>`;
+        $("kt").querySelectorAll("[data-e]").forEach(b => b.onclick = () => form(G.find(x => x.id === +b.dataset.e)));
+        $("kt").querySelectorAll("[data-d]").forEach(b => b.onclick = () => hapus(+b.dataset.d));
+        $("kt").querySelectorAll("[data-r]").forEach(b => b.onclick = () => resetGuru(G.find(x => x.id === +b.dataset.r)));
+        $("kpg").innerHTML = `<span>${r.length ? `Menampilkan ${(page - 1) * PER + 1}–${(page - 1) * PER + v.length} dari ${r.length}` : "0 data"}</span>${tp > 1 ? `<span class="flex items-center gap-2"><button class="btn" id="kpv" ${page <= 1 ? "disabled" : ""}>Sebelumnya</button><span>${page} / ${tp}</span><button class="btn" id="knx" ${page >= tp ? "disabled" : ""}>Berikutnya</button></span>` : ""}`;
+        if (tp > 1) { $("kpv").onclick = () => { page--; gambar(); }; $("knx").onclick = () => { page++; gambar(); }; }
+      }
+      let timer; $("kq").oninput = e => { clearTimeout(timer); timer = setTimeout(() => { f.q = e.target.value; page = 1; gambar(); }, 200); };
+      $("fs").onchange = e => { f.sa = e.target.value; page = 1; gambar(); }; $("fw").onchange = e => { f.wl = e.target.value; page = 1; gambar(); }; $("fj").onchange = e => { f.jd = e.target.value; page = 1; gambar(); };
+      const sinkron = () => { $("fs").value = f.sa; $("fw").value = f.wl; $("fj").value = f.jd; };
+      const gambarAwal = gambar; gambar = () => { sinkron(); gambarAwal(); };
+      $("kr").onclick = () => { f = { q: "", sa: "", wl: "", jd: "" }; sort = { k: "", d: 1 }; $("kq").value = ""; page = 1; gambar(); };
+      $("ka").onclick = () => form(null); $("ki").onclick = () => imporGuru(segarkan);
+
+      function yakin({ judul, isi, ya, bahaya, tanpaBatal, batal = "Batal" }) {
+        return new Promise(res => { let v = false;
+          const d = dialogBaru(`<div class="p-6 grid gap-4"><h2 class="text-lg font-extrabold">${esc(judul)}</h2><div class="text-sm text-gray-600 grid gap-2">${isi}</div>
+            <div class="flex justify-end gap-2">${tanpaBatal ? "" : `<button type="button" class="btn" data-b>${esc(batal)}</button>`}<button type="button" class="btn ${bahaya ? "btn-x" : "btn-p"}" data-y>${esc(ya)}</button></div></div>`, 460);
+          const b = d.querySelector("[data-b]"); if (b) b.onclick = () => d.close();
+          d.querySelector("[data-y]").onclick = () => { v = true; d.close(); }; d.addEventListener("close", () => res(v)); });
+      }
+      function form(r) {
+        const d = dialogBaru(`<form class="p-6 grid gap-4 kl-fm"><h2 class="text-lg font-extrabold">${r ? "Ubah" : "Tambah"} Guru</h2>
+          <label class="f">NIP<input name="nip" class="inp" required maxlength="30" value="${esc(r?.nip || "")}" /><small>${r ? "NIP juga menjadi username login. Mengubahnya mengubah username guru." : "NIP menjadi username login. 3-30 karakter: huruf, angka, titik, strip (tanpa spasi)."}</small></label>
+          <label class="f">Nama<input name="nama" class="inp" required maxlength="100" value="${esc(r?.nama || "")}" /></label>
+          <label class="f">Email <small>(boleh kosong)</small><input name="email" type="email" class="inp" maxlength="100" value="${esc(r?.email || "")}" /></label>
+          <label class="f">Status<select name="aktif" class="inp"><option value="1"${!r || r.aktif ? " selected" : ""}>Aktif</option><option value="0"${r && !r.aktif ? " selected" : ""}>Nonaktif</option></select></label>
+          <p class="text-sm text-red-600 hidden" data-er></p>
+          <div class="flex justify-end gap-2"><button type="button" class="btn" data-b>Batal</button><button class="btn btn-p">Simpan</button></div></form>`, 460);
+        const fm = d.querySelector("form"), er = d.querySelector("[data-er]"); d.querySelector("[data-b]").onclick = () => d.close();
+        fm.onsubmit = async e => {
+          e.preventDefault(); er.classList.add("hidden");
+          const v = { nip: fm.nip.value.trim(), nama: fm.nama.value.replace(/\s+/g, " ").trim(), email: fm.email.value.trim() || null, aktif: fm.aktif.value === "1" }, salah = m => { er.textContent = m; er.classList.remove("hidden"); };
+          if (!/^[A-Za-z0-9._-]{3,30}$/.test(v.nip)) return salah("NIP 3-30 karakter: huruf, angka, titik, strip (tanpa spasi).");
+          const dup = G.find(x => x.id !== r?.id && x.nip.toLowerCase() === v.nip.toLowerCase()); if (dup) return salah(`NIP ${v.nip} sudah terdaftar atas nama ${dup.nama}.`);
+          if (!v.nama) return salah("Nama wajib diisi.");
+          if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return salah("Format email tidak valid.");
+          if (r && !v.aktif && r.aktif && (nW(r) || nJ(r)) && !(await yakin({ judul: "Nonaktifkan guru?", isi: `<p><b>${esc(r.nama)}</b> masih ${nW(r) ? `menjadi wali ${nW(r)} kelas` : ""}${nW(r) && nJ(r) ? " dan " : ""}${nJ(r) ? `mengajar ${nJ(r)} jadwal` : ""}.</p><p class="text-xs text-gray-500">Guru nonaktif tidak bisa login. Penugasannya tidak otomatis berpindah, ganti wali atau jadwalnya lebih dulu bila perlu.</p>`, ya: "Tetap nonaktifkan" }))) return;
+          try { const res = await api(r ? `/guru/${r.id}` : "/guru", { method: r ? "PUT" : "POST", body: v }); d.close(); await segarkan(); toast(r ? "Data guru diperbarui" : "Guru ditambahkan");
+            if (res?.passwordAwal) tampilKredensial([{ nama: res.nama, username: res.nip, password: res.passwordAwal }], "Akun baru dibuat"); }
+          catch (x) { salah(pesan(x)); }
+        };
+      }
+      async function hapus(id) {
+        const g = G.find(x => x.id === id); if (!g) return; const w = nWsemua(g), j = nJ(g);
+        if (w || j) {
+          const nonaktif = await yakin({ judul: "Guru belum bisa dihapus", isi: `<p><b>${esc(g.nama)}</b> masih ${w ? `menjadi wali <b>${w} kelas</b>` : ""}${w && j ? " dan " : ""}${j ? `mengajar <b>${j} jadwal</b>` : ""}.</p><p class="text-xs text-gray-500">Ganti wali kelas di halaman <a class="text-green-700 font-semibold" href="kelas.html">Kelas</a> dan jadwal mengajarnya di halaman <a class="text-green-700 font-semibold" href="jadwal.html?guru=${g.id}">Jadwal Pelajaran</a>, lalu hapus. ${g.aktif ? "Atau nonaktifkan guru ini agar tidak bisa login tanpa menghapus datanya." : ""}</p>`, ya: g.aktif ? "Nonaktifkan guru" : "Mengerti", tanpaBatal: !g.aktif, batal: "Tutup" });
+          if (nonaktif && g.aktif) { try { await api(`/guru/${id}`, { method: "PUT", body: { aktif: false } }); await segarkan(); toast("Guru dinonaktifkan"); } catch (x) { toast(pesan(x)); } }
+          return;
+        }
+        if (!(await yakin({ judul: "Hapus guru?", isi: `<p>Apakah Anda yakin ingin menghapus guru <b>${esc(g.nama)}</b>?</p><p class="text-xs text-gray-500">Akun login guru ini juga ikut dihapus. Guru belum menjadi wali kelas maupun memiliki jadwal.</p>`, ya: "Ya, hapus", bahaya: true }))) return;
+        try { await api(`/guru/${id}`, { method: "DELETE" }); await segarkan(); toast("Guru dihapus"); } catch (x) { toast(pesan(x)); }
+      }
+
+    /* ===== Login terakhir ===== */
+    function loginTerakhir(iso) {
+      if (!iso) return "Belum pernah";
+      const t = new Date(iso), n = new Date(), hari = Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+      const jam = t.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(":", ".");
+      if (hari <= 0) return "Hari ini, " + jam;
+      if (hari === 1) return "Kemarin, " + jam;
+      if (hari < 7) return hari + " hari lalu";
+      return t.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
     }
-    async function muatRingkasan() {
-      const rows = await semuaGuru();
-      document.getElementById("gr-total").textContent = rows.length;
-      document.getElementById("gr-aktif").textContent = rows.filter(g => g.aktif).length;
-      document.getElementById("gr-wali").textContent = rows.reduce((n,g) => n + Number(g._count?.kelasWali || 0), 0);
-      document.getElementById("gr-jadwal").textContent = rows.filter(g => Number(g._count?.jadwal || 0) > 0).length;
+
+    async function resetGuru(r) {
+      if (!r.userId) { await yakin({ judul: "Guru belum punya akun login", isi: `<p><b>${esc(r.nama)}</b> belum memiliki akun, jadi password tidak bisa direset.</p><p class="text-xs text-gray-500">Hapus data guru ini lalu tambahkan ulang agar akunnya dibuat otomatis.</p>`, ya: "Mengerti", tanpaBatal: true }); return; }
+      if (!(await yakin({ judul: "Reset password guru?", isi: `<p>Apakah Anda yakin ingin mereset password <b>${esc(r.nama)}</b>?</p><p class="text-xs text-gray-500">Password awal yang baru akan dibuat dan password lama tidak berlaku lagi. Guru harus mengganti password saat login berikutnya.</p>`, ya: "Ya, reset" }))) return;
+      let hasil; try { hasil = await api(`/pengguna/${r.userId}/reset-password`, { method: "POST", body: {} }); } catch (e) { toast(errText(e)); return; }
+      const pesan = `Akun SIHADIR\nNama: ${r.nama}\nUsername (NIP): ${r.nip}\nPassword awal: ${hasil.passwordAwal}\nPassword ini wajib diganti saat login pertama.`;
+      const d = dialogBaru(`<div class="p-6 grid gap-3"><h2 class="text-lg font-extrabold">Password direset</h2>
+        <p class="text-sm bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-xl p-3"><b>Catat sekarang.</b> Password awal hanya ditampilkan sekali dan tidak bisa dilihat lagi.</p>
+        <div class="text-sm grid gap-1"><div><span class="text-gray-500">Nama</span><br><b>${esc(r.nama)}</b></div><div><span class="text-gray-500">Username (NIP)</span><br><b class="sandi">${esc(r.nip)}</b></div><div><span class="text-gray-500">Password awal</span><br><b class="sandi" style="font-size:18px">${esc(hasil.passwordAwal)}</b></div></div>
+        <div class="flex flex-wrap justify-end gap-2"><button type="button" class="btn" data-s><span class="ms">content_copy</span>Salin pesan untuk guru</button><button type="button" class="btn btn-p" data-ok>Sudah saya catat</button></div></div>`, 460);
+      d.querySelector("[data-s]").onclick = async () => { try { await navigator.clipboard.writeText(pesan); toast("Pesan disalin, siap ditempel ke WhatsApp"); } catch (e) { toast("Tidak bisa menyalin otomatis. Catat manual."); } };
+      d.querySelector("[data-ok]").onclick = () => d.close();
     }
-    muatRingkasan().catch(() => {});
-    window.addEventListener("crud-data-changed", e => {
-      if (["guru","kelas","jadwal"].includes(e.detail?.path)) muatRingkasan().catch(() => {});
-    });
-  </script>
-</body>
+
+    /* ===== Impor guru ===== */
+    async function imporGuru(selesai) {
+      let file = null, tersimpan = false;
+      const d = dialogBaru('<div class="p-6 grid gap-4"><h2 class="text-lg font-extrabold">Impor guru</h2><div id="im" class="grid gap-3"></div><p id="im-er" class="text-sm text-red-600 hidden"></p><div id="im-ft" class="flex justify-end gap-2 flex-wrap"></div></div>', 680);
+      const body = d.querySelector("#im"), foot = d.querySelector("#im-ft"), er = d.querySelector("#im-er"), err = m => { er.textContent = m || ""; er.classList.toggle("hidden", !m); };
+      const tombol = (t, k, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn " + k; b.textContent = t; b.onclick = fn; foot.appendChild(b); return b; };
+      d.addEventListener("close", () => { if (tersimpan) selesai(); });
+      const kirim = mode => { const fd = new FormData(); fd.append("file", file); return api(`/guru/impor?mode=${mode}`, { method: "POST", body: fd }); };
+      function langkah1() {
+        err(""); foot.innerHTML = "";
+        body.innerHTML = `<p class="text-sm text-gray-500">Kolom: <b>NIP, Nama</b>, dan <b>Email</b> (boleh kosong). Setiap guru otomatis mendapat akun login dengan NIP sebagai username. Berkas .xlsx atau .csv, maksimal 200 baris dan 2 MB.</p>
+          <div><button type="button" id="im-tpl" class="btn"><span class="ms">download</span>Unduh template</button></div>
+          <label class="text-sm font-semibold">Berkas<input id="im-file" type="file" accept=".xlsx,.csv" class="inp mt-1"></label>`;
+        d.querySelector("#im-tpl").onclick = async () => { try { unduhBlob(await apiBlob("/guru/impor/template"), "template-impor-guru.xlsx"); } catch (e) { err(errText(e)); } };
+        d.querySelector("#im-file").onchange = e => { file = e.target.files[0] || null; pv.disabled = !file; };
+        tombol("Batal", "", () => d.close());
+        const pv = tombol("Pratinjau", "btn-p", async () => { err(""); pv.disabled = true; try { pratinjau(await kirim("pratinjau")); } catch (e) { err(errText(e)); pv.disabled = !file; } }); pv.disabled = !file;
+      }
+      function pratinjau(r) {
+        foot.innerHTML = "";
+        body.innerHTML = `<div class="flex flex-wrap gap-2"><span class="chip">Total <b>${r.total}</b></span><span class="chip">Valid <b class="text-green-700">${r.valid}</b></span><span class="chip">Gagal <b class="text-red-600">${r.gagal}</b></span></div>
+          <p class="text-sm text-gray-500">Baris yang gagal tidak akan disimpan. Perbaiki berkasnya lalu pratinjau ulang, atau simpan yang valid saja.</p>
+          <div class="overflow-x-auto" style="max-height:44vh"><table class="tbl"><thead><tr><th>Baris</th><th>NIP</th><th>Nama</th><th>Email</th><th>Status</th></tr></thead><tbody>
+          ${r.baris.map(b => `<tr><td>${b.baris}</td><td>${esc(b.nip)}</td><td>${esc(b.nama)}</td><td>${esc(b.email || "-")}</td><td>${b.ok ? '<span class="bdg bdg-g">OK</span>' : `<span class="bdg bdg-r">Gagal</span> <span class="text-xs text-red-600">${esc((b.galat || []).join("; "))}</span>`}</td></tr>`).join("")}</tbody></table></div>`;
+        tombol("Ganti berkas", "", langkah1);
+        const sv = tombol(`Simpan ${r.valid} guru yang valid`, "btn-p", async () => { err(""); sv.disabled = true; try { hasil(await kirim("simpan")); } catch (e) { err(errText(e)); sv.disabled = false; } }); sv.disabled = r.valid === 0;
+      }
+      function hasil(r) {
+        tersimpan = true; foot.innerHTML = "";
+        body.innerHTML = `<div class="flex flex-wrap gap-2"><span class="chip">Berhasil <b class="text-green-700">${r.berhasil}</b></span><span class="chip">Gagal <b class="text-red-600">${r.gagal}</b></span></div>
+          ${r.akun_baru?.length ? '<p class="text-sm bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-xl p-3"><b>Catat sekarang.</b> Password awal hanya ditampilkan sekali dan tidak bisa dilihat lagi. Guru wajib menggantinya saat login pertama.</p><div id="im-kr"></div>' : ""}
+          ${r.baris_gagal?.length ? `<details class="text-sm"><summary class="cursor-pointer font-semibold text-red-600">${r.baris_gagal.length} baris gagal</summary><ul class="mt-2 grid gap-1 text-xs text-gray-600">${r.baris_gagal.map(b => `<li>Baris ${b.baris} (${esc(b.nip)}): ${esc((b.galat || []).join("; "))}</li>`).join("")}</ul></details>` : ""}`;
+        if (r.akun_baru?.length) isiKredensial(d.querySelector("#im-kr"), r.akun_baru.map(a => ({ nama: a.nama, username: a.nip, password: a.passwordAwal })));
+        tombol("Selesai", "btn-p", () => d.close());
+      }
+      langkah1();
+    }
+
+      async function segarkan() { await muat(); gambar(); }
+      muat().then(gambar).catch(e => { $("kt").innerHTML = `<tr><td colspan="8" class="kl-ko text-red-600">${esc(errText(e))}</td></tr>`; });
+    </script>
+  </body>
 </html>

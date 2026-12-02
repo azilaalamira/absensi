@@ -87,7 +87,7 @@ const HARI = ['SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT'], NAMA = { SENIN: 'Sen
 const URUT = { SENIN: 1, SELASA: 2, RABU: 3, KAMIS: 4, JUMAT: 5, SABTU: 6 }, PER = 15, SEM = { GANJIL: 'Ganjil', GENAP: 'Genap' };
 const WK = { Monday: 'SENIN', Tuesday: 'SELASA', Wednesday: 'RABU', Thursday: 'KAMIS', Friday: 'JUMAT', Saturday: 'SABTU' };
 let J = [], KELAS = [], MAPEL = [], GURU = [], TA = [], zona = 'Asia/Jakarta';
-let f = { ta: '', kelas: '', guru: '', mapel: new URLSearchParams(location.search).get('mapel') || '', hari: 'SEMUA', q: '', bentrok: false }, view = innerWidth < 700 ? 'daftar' : 'grid', page = 1, konflik = new Map();
+let f = { ta: '', kelas: '', guru: new URLSearchParams(location.search).get('guru') || '', mapel: new URLSearchParams(location.search).get('mapel') || '', hari: 'SEMUA', q: '', bentrok: false }, view = innerWidth < 700 ? 'daftar' : 'grid', page = 1, konflik = new Map();
 
 const menit = s => { const [j, m] = String(s || '').split(':').map(Number); return (j || 0) * 60 + (m || 0); };
 const sekarang = () => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zona, weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value])); return { hari: WK[p.weekday] || '', mnt: +p.hour * 60 + +p.minute }; };

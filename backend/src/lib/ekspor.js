@@ -3,12 +3,14 @@ import { prisma } from '../db.js';
 import { HttpError } from './http.js';
 import { batasJadwal } from './akses.js';
 import { rekapKelas, whereSesi } from './rekap.js';
-import { formatWaktu } from './waktu.js';
+import { formatWaktu, akhirBulan } from './waktu.js';
 
 const MAKS_BARIS = 50000;
 const KODE = { HADIR: 'H', TERLAMBAT: 'T', IZIN: 'I', SAKIT: 'S', ALPA: 'A' };
 const tglId = d => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
 const slug = s => String(s).replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'kelas';
+/** Periode untuk nama berkas: satu bulan penuh -> "2026-12", selain itu "2026-12-01_sd_2026-12-15". */
+const labelPeriode = ({ dari, sampai }) => (dari.slice(8) === '01' && sampai === akhirBulan(dari) ? dari.slice(0, 7) : `${dari}_sd_${sampai}`);
 function namaSheet(nama, dipakai) {
   const dasar = String(nama).replace(/[\[\]:*?/\\]/g, '-').slice(0, 28) || 'Kelas';
   let n = dasar, i = 2; while (dipakai.has(n.toLowerCase())) n = `${dasar.slice(0, 26)}-${i++}`;
@@ -121,6 +123,7 @@ const formatPersentase = (ws, kolom, mulai, akhir) => {
 export async function buatEkspor({ mode, kelas, periode, mapelId, peng, akses }) {
   const wb = new ExcelJS.Workbook(); wb.creator = 'Sistem Informasi Kehadiran'; wb.created = new Date();
   const dipakai = new Set(), zona = peng.zonaWaktu, dibuat = `Dibuat: ${formatWaktu(new Date(), zona)} (${zona})`;
+  const sheetBanding = mode === 'ringkasan' && kelas.length > 1 ? wb.addWorksheet('Perbandingan') : null, barisBanding = [];
   const mapel = mapelId ? (await prisma.mataPelajaran.findUnique({ where: { id: mapelId } }))?.nama : null;
 
   for (const k of kelas) {
@@ -147,6 +150,7 @@ const barisAkhir = ws.rowCount;
 
 formatBaris(ws, barisAwal, barisAkhir, 11);
 formatPersentase(ws, 11, barisAwal, barisAkhir);
+      barisBanding.push({ nama: k.nama, siswa: hasil.siswa.length, sesi: hasil.totalSesi, ...hasil.ringkasan, perhatian: hasil.siswa.filter(x => x.perhatian.length).length });
       const t = hasil.ringkasan; ws.addRow(['', '', 'Total', '', t.hadir, t.terlambat, t.izin, t.sakit, t.alpa, t.total, t.persen ?? '']).font = { bold: true };
       ws.columns = [6, 14, 30, 6, 9, 11, 7, 8, 7, 11, 14].map(width => ({ width }));
     } else if (mode === 'harian') {
@@ -174,6 +178,15 @@ formatPersentase(ws, 11, barisAwal, barisAkhir);
       ws.columns = [12, 10, 22, 22, 12, 28, 11, 22, 12, 36].map(width => ({ width }));
     }
   }
-  const nama = `rekap-${mode}-${kelas.length === 1 ? slug(kelas[0].nama) : 'sekolah'}-${periode.dari}_${periode.sampai}.xlsx`;
+  if (sheetBanding) {
+    kepala(sheetBanding, 'Perbandingan Kehadiran Antar Kelas', [`Periode: ${tglId(periode.dari)} s.d. ${tglId(periode.sampai)}`, `Mata pelajaran: ${mapel || 'Semua'}`, dibuat]);
+    header(sheetBanding, ['No', 'Kelas', 'Siswa', 'Total Sesi', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa', '% Kehadiran', 'Perlu Perhatian']);
+    const awal = sheetBanding.rowCount + 1;
+    [...barisBanding].sort((x, y) => (y.persen ?? -1) - (x.persen ?? -1)).forEach((b, i) => sheetBanding.addRow([i + 1, b.nama, b.siswa, b.sesi, b.hadir, b.terlambat, b.izin, b.sakit, b.alpa, b.persen ?? '', b.perhatian]));
+    formatBaris(sheetBanding, awal, sheetBanding.rowCount, 11); formatPersentase(sheetBanding, 10, awal, sheetBanding.rowCount);
+    sheetBanding.columns = [6, 20, 9, 11, 9, 11, 7, 8, 7, 14, 16].map(width => ({ width }));
+  }
+  /* Contoh nama: rekap-DEMO-X-A-2026-12.xlsx, rekap-semua-kelas-2026-12.xlsx, rekap-DEMO-X-A-2026-12-harian.xlsx */
+  const nama = `rekap-${kelas.length === 1 ? slug(kelas[0].nama) : 'semua-kelas'}-${labelPeriode(periode)}${mode === 'ringkasan' ? '' : '-' + mode}.xlsx`;
   return { buffer: Buffer.from(await wb.xlsx.writeBuffer()), nama };
 }

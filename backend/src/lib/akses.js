@@ -19,5 +19,5 @@ export const bolehKelas = (a, kelasId) => a.semua || a.wali.has(kelasId) || a.pe
 export const batasJadwal = (a, kelasId) => (a.semua || a.wali.has(kelasId) ? {} : { guruId: a.guruId });
 /** Filter Kehadiran untuk guru lintas kelas (wali: semua mapel; pengampu: mapel sendiri). */
 export const filterKehadiranGuru = a => ({ OR: [{ sesi: { jadwal: { kelas: { waliGuruId: a.guruId } } } }, { sesi: { jadwal: { guruId: a.guruId } } }] });
-/** Dashboard: ADMIN/KEPSEK -> null (semua kelas); GURU -> hanya kelas yang ia walikan. */
-export const kelasDashboard = a => (a.semua ? null : [...a.wali]);
+/** Dashboard: ADMIN/KEPSEK -> null (semua kelas); GURU -> kelas yang ia walikan atau ajar. */
+export const kelasDashboard = a => (a.semua ? null : [...new Set([...a.wali, ...a.pengampu])]);

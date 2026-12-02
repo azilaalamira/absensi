@@ -6,9 +6,9 @@ import { catat } from '../lib/audit.js';
 import { ambilPengaturan } from '../lib/pengaturan.js';
 import { ambilPeriode } from '../lib/periode.js';
 import { lingkup, bolehKelas, batasJadwal, filterKehadiranGuru } from '../lib/akses.js';
-import { rekapKelas, hitung, hitungPerSiswa, whereSesi } from '../lib/rekap.js';
+import { rekapKelas, hitung, hitungPerSiswa, whereSesi, jumlahkan } from '../lib/rekap.js';
 import { buatEkspor } from '../lib/ekspor.js';
-import { formatWaktu } from '../lib/waktu.js';
+import { formatWaktu, tglDate } from '../lib/waktu.js';
 import { susunHarian, batasiHarian } from '../lib/harian.js';
 
 /** Rekap & ekspor. ADMIN/KEPSEK: seluruh sekolah. GURU: kelas perwalian (semua mapel) dan kelas yang diajar (hanya mapel miliknya). */
@@ -104,6 +104,59 @@ rekap.get('/kelas-harian', wrap(async (req, res) => {
   const fmt = d => formatWaktu(d, peng.zonaWaktu).slice(11, 16), tanggal = new Set();
   const data = siswa.map(s => { const hari = susunHarian(perSiswa.get(s.id) || [], fmt); Object.keys(hari).forEach(t => tanggal.add(t)); return { ...s, hari }; });
   res.json({ periode, kelas: { id: kelas.id, nama: kelas.nama }, hanyaMapelSaya: !!batas.guruId, tanggal: [...tanggal].sort(), siswa: data });
+}));
+
+/** Kelas yang masuk perbandingan/tren: kelas yang tahun ajarannya beririsan dengan periode (jadi semester lama tetap bisa dibandingkan),
+ *  dibatasi lingkup peran. ADMIN/KEPSEK: semua; GURU: kelas perwalian + kelas yang diajar. Maksimal 60 kelas. */
+async function kelasPeriode(a, periode, extra = {}) {
+  const ids = a.semua ? null : [...new Set([...a.wali, ...a.pengampu])];
+  if (ids && !ids.length) return [];
+  return prisma.kelas.findMany({ where: { ...(ids && { id: { in: ids } }), tahunAjaran: { mulai: { lte: tglDate(periode.sampai) }, selesai: { gte: tglDate(periode.dari) } }, ...extra },
+    include: { waliGuru: { select: { nama: true } } }, orderBy: { nama: 'asc' }, take: 60 });
+}
+const ambangDari = peng => ({ kehadiran: peng.ambangKehadiran, terlambat: peng.ambangTerlambat, alpa: peng.ambangAlpa });
+
+// Perbandingan semua kelas dalam satu periode: persentase & jumlah per status, jumlah siswa perlu perhatian. ?mapelId= + periode (bulan | dari&sampai | tahunAjaranId)
+rekap.get('/perbandingan', wrap(async (req, res) => {
+  const mapelId = intQ(req.query.mapelId, 'mapelId');
+  const [a, peng] = await Promise.all([lingkup(req.user), ambilPengaturan()]);
+  const periode = await ambilPeriode(req.query, peng.zonaWaktu);
+  const daftar = await kelasPeriode(a, periode), data = [];
+  for (let i = 0; i < daftar.length; i += 5) {
+    data.push(...await Promise.all(daftar.slice(i, i + 5).map(async k => {
+      const batas = batasJadwal(a, k.id), r = await rekapKelas({ kelasId: k.id, mapelId, ...periode, ...batas }, peng);
+      return { id: k.id, nama: k.nama, tingkat: k.tingkat, jurusan: k.jurusan, wali: k.waliGuru?.nama || null, hanyaMapelSaya: !!batas.guruId,
+        jumlahSiswa: r.siswa.length, totalSesi: r.totalSesi, ...r.ringkasan, perhatian: r.siswa.filter(x => x.perhatian.length).length };
+    })));
+  }
+  const total = hitung(jumlahkan(data.map(k => ({ HADIR: k.hadir, TERLAMBAT: k.terlambat, IZIN: k.izin, SAKIT: k.sakit, ALPA: k.alpa }))));
+  res.json({ periode, ambang: ambangDari(peng), ringkasan: total, kelas: data });
+}));
+
+// Tren kehadiran per tanggal (semua kelas, atau satu kelas bila ?kelasId=). Satu titik = satu tanggal yang punya sesi tertutup. ?mapelId= + periode
+rekap.get('/tren', wrap(async (req, res) => {
+  const kelasId = intQ(req.query.kelasId, 'kelasId'), mapelId = intQ(req.query.mapelId, 'mapelId');
+  const [a, peng] = await Promise.all([lingkup(req.user), ambilPengaturan()]);
+  const periode = await ambilPeriode(req.query, peng.zonaWaktu);
+  let sesi, kelas = null;
+  if (kelasId) {
+    if (!bolehKelas(a, kelasId)) throw new HttpError(403, KELAS_TOLAK);
+    const k = await prisma.kelas.findUnique({ where: { id: kelasId } }); if (!k) throw new HttpError(404, 'Kelas tidak ditemukan');
+    kelas = { id: k.id, nama: k.nama };
+    sesi = whereSesi({ ...periode, kelasId, ...(mapelId && { mapelId }), ...batasJadwal(a, kelasId) });
+  } else if (a.semua) sesi = whereSesi({ ...periode, ...(mapelId && { mapelId }) });
+  else {
+    const ids = [...new Set([...a.wali, ...a.pengampu])];
+    sesi = { ...whereSesi(periode), jadwal: { OR: ids.length ? ids.map(id => ({ kelasId: id, ...(mapelId && { mapelId }), ...batasJadwal(a, id) })) : [{ id: -1 }] } };
+  }
+  const sesiRows = await prisma.sesiAbsensi.findMany({ where: sesi, select: { id: true, tanggal: true } });
+  if (sesiRows.length > 60000) throw new HttpError(400, 'Data terlalu besar, pilih periode yang lebih pendek');
+  const tgl = new Map(sesiRows.map(s => [s.id, s.tanggal.toISOString().slice(0, 10)])), hari = new Map();
+  for (const s of sesiRows) { const t = tgl.get(s.id); if (!hari.has(t)) hari.set(t, { sesi: 0, c: {} }); hari.get(t).sesi++; }
+  const g = sesiRows.length ? await prisma.kehadiran.groupBy({ by: ['sesiId', 'status'], where: { sesi }, _count: { _all: true } }) : [];
+  for (const r of g) { const h = hari.get(tgl.get(r.sesiId)); if (h) h.c[r.status] = (h.c[r.status] || 0) + r._count._all; }
+  const titik = [...hari.entries()].sort((x, y) => x[0].localeCompare(y[0])).map(([tanggal, h]) => ({ tanggal, sesi: h.sesi, ...hitung(h.c) }));
+  res.json({ periode, kelas, ambang: ambangDari(peng), ringkasan: hitung(jumlahkan(titik.map(t => ({ HADIR: t.hadir, TERLAMBAT: t.terlambat, IZIN: t.izin, SAKIT: t.sakit, ALPA: t.alpa })))), hari: titik });
 }));
 
 // Ekspor Excel. ?mode=ringkasan (default) | harian (kolom per tanggal) | detail (satu baris per sesi) &kelasId= (opsional) &mapelId= + periode
