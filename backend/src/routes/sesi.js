@@ -5,8 +5,8 @@ import { HttpError, wrap, parse } from '../lib/http.js';
 import { auth, roles } from '../middleware/auth.js';
 import { catat } from '../lib/audit.js';
 import { ambilPengaturan } from '../lib/pengaturan.js';
-import { waktuSekolah, tglDate } from '../lib/waktu.js';
-import { bacaToken, kodeSekarang, sesiAktif, isiIzinSesi, tutupSesi } from '../lib/sesi.js';
+import { waktuSekolah, tglDate, keMenit } from '../lib/waktu.js';
+import { bacaToken, kodeSekarang, sesiAktif, isiIzinSesi, tutupSesi, durasiEfektif, BUKA_AWAL_MENIT } from '../lib/sesi.js';
 
 /** Sesi absensi per mata pelajaran, untuk GURU (pengampu / wali kelas), ADMIN, dan KEPSEK (hanya baca). */
 export const sesi = Router();
@@ -28,8 +28,10 @@ const bolehKoreksi = (u, j) => pengampu(u, j) || wali(u, j);       // tandai/kor
 const bolehLihat = (u, j) => bolehKoreksi(u, j) || u.role === 'KEPSEK';
 const wajib = (ok, pesan = 'Anda tidak punya akses ke sesi ini') => { if (!ok) throw new HttpError(403, pesan); };
 
-const ringkasSesi = (s, durasi) => s && ({ id: s.id, status: s.status, aktif: sesiAktif(s, durasi), dibukaPada: s.dibukaPada, ditutupPada: s.ditutupPada,
-  berakhirPada: s.dibukaPada && s.status === 'DIBUKA' ? new Date(s.dibukaPada.getTime() + durasi * 60000) : null });
+const ringkasSesi = (s, peng, jamMulai) => { if (!s) return s; const durasi = durasiEfektif(s, peng, jamMulai);
+  return { id: s.id, status: s.status, aktif: sesiAktif(s, durasi), dibukaPada: s.dibukaPada, ditutupPada: s.ditutupPada,
+    berakhirPada: s.dibukaPada && s.status === 'DIBUKA' ? new Date(s.dibukaPada.getTime() + durasi * 60000) : null }; };
+const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
 
 // Jadwal hari ini beserta status sesinya. GURU: yang diampu (?kelasWali=1: jadwal kelas perwaliannya). ADMIN/KEPSEK: semua (?kelasId=).
 sesi.get('/hari-ini', wrap(async (req, res) => {
@@ -52,7 +54,7 @@ sesi.get('/hari-ini', wrap(async (req, res) => {
     return { hadir: o.HADIR || 0, terlambat: o.TERLAMBAT || 0, izin: o.IZIN || 0, sakit: o.SAKIT || 0, alpa: o.ALPA || 0, total: perKelas.get(j.kelasId) || 0 }; };
   res.json({ tanggal: w.tanggal, hariLibur: null, data: rows.map(j => ({
     jadwalId: j.id, kelas: { id: j.kelas.id, nama: j.kelas.nama }, mapel: { id: j.mapel.id, nama: j.mapel.nama }, guru: { id: j.guru.id, nama: j.guru.nama },
-    jamMulai: j.jamMulai, jamSelesai: j.jamSelesai, ruang: j.ruang, sesi: ringkasSesi(j.sesi[0], peng.durasiSesiMenit) || null, ringkasan: ringkasan(j) })) });
+    jamMulai: j.jamMulai, jamSelesai: j.jamSelesai, ruang: j.ruang, sesi: ringkasSesi(j.sesi[0], peng, j.jamMulai) || null, ringkasan: ringkasan(j) })) });
 }));
 
 // Jadwal mengajar satu minggu (tahun ajaran aktif). GURU: yang diampu. ADMIN/KEPSEK: semua (?kelasId=).
@@ -79,9 +81,12 @@ sesi.post('/buka', wrap(async (req, res) => {
   const ada = () => prisma.sesiAbsensi.findUnique({ where: { jadwalId_tanggal: { jadwalId, tanggal } } });
   let s = await ada();
   if (s) {
-    if (!sesiAktif(s, peng.durasiSesiMenit)) throw new HttpError(409, 'Sesi hari ini sudah ditutup');
-    return res.json(ringkasSesi(s, peng.durasiSesiMenit));
+    if (!sesiAktif(s, durasiEfektif(s, peng, jadwal.jamMulai))) throw new HttpError(409, 'Sesi hari ini sudah ditutup');
+    return res.json(ringkasSesi(s, peng, jadwal.jamMulai));
   }
+  const mulai = keMenit(jadwal.jamMulai);
+  if (w.menit < mulai - BUKA_AWAL_MENIT) throw new HttpError(409, `Sesi baru bisa dibuka mulai pukul ${hhmm(mulai - BUKA_AWAL_MENIT)} (${BUKA_AWAL_MENIT} menit sebelum jam pelajaran)`);
+  if (req.user.role === 'GURU' && w.menit >= keMenit(jadwal.jamSelesai)) throw new HttpError(409, 'Jam pelajaran sudah berakhir. Sesi tidak dapat dibuka kembali oleh guru; hubungi admin bila perlu.');
   try {
     s = await prisma.$transaction(async tx => {
       const baru = await tx.sesiAbsensi.create({ data: { jadwalId, tanggal, status: 'DIBUKA', dibukaPada: new Date(), qrToken: bacaToken() } });
@@ -91,9 +96,9 @@ sesi.post('/buka', wrap(async (req, res) => {
   } catch (e) { // dua permintaan buka bersamaan: pakai sesi yang sudah terbentuk
     if (e.code !== 'P2002') throw e;
     s = await ada();
-    return res.json(ringkasSesi(s, peng.durasiSesiMenit));
+    return res.json(ringkasSesi(s, peng, jadwal.jamMulai));
   }
-  res.status(201).json(ringkasSesi(s, peng.durasiSesiMenit));
+  res.status(201).json(ringkasSesi(s, peng, jadwal.jamMulai));
 }));
 
 // Detail sesi + daftar siswa kelas (sudah/belum absen) dan hitungan per status.
@@ -109,7 +114,7 @@ sesi.get('/:id', wrap(async (req, res) => {
     const k = peta.get(x.id); ringkasan[k ? k.status : 'BELUM']++;
     return { ...x, status: k?.status || 'BELUM', waktuAbsen: k?.waktuAbsen || null, sumber: k?.sumber || null, catatan: k?.catatan || null };
   });
-  res.json({ ...ringkasSesi(s, peng.durasiSesiMenit), tanggal: s.tanggal, kelas: { id: s.jadwal.kelas.id, nama: s.jadwal.kelas.nama }, mapel: s.jadwal.mapel.nama,
+  res.json({ ...ringkasSesi(s, peng, s.jadwal.jamMulai), tanggal: s.tanggal, kelas: { id: s.jadwal.kelas.id, nama: s.jadwal.kelas.nama }, mapel: s.jadwal.mapel.nama,
     guru: s.jadwal.guru.nama, jamMulai: s.jadwal.jamMulai, jamSelesai: s.jadwal.jamSelesai, ruang: s.jadwal.ruang, ringkasan, siswa: daftar });
 }));
 
@@ -117,7 +122,7 @@ sesi.get('/:id', wrap(async (req, res) => {
 sesi.get('/:id/qr', wrap(async (req, res) => {
   const s = await muat(idOf(req)); wajib(bolehKelola(req.user, s.jadwal));
   const peng = await ambilPengaturan();
-  if (!sesiAktif(s, peng.durasiSesiMenit)) throw new HttpError(409, 'Sesi tidak sedang dibuka');
+  if (!sesiAktif(s, durasiEfektif(s, peng, s.jadwal.jamMulai))) throw new HttpError(409, 'Sesi tidak sedang dibuka');
   const { kode, berlakuHingga, periodeDetik } = kodeSekarang(s.qrToken);
   // Halaman tujuan QR di frontend (siswa diarahkan login dulu bila belum). ABSEN_URL = alamat lengkap halaman; bila kosong: APP_URL + /absen.
   const halaman = process.env.ABSEN_URL || `${(process.env.APP_URL || '').replace(/\/$/, '')}/absen`;

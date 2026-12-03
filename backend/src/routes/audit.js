@@ -25,8 +25,9 @@ audit.get('/', wrap(async (req, res) => {
     meta: { page, limit, total, totalPages: Math.ceil(total / limit) } });
 }));
 
-// Nilai yang tersedia untuk dropdown filter
+// Nilai yang tersedia untuk dropdown filter (aksi, entitas, dan akun yang pernah tercatat sebagai pelaku)
 audit.get('/pilihan', wrap(async (req, res) => {
-  const [aksi, entitas] = await Promise.all([prisma.logAudit.groupBy({ by: ['aksi'] }), prisma.logAudit.groupBy({ by: ['entitas'] })]);
-  res.json({ aksi: aksi.map(x => x.aksi).sort(), entitas: entitas.map(x => x.entitas).sort() });
+  const [aksi, entitas, pel] = await Promise.all([prisma.logAudit.groupBy({ by: ['aksi'] }), prisma.logAudit.groupBy({ by: ['entitas'] }), prisma.logAudit.groupBy({ by: ['userId'] })]);
+  const pelaku = await prisma.user.findMany({ where: { id: { in: pel.map(x => x.userId).filter(Boolean) } }, select: { id: true, username: true, nama: true, role: true }, orderBy: { nama: 'asc' } });
+  res.json({ aksi: aksi.map(x => x.aksi).sort(), entitas: entitas.map(x => x.entitas).sort(), pelaku });
 }));

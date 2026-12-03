@@ -15,7 +15,7 @@
         ['admin/mapel.html', 'Mata Pelajaran', 'menu_book'], ['admin/jadwal.html', 'Jadwal Pelajaran', 'calendar_month'],
         ['admin/tahun-ajaran.html', 'Tahun Ajaran', 'event'], ['admin/hari-libur.html', 'Hari Libur', 'beach_access']]],
       ['Absensi', [['admin/qr.html', 'QR Code & Sesi', 'qr_code_2'], ['admin/pengajuan-siswa.html', 'Izin & Sakit', 'medical_services']]],
-      ['Akun & Pengaturan', [['admin/pengguna.html', 'Pengguna', 'manage_accounts'], ['admin/pengaturan.html', 'Pengaturan Kehadiran', 'tune']]],
+      ['Akun & Pengaturan', [['admin/pengguna.html', 'Pengguna', 'manage_accounts'], ['admin/pengaturan.html', 'Pengaturan Kehadiran', 'tune'], ['admin/audit.html', 'Log Aktivitas', 'history']]],
     ],
     GURU: [['Menu', [['guru/beranda.html', 'Beranda', 'home'], ['guru/jadwal.html', 'Jadwal Mengajar', 'calendar_month']]],
       ['Absensi', [['guru/sesi.html', 'Sesi Absensi Mapel', 'qr_code_2'], ['guru/pengajuan.html', 'Izin & Sakit Siswa', 'medical_services']]],
@@ -26,6 +26,8 @@
       ['Monitoring', [['kepsek/daftar-siswa.html', 'Daftar Siswa', 'groups'], ['kepsek/dashboard-sekolah.html', 'Dashboard Sekolah', 'dashboard'], ['kepsek/rekap-sekolah.html', 'Rekap & Ekspor', 'table_chart'], ['kepsek/peringatan.html', 'Peringatan Dini', 'warning']]]],
   };
   const siswa = user.role === 'SISWA';
+  // HP: viewport-fit=cover (untuk area aman iPhone) + CSS khusus HP (assets/css/mobile.css), dimuat setelah CSS halaman.
+  { const mv = document.querySelector('meta[name=viewport]'); if (mv && !/viewport-fit/.test(mv.content)) mv.content += ',viewport-fit=cover'; }
   // Tampilan sidebar bertumpuk (logo di atas, tanpa header desktop, tombol Keluar di bawah nama): semua peran.
   const tumpuk = true;
   if (tumpuk) document.head.insertAdjacentHTML('beforeend', '<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@500&display=swap" rel="stylesheet">');
@@ -68,6 +70,8 @@
       #sb.sb-col .sb-tgl .ms{transform:rotate(180deg)}
     }
   </style>`);
+  // CSS HP dimuat sesudah semua gaya di atas supaya menang atas aturan yang sama.
+  document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${urlHalaman('assets/css/mobile.css')}">`);
   document.body.insertAdjacentHTML('afterbegin', `
   <div class="flex min-h-screen">
     <aside id="sb" class="fixed inset-y-0 left-0 z-30 w-64 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:self-start lg:flex-none flex flex-col bg-white border-r border-gray-200 transition-all duration-200">
@@ -93,7 +97,7 @@
     <div class="flex-1 min-w-0">
       <header class="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-gray-200 px-4 lg:px-8 h-14 flex items-center justify-between ${tumpuk ? 'lg:hidden' : ''}">
         <button id="mn" class="lg:hidden btn" aria-label="Menu"><span class="ms">menu</span></button>
-        ${tumpuk ? '<b class="text-base" style="font-family:\'Montserrat\',sans-serif"><span style="color:#1E3A8A">SI</span><span style="color:#15803D">HAD</span><span style="color:#B45309">IR</span></b><span></span>'
+        ${tumpuk ? `<b class="text-base" style="font-family:'Montserrat',sans-serif"><span style="color:#1E3A8A">SI</span><span style="color:#15803D">HAD</span><span style="color:#B45309">IR</span></b><a href="${urlHalaman('profil.html')}" class="lg:hidden" aria-label="Profil saya"><span data-av data-ini="${h(inisial)}" class="hd-av">${h(inisial)}</span></a>`
           : `<span id="ta" class="hidden lg:block text-sm text-gray-500">&nbsp;</span>
         <div class="flex items-center gap-3"><span class="hidden sm:block text-sm font-semibold">${h(user.name)}</span>
           <button id="lo" class="btn"><span class="ms">logout</span>Keluar</button></div>`}
@@ -155,6 +159,21 @@
   const drawer = open => { sb.classList.toggle('-translate-x-full', !open); ov.classList.toggle('hidden', !open); };
   document.getElementById('mn').onclick = () => drawer(true);
   ov.onclick = () => drawer(false);
+
+  // Navigasi bawah (HP/tablet): menu utama tiap peran dalam jangkauan ibu jari. "Menu" membuka sidebar berisi semua menu, Profil, dan Keluar.
+  const BN = {
+    SISWA: [['siswa/beranda.html', 'Beranda', 'home'], ['siswa/jadwal.html', 'Jadwal', 'calendar_month'], ['siswa/absen.html', 'Absen', 'qr_code_scanner', 1], ['siswa/izin.html', 'Izin', 'medical_services'], ['siswa/riwayat.html', 'Riwayat', 'history']],
+    GURU: [['guru/beranda.html', 'Beranda', 'home'], ['guru/jadwal.html', 'Jadwal', 'calendar_month'], ['guru/sesi.html', 'Sesi', 'qr_code_2', 1], ['guru/pengajuan.html', 'Izin', 'medical_services'], null],
+    KEPSEK: [['kepsek/beranda.html', 'Beranda', 'home'], ['kepsek/dashboard-sekolah.html', 'Dashboard', 'dashboard'], ['kepsek/rekap-sekolah.html', 'Rekap', 'table_chart'], ['kepsek/peringatan.html', 'Peringatan', 'warning'], null],
+    ADMIN: [['admin/dashboard.html', 'Dashboard', 'dashboard'], ['admin/qr.html', 'QR & Sesi', 'qr_code_2', 1], ['admin/pengajuan-siswa.html', 'Izin', 'medical_services'], ['admin/rekap.html', 'Rekap', 'table_chart'], null],
+  }[user.role];
+  if (BN) {
+    const ada = BN.some(x => x && cur.endsWith(x[0]));
+    document.body.insertAdjacentHTML('beforeend', `<nav class="bn" aria-label="Navigasi utama">${BN.map(x => x
+      ? `<a href="${urlHalaman(x[0])}" class="${x[3] ? 'utama ' : ''}${cur.endsWith(x[0]) ? 'on' : ''}" ${cur.endsWith(x[0]) ? 'aria-current="page"' : ''}><span class="ic"><span class="ms">${x[2]}</span></span><span class="t">${h(x[1])}</span></a>`
+      : `<button type="button" data-bn-menu class="${ada ? '' : 'on'}" aria-label="Buka menu lengkap"><span class="ic"><span class="ms">menu</span></span><span class="t">Menu</span></button>`).join('')}</nav>`);
+    document.querySelectorAll('[data-bn-menu]').forEach(b => { b.onclick = () => drawer(true); });
+  }
   // Keluar mencabut token di server, lalu membersihkan sesi di browser.
   document.getElementById('lo').onclick = async () => { try { await api('/auth/logout', { method: 'POST' }); } catch (e) {} hapusSesi(); pergi(urlHalaman('login.html')); };
 
@@ -164,6 +183,27 @@
     const hta = document.getElementById('hta'); if (a && hta) hta.innerHTML = `<span class="ms">calendar_month</span>TA ${h(a.nama)} &middot; ${a.semester === 'GANJIL' ? 'Ganjil' : 'Genap'}`;
     if (el) el.innerHTML = a ? `TA ${h(a.nama)} &middot; ${a.semester === 'GANJIL' ? 'Ganjil' : 'Genap'}` : '<span class="text-yellow-700 font-semibold">Belum ada tahun ajaran aktif</span>';
   }).catch(() => {});
+
+  // Tabel (<= 8 kolom) menjadi kartu baris di HP: beri label tiap sel dari kepala tabel (CSS di mobile.css, hanya aktif <= 640px).
+  const kartuTabel = () => document.querySelectorAll('table.tbl, table.kl-tb, table.mp-tb, table.au-dt, table.pk-tbl, table.lp-tbl').forEach(tb => {
+    if (tb.hasAttribute('data-nokartu') || tb.style.minWidth) return;
+    const th = [...tb.querySelectorAll('thead th')]; if (th.length < 2 || th.length > 8) return;
+    const lb = th.map(x => x.textContent.replace(/[\s\u2191\u2193]+$/, '').replace(/arrow_\w+|unfold_\w+/g, '').trim());
+    tb.classList.add('tbl-k');
+    tb.querySelectorAll('tbody tr').forEach(tr => {
+      if (tr.dataset.k === String(tr.children.length) && tr.dataset.kh === tr.innerHTML.length + '') return;
+      const td = [...tr.children]; tr.dataset.k = td.length; tr.dataset.kh = tr.innerHTML.length;
+      if (td.length === 1 || td.some(c => c.colSpan > 1)) { td.forEach(c => c.classList.add('t-e')); return; }
+      const cb = td[0].querySelector('input[type=checkbox]') && !td[0].textContent.trim(); tr.classList.toggle('has-cb', !!cb);
+      const j = td.findIndex((c, i) => !(cb && i === 0)), a = td.length - 1;
+      td.forEach((c, i) => {
+        c.dataset.l = lb[i] || ''; c.classList.toggle('t-cb', !!cb && i === 0); c.classList.toggle('t-j', i === j);
+        c.classList.toggle('t-a', i === a && i > j && !!c.querySelector('button,a,.btn') && (!lb[i] || /aksi|opsi|kelola/i.test(lb[i])));
+      });
+    });
+  });
+  let kt = 0; new MutationObserver(() => { cancelAnimationFrame(kt); kt = requestAnimationFrame(kartuTabel); }).observe(main, { childList: true, subtree: true });
+  kartuTabel();
 
   let t;
   window.toast = msg => { const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(t); t = setTimeout(() => el.classList.add('hidden'), 2800); };

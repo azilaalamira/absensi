@@ -19,10 +19,14 @@ authRouter.post('/login', limiter, wrap(async (req, res) => {
   if (typeof username !== 'string' || typeof password !== 'string' || !username || !password) throw new HttpError(400, 'Username dan password wajib diisi');
   const user = await prisma.user.findUnique({ where: { username } });
   const ok = await bcrypt.compare(password, user?.passwordHash || DUMMY);
-  if (!user || !ok || !user.aktif) throw new HttpError(401, 'Username atau password salah');
+  // Login gagal dicatat (untuk mendeteksi percobaan masuk mencurigakan). Password tidak pernah ikut dicatat.
+  const gagal = async (pesan, alasan) => { await catat(prisma, user?.id ?? null, 'LOGIN_GAGAL', 'User', user?.id ?? null, null, { username: username.slice(0, 60), alasan, ip: req.ip }).catch(() => {}); throw new HttpError(401, pesan); };
+  if (!user || !ok || !user.aktif) return gagal('Username atau password salah', !user ? 'username tidak ditemukan' : !ok ? 'password salah' : 'akun nonaktif');
   // Peran yang dipilih di halaman login harus sama dengan peran akun. Pesan sengaja disamakan agar peran akun tidak bisa ditebak.
-  if (peran !== undefined && (!PERAN_LOGIN.includes(peran) || user.role !== peran)) throw new HttpError(401, 'Username atau password salah untuk peran yang dipilih');
+  if (peran !== undefined && (!PERAN_LOGIN.includes(peran) || user.role !== peran)) return gagal('Username atau password salah untuk peran yang dipilih', 'peran tidak sesuai');
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } }); // untuk kolom "Login terakhir" di halaman Pengguna
+  // Login/logout siswa tidak dicatat (jumlahnya besar dan tiap hari); jejaknya cukup di "Login terakhir". Staf selalu dicatat.
+  if (user.role !== 'SISWA') await catat(prisma, user.id, 'LOGIN', 'User', user.id, null, { ip: req.ip });
   res.json({ token: sign(user), user: publik(user) });
 }));
 
@@ -42,5 +46,6 @@ authRouter.post('/ganti-password', authAwal, wrap(async (req, res) => {
 // Logout mencabut token aktif (PRD: logout mencabut token yang masih berlaku)
 authRouter.post('/logout', authAwal, wrap(async (req, res) => {
   await prisma.user.update({ where: { id: req.user.id }, data: { tokenVersion: { increment: 1 } } });
+  if (req.user.role !== 'SISWA') await catat(prisma, req.user.id, 'LOGOUT', 'User', req.user.id);
   res.status(204).end();
 }));

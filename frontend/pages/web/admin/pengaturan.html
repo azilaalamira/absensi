@@ -1,157 +1,781 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pengaturan Kehadiran - EduPresensi</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/app.css">
-<style>
-.pg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}.pg-grid>.pg-box{min-width:0}.pg-full{grid-column:1/-1}
-@media(max-width:1000px){.pg-grid{grid-template-columns:1fr}}
-.pg-box{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:20px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1)}
-.pg-hd{margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.pg-hd h3{font-size:16px;font-weight:800;color:#1f2937;display:flex;align-items:center;gap:8px}.pg-hd h3 .ms{font-size:20px;color:#15803d}
-.pg-hd p{font-size:12px;color:#6b7280}
-.pg-box{display:flex;flex-direction:column}.pg-f{display:grid;gap:16px;flex:1;align-content:space-between}.pg-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.pg-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pg-r3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;align-items:end}.pg-r3 .btn{justify-content:center;white-space:nowrap;padding-left:10px;padding-right:10px;height:40px}
-@media(max-width:560px){.pg-2,.pg-3,.pg-r3{grid-template-columns:1fr}}@media(max-width:1000px){.pg-full{grid-column:auto}}
-.pg-l{display:block;font-size:14px;font-weight:600;color:#1f2937}.pg-h{display:block;font-size:12px;font-weight:400;color:#6b7280;margin-top:5px;line-height:1.45}
-.uf{position:relative;margin-top:4px}.uf .inp{padding-right:58px}.uf .sx{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;color:#9ca3af;pointer-events:none}
-.tg{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:14px;cursor:pointer;background:#fff}
-.tg:hover{background:#f8fafc}.tg b{display:block;font-size:14px;font-weight:700;color:#1f2937}.tg small{display:block;font-size:12px;color:#6b7280;margin-top:2px;line-height:1.4}
-.sw{position:relative;flex:none;width:44px;height:26px}.sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
-.sw i{position:absolute;inset:0;background:#d1d5db;border-radius:999px;transition:.15s}.sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.15s}
-.sw input:checked+i{background:#16A34A}.sw input:checked+i::after{transform:translateX(18px)}.sw input:focus-visible+i{outline:2px solid #22C55E;outline-offset:2px}
-.sw input:disabled{cursor:not-allowed}
-#lok{display:grid;gap:20px;transition:opacity .15s}#lok.off{opacity:.45}
-.pg-bar{position:sticky;bottom:12px;z-index:20;margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:12px 16px;box-shadow:0 8px 24px -8px rgba(15,23,42,.25)}
-.pg-bar .st{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#6b7280}.pg-bar .st .ms{font-size:20px}.pg-bar.dirty{border-color:#fde68a;background:#fffbeb}.pg-bar.dirty .st{color:#92400e}
-.pg-bar .btn:disabled{opacity:.5;cursor:not-allowed}
-.pg-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:10px 12px 10px 16px;margin-bottom:16px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1)}
-.pg-meta .mt{display:flex;align-items:center;gap:8px;font-size:13px;color:#4b5563;min-width:0}.pg-meta .mt .ms{font-size:20px;color:#15803d;flex:none}.pg-meta .mt b{color:#1f2937}
-a.btn.nonaktif,.btn:disabled{opacity:.5;pointer-events:none}
-
-</style></head>
-<body><div id="page" data-title="Pengaturan Kehadiran" data-desc="Aturan absensi per mata pelajaran dan batas peringatan."><form id="fm" novalidate>
-<div class="pg-meta"><span class="mt"><span class="ms">history</span><span id="terakhir">Memuat...</span></span><button type="button" class="btn" id="bawaan" title="Isi aturan absensi, batas perhatian, dan keamanan ke nilai awal. Zona waktu dan koordinat sekolah tidak diubah."><span class="ms">restart_alt</span>Kembalikan ke bawaan</button></div>
-<div class="pg-grid">
-<section class="pg-box">
-<div class="pg-hd"><h3><span class="ms">rule</span>Aturan Absensi</h3></div>
-<div class="pg-f">
-<div class="pg-2">
-<label class="pg-l">Toleransi terlambat<div class="uf"><input name="toleransiMenit" type="number" min="0" max="120" class="inp" required><span class="sx">menit</span></div></label>
-<label class="pg-l">Lama sesi dibuka<div class="uf"><input name="durasiSesiMenit" type="number" min="1" max="240" class="inp" required><span class="sx">menit</span></div></label>
-</div>
-<label class="pg-l">Zona waktu sekolah<select name="zonaWaktu" class="inp mt-1"><option value="Asia/Jakarta">WIB (Asia/Jakarta)</option><option value="Asia/Makassar">WITA (Asia/Makassar)</option><option value="Asia/Jayapura">WIT (Asia/Jayapura)</option></select></label>
-<label class="tg"><span><b>Lampiran wajib untuk pengajuan sakit</b></span><span class="sw"><input type="checkbox" name="lampiranSakitWajib"><i></i></span></label>
-<label class="tg"><span><b>Lampiran wajib untuk pengajuan izin</b></span><span class="sw"><input type="checkbox" name="lampiranIzinWajib"><i></i></span></label>
-</div>
-</section>
-<section class="pg-box">
-<div class="pg-hd"><h3><span class="ms">verified_user</span>Keamanan Absen QR</h3></div>
-<div class="pg-f">
-<label class="tg"><span><b>Wajibkan siswa berada di sekolah</b><small>Absen QR ditolak di luar radius. Izin dan sakit tidak terpengaruh.</small></span><span class="sw"><input type="checkbox" name="lokasiWajib"><i></i></span></label>
-<div id="lok">
-<div class="pg-2">
-<label class="pg-l">Lintang (latitude)<input name="sekolahLat" type="number" step="any" class="inp mt-1" placeholder="-5.1477"></label>
-<label class="pg-l">Bujur (longitude)<input name="sekolahLng" type="number" step="any" class="inp mt-1" placeholder="119.4327"></label>
-</div>
-<div class="pg-r3">
-<label class="pg-l">Radius<div class="uf"><input name="radiusMeter" type="number" min="20" max="2000" class="inp" required><span class="sx">meter</span></div></label>
-<a id="mapsLink" class="btn nonaktif" href="#" target="_blank" rel="noopener"><span class="ms">open_in_new</span>Google Maps</a><button type="button" class="btn" id="petaBtn"><span class="ms">map</span>Pratinjau</button>
-</div>
-</div>
-<label class="tg"><span><b>Satu HP hanya untuk satu siswa</b><small>Ganti HP: reset oleh wali kelas atau admin di Rekap.</small></span><span class="sw"><input type="checkbox" name="perangkatTunggal"><i></i></span></label>
-</div>
-</section>
-<section class="pg-box pg-full">
-<div class="pg-hd"><h3><span class="ms">notification_important</span>Batas "Perlu Perhatian"</h3><p>Siswa ditandai bila salah satu batas terpenuhi.</p></div>
-<div class="pg-3">
-<label class="pg-l">Kehadiran di bawah<div class="uf"><input name="ambangKehadiran" type="number" min="0" max="100" class="inp" required><span class="sx">%</span></div></label>
-<label class="pg-l">Terlambat sebanyak<div class="uf"><input name="ambangTerlambat" type="number" min="1" max="100" class="inp" required><span class="sx">kali</span></div></label>
-<label class="pg-l">Alpa sebanyak<div class="uf"><input name="ambangAlpa" type="number" min="1" max="100" class="inp" required><span class="sx">kali</span></div></label>
-</div>
-</section>
-</div>
-<p id="er" class="text-sm text-red-600 hidden mt-3"></p>
-<div class="pg-bar" id="bar"><span class="st" id="st"><span class="ms">check_circle</span><span id="stt">Belum ada perubahan</span></span><span class="flex gap-2"><button type="button" class="btn" id="batal" disabled>Batal</button><button class="btn btn-p" id="simpan" disabled>Simpan Pengaturan</button></span></div>
-</form></div>
-<script src="../assets/js/api.js"></script>
-<script src="../assets/js/ui.js"></script>
-<script src="../assets/js/layout.js"></script>
-<script>
-const fm = document.getElementById('fm'), er = document.getElementById('er'), bar = document.getElementById('bar');
-const NUM = ['toleransiMenit', 'durasiSesiMenit', 'ambangKehadiran', 'ambangTerlambat', 'ambangAlpa', 'radiusMeter'], BOOL = ['lampiranSakitWajib', 'lampiranIzinWajib', 'lokasiWajib', 'perangkatTunggal'], FLT = ['sekolahLat', 'sekolahLng'], KEYS = [...NUM, ...BOOL, 'zonaWaktu', ...FLT];
-let awal = null, siap = false;
-const baca = () => { const o = {}; KEYS.forEach(k => { const el = fm.elements[k]; o[k] = BOOL.includes(k) ? el.checked : el.value; }); return o; };
-const isi = o => { KEYS.forEach(k => { const el = fm.elements[k]; if (BOOL.includes(k)) el.checked = !!o[k]; else el.value = o[k] === null || o[k] === undefined ? '' : String(o[k]); }); aturLokasi(); };
-const kotor = () => siap && JSON.stringify(baca()) !== JSON.stringify(awal);
-function aturLokasi() {
-  const on = fm.elements.lokasiWajib.checked;
-  document.getElementById('lok').classList.toggle('off', !on);
-  ['sekolahLat', 'sekolahLng', 'radiusMeter'].forEach(k => { fm.elements[k].disabled = !on; }); aturPeta();
-}
-const titik = () => { const a = fm.elements.sekolahLat.value, b = fm.elements.sekolahLng.value, lat = +a, lng = +b; return a !== '' && b !== '' && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null; };
-function aturPeta() {
-  const t = titik(), ok = !!t && fm.elements.lokasiWajib.checked;
-  document.getElementById('mapsLink').classList.toggle('nonaktif', !ok); document.getElementById('petaBtn').disabled = !ok;
-  if (t) document.getElementById('mapsLink').href = `https://www.google.com/maps?q=${t.lat},${t.lng}`;
-}
-function segarkan() {
-  const k = kotor(); bar.classList.toggle('dirty', k); document.getElementById('simpan').disabled = !k; document.getElementById('batal').disabled = !k;
-  bar.querySelector('.st .ms').textContent = k ? 'edit_note' : 'check_circle';
-  document.getElementById('stt').textContent = k ? 'Ada perubahan yang belum disimpan' : 'Belum ada perubahan';
-}
-document.getElementById('petaBtn').onclick = () => {
-  const t = titik(); if (!t) return;
-  const d = dialogBaru(`<div class="p-4 grid gap-3"><div class="flex items-center justify-between gap-3"><h2 class="text-base font-extrabold">Lokasi sekolah</h2><button type="button" class="btn" data-x>Tutup</button></div>
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pengaturan Kehadiran - SIHADIR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/app.css" />
+    <style>
+      .pg-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        align-items: stretch;
+      }
+      .pg-grid > .pg-box {
+        min-width: 0;
+      }
+      .pg-full {
+        grid-column: 1/-1;
+      }
+      @media (max-width: 1000px) {
+        .pg-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .pg-box {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        padding: 20px;
+        box-shadow: 0 2px 12px -4px rgba(15, 23, 42, 0.1);
+      }
+      .pg-hd {
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .pg-hd h3 {
+        font-size: 16px;
+        font-weight: 800;
+        color: #1f2937;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .pg-hd h3 .ms {
+        font-size: 20px;
+        color: #15803d;
+      }
+      .pg-hd p {
+        font-size: 12px;
+        color: #6b7280;
+      }
+      .pg-box {
+        display: flex;
+        flex-direction: column;
+      }
+      .pg-f {
+        display: grid;
+        gap: 16px;
+        flex: 1;
+        align-content: space-between;
+      }
+      .pg-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .pg-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .pg-r3 {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr 1fr;
+        gap: 12px;
+        align-items: end;
+      }
+      .pg-r3 .btn {
+        justify-content: center;
+        white-space: nowrap;
+        padding-left: 10px;
+        padding-right: 10px;
+        height: 40px;
+      }
+      @media (max-width: 560px) {
+        .pg-2,
+        .pg-3,
+        .pg-r3 {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 1000px) {
+        .pg-full {
+          grid-column: auto;
+        }
+      }
+      .pg-l {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #1f2937;
+      }
+      .pg-h {
+        display: block;
+        font-size: 12px;
+        font-weight: 400;
+        color: #6b7280;
+        margin-top: 5px;
+        line-height: 1.45;
+      }
+      .uf {
+        position: relative;
+        margin-top: 4px;
+      }
+      .uf .inp {
+        padding-right: 58px;
+      }
+      .uf .sx {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 12px;
+        font-weight: 700;
+        color: #9ca3af;
+        pointer-events: none;
+      }
+      .tg {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 14px;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        cursor: pointer;
+        background: #fff;
+      }
+      .tg:hover {
+        background: #f8fafc;
+      }
+      .tg b {
+        display: block;
+        font-size: 14px;
+        font-weight: 700;
+        color: #1f2937;
+      }
+      .tg small {
+        display: block;
+        font-size: 12px;
+        color: #6b7280;
+        margin-top: 2px;
+        line-height: 1.4;
+      }
+      .sw {
+        position: relative;
+        flex: none;
+        width: 44px;
+        height: 26px;
+      }
+      .sw input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        cursor: pointer;
+        z-index: 1;
+      }
+      .sw i {
+        position: absolute;
+        inset: 0;
+        background: #d1d5db;
+        border-radius: 999px;
+        transition: 0.15s;
+      }
+      .sw i::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        transition: 0.15s;
+      }
+      .sw input:checked + i {
+        background: #16a34a;
+      }
+      .sw input:checked + i::after {
+        transform: translateX(18px);
+      }
+      .sw input:focus-visible + i {
+        outline: 2px solid #22c55e;
+        outline-offset: 2px;
+      }
+      .sw input:disabled {
+        cursor: not-allowed;
+      }
+      #lok {
+        display: grid;
+        gap: 20px;
+        transition: opacity 0.15s;
+      }
+      #lok.off {
+        opacity: 0.45;
+      }
+      .pg-bar {
+        position: sticky;
+        bottom: 12px;
+        z-index: 20;
+        margin-top: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 12px 16px;
+        box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.25);
+      }
+      .pg-bar .st {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #6b7280;
+      }
+      .pg-bar .st .ms {
+        font-size: 20px;
+      }
+      .pg-bar.dirty {
+        border-color: #fde68a;
+        background: #fffbeb;
+      }
+      .pg-bar.dirty .st {
+        color: #92400e;
+      }
+      .pg-bar .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .pg-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 10px 12px 10px 16px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 12px -4px rgba(15, 23, 42, 0.1);
+      }
+      .pg-meta .mt {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: #4b5563;
+        min-width: 0;
+      }
+      .pg-meta .mt .ms {
+        font-size: 20px;
+        color: #15803d;
+        flex: none;
+      }
+      .pg-meta .mt b {
+        color: #1f2937;
+      }
+      a.btn.nonaktif,
+      .btn:disabled {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="page"
+      data-title="Pengaturan Kehadiran"
+      data-desc="Aturan absensi per mata pelajaran dan batas peringatan."
+    >
+      <form id="fm" novalidate>
+        <div class="pg-meta">
+          <span class="mt"
+            ><span class="ms">history</span
+            ><span id="terakhir">Memuat...</span></span
+          ><button
+            type="button"
+            class="btn"
+            id="bawaan"
+            title="Isi aturan absensi, batas perhatian, dan keamanan ke nilai awal. Zona waktu dan koordinat sekolah tidak diubah."
+          >
+            <span class="ms">restart_alt</span>Kembalikan ke bawaan
+          </button>
+        </div>
+        <div class="pg-grid">
+          <section class="pg-box">
+            <div class="pg-hd">
+              <h3><span class="ms">rule</span>Aturan Absensi</h3>
+            </div>
+            <div class="pg-f">
+              <div class="pg-2">
+                <label class="pg-l"
+                  >Toleransi terlambat
+                  <div class="uf">
+                    <input
+                      name="toleransiMenit"
+                      type="number"
+                      min="0"
+                      max="120"
+                      class="inp"
+                      required
+                    /><span class="sx">menit</span>
+                  </div></label
+                >
+                <label class="pg-l"
+                  >Lama sesi dibuka
+                  <div class="uf">
+                    <input
+                      name="durasiSesiMenit"
+                      type="number"
+                      min="1"
+                      max="240"
+                      class="inp"
+                      required
+                    /><span class="sx">menit</span>
+                  </div></label
+                >
+              </div>
+              <label class="pg-l"
+                >Zona waktu sekolah<select name="zonaWaktu" class="inp mt-1">
+                  <option value="Asia/Jakarta">WIB (Asia/Jakarta)</option>
+                  <option value="Asia/Makassar">WITA (Asia/Makassar)</option>
+                  <option value="Asia/Jayapura">WIT (Asia/Jayapura)</option>
+                </select></label
+              >
+              <label class="tg"
+                ><span><b>Lampiran wajib untuk pengajuan sakit</b></span
+                ><span class="sw"
+                  ><input
+                    type="checkbox"
+                    name="lampiranSakitWajib" /><i></i></span
+              ></label>
+              <label class="tg"
+                ><span><b>Lampiran wajib untuk pengajuan izin</b></span
+                ><span class="sw"
+                  ><input
+                    type="checkbox"
+                    name="lampiranIzinWajib" /><i></i></span
+              ></label>
+            </div>
+          </section>
+          <section class="pg-box">
+            <div class="pg-hd">
+              <h3><span class="ms">verified_user</span>Keamanan Absen QR</h3>
+            </div>
+            <div class="pg-f">
+              <label class="tg"
+                ><span
+                  ><b>Wajibkan siswa berada di sekolah</b
+                  ><small
+                    >Absen QR ditolak di luar radius. Izin dan sakit tidak
+                    terpengaruh.</small
+                  ></span
+                ><span class="sw"
+                  ><input type="checkbox" name="lokasiWajib" /><i></i></span
+              ></label>
+              <div id="lok">
+                <div class="pg-2">
+                  <label class="pg-l"
+                    >Lintang (latitude)<input
+                      name="sekolahLat"
+                      type="number"
+                      step="any"
+                      class="inp mt-1"
+                      placeholder="-5.1477"
+                  /></label>
+                  <label class="pg-l"
+                    >Bujur (longitude)<input
+                      name="sekolahLng"
+                      type="number"
+                      step="any"
+                      class="inp mt-1"
+                      placeholder="119.4327"
+                  /></label>
+                </div>
+                <div class="pg-r3">
+                  <label class="pg-l"
+                    >Radius
+                    <div class="uf">
+                      <input
+                        name="radiusMeter"
+                        type="number"
+                        min="20"
+                        max="2000"
+                        class="inp"
+                        required
+                      /><span class="sx">meter</span>
+                    </div></label
+                  >
+                  <a
+                    id="mapsLink"
+                    class="btn nonaktif"
+                    href="#"
+                    target="_blank"
+                    rel="noopener"
+                    ><span class="ms">open_in_new</span>Google Maps</a
+                  ><button type="button" class="btn" id="petaBtn">
+                    <span class="ms">map</span>Pratinjau
+                  </button>
+                </div>
+              </div>
+              <label class="tg"
+                ><span
+                  ><b>Satu HP hanya untuk satu siswa</b
+                  ><small
+                    >Ganti HP: reset oleh wali kelas atau admin di Rekap.</small
+                  ></span
+                ><span class="sw"
+                  ><input
+                    type="checkbox"
+                    name="perangkatTunggal" /><i></i></span
+              ></label>
+            </div>
+          </section>
+          <section class="pg-box pg-full">
+            <div class="pg-hd">
+              <h3>
+                <span class="ms">notification_important</span>Batas "Perlu
+                Perhatian"
+              </h3>
+              <p>Siswa ditandai bila salah satu batas terpenuhi.</p>
+            </div>
+            <div class="pg-3">
+              <label class="pg-l"
+                >Kehadiran di bawah
+                <div class="uf">
+                  <input
+                    name="ambangKehadiran"
+                    type="number"
+                    min="0"
+                    max="100"
+                    class="inp"
+                    required
+                  /><span class="sx">%</span>
+                </div></label
+              >
+              <label class="pg-l"
+                >Terlambat sebanyak
+                <div class="uf">
+                  <input
+                    name="ambangTerlambat"
+                    type="number"
+                    min="1"
+                    max="100"
+                    class="inp"
+                    required
+                  /><span class="sx">kali</span>
+                </div></label
+              >
+              <label class="pg-l"
+                >Alpa sebanyak
+                <div class="uf">
+                  <input
+                    name="ambangAlpa"
+                    type="number"
+                    min="1"
+                    max="100"
+                    class="inp"
+                    required
+                  /><span class="sx">kali</span>
+                </div></label
+              >
+            </div>
+          </section>
+        </div>
+        <p id="er" class="text-sm text-red-600 hidden mt-3"></p>
+        <div class="pg-bar" id="bar">
+          <span class="st" id="st"
+            ><span class="ms">check_circle</span
+            ><span id="stt">Belum ada perubahan</span></span
+          ><span class="flex gap-2"
+            ><button type="button" class="btn" id="batal" disabled>Batal</button
+            ><button class="btn btn-p" id="simpan" disabled>
+              Simpan Pengaturan
+            </button></span
+          >
+        </div>
+      </form>
+    </div>
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/ui.js"></script>
+    <script src="../assets/js/layout.js"></script>
+    <script>
+      const fm = document.getElementById("fm"),
+        er = document.getElementById("er"),
+        bar = document.getElementById("bar");
+      const NUM = [
+          "toleransiMenit",
+          "durasiSesiMenit",
+          "ambangKehadiran",
+          "ambangTerlambat",
+          "ambangAlpa",
+          "radiusMeter",
+        ],
+        BOOL = [
+          "lampiranSakitWajib",
+          "lampiranIzinWajib",
+          "lokasiWajib",
+          "perangkatTunggal",
+        ],
+        FLT = ["sekolahLat", "sekolahLng"],
+        KEYS = [...NUM, ...BOOL, "zonaWaktu", ...FLT];
+      let awal = null,
+        siap = false;
+      const baca = () => {
+        const o = {};
+        KEYS.forEach((k) => {
+          const el = fm.elements[k];
+          o[k] = BOOL.includes(k) ? el.checked : el.value;
+        });
+        return o;
+      };
+      const isi = (o) => {
+        KEYS.forEach((k) => {
+          const el = fm.elements[k];
+          if (BOOL.includes(k)) el.checked = !!o[k];
+          else
+            el.value = o[k] === null || o[k] === undefined ? "" : String(o[k]);
+        });
+        aturLokasi();
+      };
+      const kotor = () =>
+        siap && JSON.stringify(baca()) !== JSON.stringify(awal);
+      function aturLokasi() {
+        const on = fm.elements.lokasiWajib.checked;
+        document.getElementById("lok").classList.toggle("off", !on);
+        ["sekolahLat", "sekolahLng", "radiusMeter"].forEach((k) => {
+          fm.elements[k].disabled = !on;
+        });
+        aturPeta();
+      }
+      const titik = () => {
+        const a = fm.elements.sekolahLat.value,
+          b = fm.elements.sekolahLng.value,
+          lat = +a,
+          lng = +b;
+        return a !== "" &&
+          b !== "" &&
+          Number.isFinite(lat) &&
+          Number.isFinite(lng) &&
+          Math.abs(lat) <= 90 &&
+          Math.abs(lng) <= 180
+          ? { lat, lng }
+          : null;
+      };
+      function aturPeta() {
+        const t = titik(),
+          ok = !!t && fm.elements.lokasiWajib.checked;
+        document.getElementById("mapsLink").classList.toggle("nonaktif", !ok);
+        document.getElementById("petaBtn").disabled = !ok;
+        if (t)
+          document.getElementById("mapsLink").href =
+            `https://www.google.com/maps?q=${t.lat},${t.lng}`;
+      }
+      function segarkan() {
+        const k = kotor();
+        bar.classList.toggle("dirty", k);
+        document.getElementById("simpan").disabled = !k;
+        document.getElementById("batal").disabled = !k;
+        bar.querySelector(".st .ms").textContent = k
+          ? "edit_note"
+          : "check_circle";
+        document.getElementById("stt").textContent = k
+          ? "Ada perubahan yang belum disimpan"
+          : "Belum ada perubahan";
+      }
+      document.getElementById("petaBtn").onclick = () => {
+        const t = titik();
+        if (!t) return;
+        const d = dialogBaru(
+          `<div class="p-4 grid gap-3"><div class="flex items-center justify-between gap-3"><h2 class="text-base font-extrabold">Lokasi sekolah</h2><button type="button" class="btn" data-x>Tutup</button></div>
     <iframe title="Pratinjau lokasi sekolah" referrerpolicy="no-referrer" style="width:100%;height:min(60vh,440px);border:1px solid #e5e7eb;border-radius:14px;background:#f1f5f9" src="https://maps.google.com/maps?q=${t.lat},${t.lng}&z=17&output=embed"></iframe>
-    <p class="text-xs text-gray-500">Siswa dianggap di sekolah bila berada dalam ${esc(fm.elements.radiusMeter.value || '...')} m dari titik ini.</p></div>`, 720);
-  d.querySelector('[data-x]').onclick = () => d.close();
-};
-fm.addEventListener('input', () => { aturLokasi(); segarkan(); }); fm.addEventListener('change', () => { aturLokasi(); segarkan(); });
-document.getElementById('batal').onclick = () => { isi(awal); er.classList.add('hidden'); segarkan(); };
-window.addEventListener('beforeunload', e => { if (kotor()) { e.preventDefault(); e.returnValue = ''; } });
-let zonaSekarang = 'Asia/Jakarta';
-async function muatTerakhir() {
-  const el = document.getElementById('terakhir');
-  try {
-    const r = await api('/pengaturan/terakhir');
-    if (!r) { el.innerHTML = 'Belum pernah diubah. Masih memakai nilai bawaan.'; return; }
-    const w = new Date(r.waktu).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: zonaSekarang });
-    el.innerHTML = `Terakhir diubah oleh <b>${esc(r.oleh ? r.oleh.nama : 'akun yang sudah dihapus')}</b> pada ${esc(w)}`;
-  } catch { el.closest('.mt').style.visibility = 'hidden'; }
-}
-(async () => { try { const v = await api('/pengaturan'); zonaSekarang = v.zonaWaktu; isi(v); awal = baca(); siap = true; segarkan(); } catch (e) { toast(errText(e)); } muatTerakhir(); })();
-const BAWAAN = { toleransiMenit: 10, durasiSesiMenit: 15, lampiranSakitWajib: true, lampiranIzinWajib: false, ambangKehadiran: 75, ambangTerlambat: 3, ambangAlpa: 3, lokasiWajib: false, radiusMeter: 150, perangkatTunggal: false };
-document.getElementById('bawaan').onclick = () => {
-  isi({ ...baca(), ...BAWAAN }); segarkan(); er.classList.add('hidden');
-  toast(kotor() ? 'Nilai bawaan diisi. Tekan Simpan Pengaturan untuk menerapkan.' : 'Pengaturan sudah sama dengan nilai bawaan.');
-};
-const namaZona = v => { const o = [...fm.elements.zonaWaktu.options].find(x => x.value === v); return o ? o.text : v; };
-function dampak(b) {
-  const a = awal, d = [];
-  if (a.zonaWaktu !== b.zonaWaktu) d.push(['Zona waktu', `${namaZona(a.zonaWaktu)} menjadi ${namaZona(b.zonaWaktu)}`, 'Mengubah penentuan "hari ini" dan batas terlambat untuk semua sesi.']);
-  if (a.lokasiWajib !== b.lokasiWajib) d.push(['Wajib berada di sekolah', b.lokasiWajib ? 'Dinyalakan' : 'Dimatikan', b.lokasiWajib ? 'Siswa yang absen QR di luar radius sekolah akan ditolak.' : 'Siswa bisa absen QR dari mana saja.']);
-  else if (b.lokasiWajib && (+a.sekolahLat !== +b.sekolahLat || +a.sekolahLng !== +b.sekolahLng || +a.radiusMeter !== +b.radiusMeter)) d.push(['Titik atau radius sekolah', 'Diubah', 'Siswa di luar area yang baru akan ditolak saat absen QR. Pastikan titiknya benar.']);
-  if (a.perangkatTunggal !== b.perangkatTunggal) d.push(['Satu HP satu siswa', b.perangkatTunggal ? 'Dinyalakan' : 'Dimatikan', b.perangkatTunggal ? 'HP siswa terikat ke akunnya pada absen QR pertama.' : 'Satu HP bisa dipakai absen oleh banyak akun.']);
-  return d;
-}
-function konfirmasi(daftar) {
-  return new Promise(res => {
-    let ya = false;
-    const d = dialogBaru(`<div class="p-6 grid gap-4"><h2 class="text-lg font-extrabold">Simpan perubahan penting?</h2>
+    <p class="text-xs text-gray-500">Siswa dianggap di sekolah bila berada dalam ${esc(fm.elements.radiusMeter.value || "...")} m dari titik ini.</p></div>`,
+          720,
+        );
+        d.querySelector("[data-x]").onclick = () => d.close();
+      };
+      fm.addEventListener("input", () => {
+        aturLokasi();
+        segarkan();
+      });
+      fm.addEventListener("change", () => {
+        aturLokasi();
+        segarkan();
+      });
+      document.getElementById("batal").onclick = () => {
+        isi(awal);
+        er.classList.add("hidden");
+        segarkan();
+      };
+      window.addEventListener("beforeunload", (e) => {
+        if (kotor()) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+      let zonaSekarang = "Asia/Jakarta";
+      async function muatTerakhir() {
+        const el = document.getElementById("terakhir");
+        try {
+          const r = await api("/pengaturan/terakhir");
+          if (!r) {
+            el.innerHTML = "Belum pernah diubah. Masih memakai nilai bawaan.";
+            return;
+          }
+          const w = new Date(r.waktu).toLocaleString("id-ID", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: zonaSekarang,
+          });
+          el.innerHTML = `Terakhir diubah oleh <b>${esc(r.oleh ? r.oleh.nama : "akun yang sudah dihapus")}</b> pada ${esc(w)}`;
+        } catch {
+          el.closest(".mt").style.visibility = "hidden";
+        }
+      }
+      (async () => {
+        try {
+          const v = await api("/pengaturan");
+          zonaSekarang = v.zonaWaktu;
+          isi(v);
+          awal = baca();
+          siap = true;
+          segarkan();
+        } catch (e) {
+          toast(errText(e));
+        }
+        muatTerakhir();
+      })();
+      const BAWAAN = {
+        toleransiMenit: 10,
+        durasiSesiMenit: 15,
+        lampiranSakitWajib: true,
+        lampiranIzinWajib: false,
+        ambangKehadiran: 75,
+        ambangTerlambat: 3,
+        ambangAlpa: 3,
+        lokasiWajib: false,
+        radiusMeter: 150,
+        perangkatTunggal: false,
+      };
+      document.getElementById("bawaan").onclick = () => {
+        isi({ ...baca(), ...BAWAAN });
+        segarkan();
+        er.classList.add("hidden");
+        toast(
+          kotor()
+            ? "Nilai bawaan diisi. Tekan Simpan Pengaturan untuk menerapkan."
+            : "Pengaturan sudah sama dengan nilai bawaan.",
+        );
+      };
+      const namaZona = (v) => {
+        const o = [...fm.elements.zonaWaktu.options].find((x) => x.value === v);
+        return o ? o.text : v;
+      };
+      function dampak(b) {
+        const a = awal,
+          d = [];
+        if (a.zonaWaktu !== b.zonaWaktu)
+          d.push([
+            "Zona waktu",
+            `${namaZona(a.zonaWaktu)} menjadi ${namaZona(b.zonaWaktu)}`,
+            'Mengubah penentuan "hari ini" dan batas terlambat untuk semua sesi.',
+          ]);
+        if (a.lokasiWajib !== b.lokasiWajib)
+          d.push([
+            "Wajib berada di sekolah",
+            b.lokasiWajib ? "Dinyalakan" : "Dimatikan",
+            b.lokasiWajib
+              ? "Siswa yang absen QR di luar radius sekolah akan ditolak."
+              : "Siswa bisa absen QR dari mana saja.",
+          ]);
+        else if (
+          b.lokasiWajib &&
+          (+a.sekolahLat !== +b.sekolahLat ||
+            +a.sekolahLng !== +b.sekolahLng ||
+            +a.radiusMeter !== +b.radiusMeter)
+        )
+          d.push([
+            "Titik atau radius sekolah",
+            "Diubah",
+            "Siswa di luar area yang baru akan ditolak saat absen QR. Pastikan titiknya benar.",
+          ]);
+        if (a.perangkatTunggal !== b.perangkatTunggal)
+          d.push([
+            "Satu HP satu siswa",
+            b.perangkatTunggal ? "Dinyalakan" : "Dimatikan",
+            b.perangkatTunggal
+              ? "HP siswa terikat ke akunnya pada absen QR pertama."
+              : "Satu HP bisa dipakai absen oleh banyak akun.",
+          ]);
+        return d;
+      }
+      function konfirmasi(daftar) {
+        return new Promise((res) => {
+          let ya = false;
+          const d = dialogBaru(
+            `<div class="p-6 grid gap-4"><h2 class="text-lg font-extrabold">Simpan perubahan penting?</h2>
       <p class="text-sm text-gray-600">Perubahan berikut langsung berlaku untuk seluruh sekolah.</p>
-      <ul class="grid gap-2">${daftar.map(([j, n, k]) => `<li class="text-sm bg-yellow-50 border border-yellow-200 text-yellow-900 rounded-xl p-3"><b>${esc(j)}:</b> ${esc(n)}<br><span class="text-xs">${esc(k)}</span></li>`).join('')}</ul>
-      <div class="flex justify-end gap-2"><button type="button" class="btn" data-b>Periksa lagi</button><button type="button" class="btn btn-p" data-y>Ya, simpan</button></div></div>`, 480);
-    d.querySelector('[data-b]').onclick = () => d.close(); d.querySelector('[data-y]').onclick = () => { ya = true; d.close(); };
-    d.addEventListener('close', () => res(ya));
-  });
-}
-fm.onsubmit = async e => {
-  e.preventDefault(); er.classList.add('hidden');
-  const g = k => fm.elements[k].value, body = { zonaWaktu: g('zonaWaktu') };
-  NUM.forEach(k => { body[k] = +g(k); }); BOOL.forEach(k => { body[k] = fm.elements[k].checked; }); FLT.forEach(k => { body[k] = g(k) === '' ? null : +g(k); });
-  if (NUM.some(k => g(k) === '')) { er.textContent = 'Lengkapi semua isian angka.'; er.classList.remove('hidden'); return; }
-  const dp = dampak(baca()); if (dp.length && !(await konfirmasi(dp))) return;
-  const btn = document.getElementById('simpan'); btn.disabled = true;
-  try { await api('/pengaturan', { method: 'PUT', body }); awal = baca(); zonaSekarang = awal.zonaWaktu; toast('Pengaturan disimpan'); muatTerakhir(); }
-  catch (x) { er.textContent = errText(x); er.classList.remove('hidden'); }
-  segarkan();
-};
-</script></body></html>
+      <ul class="grid gap-2">${daftar.map(([j, n, k]) => `<li class="text-sm bg-yellow-50 border border-yellow-200 text-yellow-900 rounded-xl p-3"><b>${esc(j)}:</b> ${esc(n)}<br><span class="text-xs">${esc(k)}</span></li>`).join("")}</ul>
+      <div class="flex justify-end gap-2"><button type="button" class="btn" data-b>Periksa lagi</button><button type="button" class="btn btn-p" data-y>Ya, simpan</button></div></div>`,
+            480,
+          );
+          d.querySelector("[data-b]").onclick = () => d.close();
+          d.querySelector("[data-y]").onclick = () => {
+            ya = true;
+            d.close();
+          };
+          d.addEventListener("close", () => res(ya));
+        });
+      }
+      fm.onsubmit = async (e) => {
+        e.preventDefault();
+        er.classList.add("hidden");
+        const g = (k) => fm.elements[k].value,
+          body = { zonaWaktu: g("zonaWaktu") };
+        NUM.forEach((k) => {
+          body[k] = +g(k);
+        });
+        BOOL.forEach((k) => {
+          body[k] = fm.elements[k].checked;
+        });
+        FLT.forEach((k) => {
+          body[k] = g(k) === "" ? null : +g(k);
+        });
+        if (NUM.some((k) => g(k) === "")) {
+          er.textContent = "Lengkapi semua isian angka.";
+          er.classList.remove("hidden");
+          return;
+        }
+        const dp = dampak(baca());
+        if (dp.length && !(await konfirmasi(dp))) return;
+        const btn = document.getElementById("simpan");
+        btn.disabled = true;
+        try {
+          await api("/pengaturan", { method: "PUT", body });
+          awal = baca();
+          zonaSekarang = awal.zonaWaktu;
+          toast("Pengaturan disimpan");
+          muatTerakhir();
+        } catch (x) {
+          er.textContent = errText(x);
+          er.classList.remove("hidden");
+        }
+        segarkan();
+      };
+    </script>
+  </body>
+</html>

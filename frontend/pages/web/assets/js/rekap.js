@@ -539,6 +539,8 @@ function mulaiRekap() {
     $('#kf').innerHTML = kelas.map(x => `<option value="${x.id}">${esc(x.nama)}${user.role === 'GURU' && x.wali ? ' (wali kelas)' : ''}</option>`).join('');
     const awal = params.get('kelas'); if (awal && kelas.some(x => String(x.id) === awal)) $('#kf').value = awal;
     if (t.data.some(x => x.aktif)) { $('#pm').value = 'semester'; tampilMode(); }
+    const bp = params.get('bulan'); if (/^\d{4}-(0[1-9]|1[0-2])$/.test(bp || '')) { $('#pm').value = 'bulan'; tampilMode(); $('#bl').value = bp; }
+    const tp = params.get('tampilan'); if (['banding', 'tren'].includes(tp)) $('#tm').value = tp;
     muat();
   })();
 }

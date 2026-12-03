@@ -1,6 +1,10 @@
 import crypto from 'node:crypto';
 import { prisma } from '../db.js';
 import { ambilPengaturan } from './pengaturan.js';
+import { waktuSekolah, keMenit } from './waktu.js';
+
+/** Sesi boleh dibuka paling awal sekian menit sebelum jam pelajaran dimulai. */
+export const BUKA_AWAL_MENIT = 15;
 
 // ---- QR dinamis: kode berganti tiap QR_PERIODE_DETIK; kode periode sebelumnya masih diterima (toleransi jam tangan/jaringan).
 const periode = () => Math.max(10, parseInt(process.env.QR_PERIODE_DETIK) || 30);
@@ -20,6 +24,14 @@ export const bacaToken = () => crypto.randomBytes(32).toString('hex');
 /** Sesi dianggap masih menerima absen selama DIBUKA dan belum melewati durasi (Pengaturan.durasiSesiMenit). */
 export const sesiAktif = (sesi, durasiMenit, now = Date.now()) =>
   sesi.status === 'DIBUKA' && !!sesi.dibukaPada && now < sesi.dibukaPada.getTime() + durasiMenit * 60000;
+
+/** Lama sesi (menit) sejak dibukaPada. Bila dibuka sebelum jam mulai, jendela dihitung dari jam mulai (bukan dari saat dibuka),
+ *  sehingga sesi yang dibuka lebih awal tidak habis sebelum/begitu pelajaran dimulai. */
+export const durasiEfektif = (sesi, peng, jamMulai) => {
+  if (!sesi?.dibukaPada) return peng.durasiSesiMenit;
+  const w = waktuSekolah(peng.zonaWaktu, sesi.dibukaPada);
+  return peng.durasiSesiMenit + Math.max(0, keMenit(jamMulai) - w.menit);
+};
 
 /** Siswa aktif di kelas yang punya pengajuan DISETUJUI pada tanggal sesi -> catatan IZIN/SAKIT (sumber PENGAJUAN). */
 async function isiIzin(tx, sesi, kelasId) {
@@ -50,8 +62,9 @@ export async function tutupSesi(sesiId) {
 
 /** Tutup semua sesi yang durasinya habis (dipanggil berkala dari server.js). */
 export async function tutupKadaluarsa() {
-  const { durasiSesiMenit } = await ambilPengaturan();
-  const lewat = await prisma.sesiAbsensi.findMany({ where: { status: 'DIBUKA', dibukaPada: { lt: new Date(Date.now() - durasiSesiMenit * 60000) } }, select: { id: true } });
+  const peng = await ambilPengaturan();
+  const buka = await prisma.sesiAbsensi.findMany({ where: { status: 'DIBUKA', dibukaPada: { lt: new Date(Date.now() - peng.durasiSesiMenit * 60000) } }, include: { jadwal: { select: { jamMulai: true } } } });
+  const lewat = buka.filter(s => !sesiAktif(s, durasiEfektif(s, peng, s.jadwal.jamMulai)));
   for (const s of lewat) await tutupSesi(s.id);
   return lewat.length;
 }

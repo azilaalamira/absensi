@@ -5,7 +5,7 @@ import { HttpError, wrap, parse } from '../lib/http.js';
 import { auth, roles } from '../middleware/auth.js';
 import { ambilPengaturan } from '../lib/pengaturan.js';
 import { waktuSekolah, tglDate, keMenit } from '../lib/waktu.js';
-import { kodeValid, sesiAktif } from '../lib/sesi.js';
+import { kodeValid, sesiAktif, durasiEfektif } from '../lib/sesi.js';
 import { ambilPeriode } from '../lib/periode.js';
 import { periksaLokasi } from '../lib/lokasi.js';
 import { periksaPerangkat } from '../lib/perangkat.js';
@@ -32,7 +32,7 @@ saya.get('/profil', wrap(async (req, res) => {
     tahunAjaran: ta && { id: ta.id, nama: ta.nama, semester: ta.semester, mulai: ta.mulai.toISOString().slice(0, 10), selesai: ta.selesai.toISOString().slice(0, 10) } });
 }));
 
-// Jadwal kelas hari ini + status absen tiap mapel: BELUM_DIBUKA | AKTIF (bisa absen) | HADIR | TERLAMBAT | IZIN | SAKIT | ALPA | DITUTUP
+// Jadwal kelas hari ini + status absen tiap mapel: BELUM_DIBUKA | AKTIF (bisa absen) | HADIR | TERLAMBAT | IZIN | SAKIT | ALPA | DITUTUP. `fase` = BELUM_MULAI | BERJALAN | LEWAT (menurut jam sekolah).
 saya.get('/jadwal-hari-ini', wrap(async (req, res) => {
   const siswa = await profil(req.user), peng = await ambilPengaturan(), w = waktuSekolah(peng.zonaWaktu), tanggal = tglDate(w.tanggal);
   const libur = await prisma.hariLibur.findUnique({ where: { tanggal } });
@@ -40,9 +40,11 @@ saya.get('/jadwal-hari-ini', wrap(async (req, res) => {
   const rows = await prisma.jadwal.findMany({ where: { kelasId: siswa.kelasId, hari: w.hari, kelas: { tahunAjaran: { aktif: true } } },
     include: { mapel: true, guru: true, sesi: { where: { tanggal }, include: { kehadiran: { where: { siswaId: siswa.id } } } } }, orderBy: [{ jamMulai: 'asc' }, { id: 'asc' }] });
   res.json({ tanggal: w.tanggal, hariLibur: null, data: rows.map(j => {
-    const s = j.sesi[0], k = s?.kehadiran[0] || null, aktif = !!s && sesiAktif(s, peng.durasiSesiMenit);
+    const s = j.sesi[0], k = s?.kehadiran[0] || null, aktif = !!s && sesiAktif(s, durasiEfektif(s, peng, j.jamMulai));
     return { jadwalId: j.id, mapel: j.mapel.nama, guru: j.guru.nama, jamMulai: j.jamMulai, jamSelesai: j.jamSelesai, ruang: j.ruang, sesiId: s?.id || null,
-      status: k ? k.status : !s ? 'BELUM_DIBUKA' : aktif ? 'AKTIF' : 'DITUTUP', waktuAbsen: k?.waktuAbsen || null, bisaAbsen: aktif && !k };
+      status: k ? k.status : !s ? 'BELUM_DIBUKA' : aktif ? 'AKTIF' : 'DITUTUP', waktuAbsen: k?.waktuAbsen || null, bisaAbsen: aktif && !k,
+      // Posisi jam pelajaran terhadap waktu sekolah (server): BELUM_MULAI | BERJALAN | LEWAT. Frontend memakainya agar tidak bergantung pada jam HP.
+      fase: w.menit < keMenit(j.jamMulai) ? 'BELUM_MULAI' : w.menit < keMenit(j.jamSelesai) ? 'BERJALAN' : 'LEWAT' };
   }) });
 }));
 
@@ -97,7 +99,7 @@ absen.post('/', auth, roles('SISWA'), batas, wrap(async (req, res) => {
   if (!sesi) throw new HttpError(404, 'Sesi absensi tidak ditemukan');
   if (sesi.jadwal.kelasId !== siswa.kelasId) throw new HttpError(403, 'Sesi ini bukan untuk kelas Anda'); // hanya jadwal kelas siswa
   const peng = await ambilPengaturan();
-  if (!sesiAktif(sesi, peng.durasiSesiMenit)) throw new HttpError(409, 'Sesi absensi belum dibuka atau sudah ditutup');
+  if (!sesiAktif(sesi, durasiEfektif(sesi, peng, sesi.jadwal.jamMulai))) throw new HttpError(409, 'Sesi absensi belum dibuka atau sudah ditutup');
   if (!sesi.qrToken || !kodeValid(sesi.qrToken, kode)) throw new HttpError(400, 'QR tidak valid atau sudah kedaluwarsa. Pindai ulang QR yang sedang tampil');
 
   const kunci = { sesiId_siswaId: { sesiId, siswaId: siswa.id } };

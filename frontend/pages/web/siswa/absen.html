@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jadwal & Absen Mapel - EduPresensi</title>
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jadwal & Absen Mapel - SIHADIR</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/app.css"><link rel="stylesheet" href="../assets/css/absensi.css">
@@ -8,7 +8,7 @@
 .ab-empty{grid-column:1/-1;background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:42px 24px;text-align:center;box-shadow:0 2px 12px -4px rgba(15,23,42,.08)}
 .ab-empty-ic{width:64px;height:64px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;background:#f0fdf4;color:#15803d}
 .ab-empty-ic.libur{background:#fef3c7;color:#b45309}
-</style></head>
+.hasil-mini{display:flex;align-items:center;gap:10px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:14px;padding:9px 12px 9px 14px;font-size:14px;font-weight:700;color:#166534}.hasil-mini.t{background:#FFF7ED;border-color:#FED7AA;color:#9A3412}.hasil-mini .ms{font-size:20px}.hasil-mini .i{flex:1;min-width:0;overflow-wrap:anywhere}.hasil-mini button{border:0;background:none;color:inherit;cursor:pointer;padding:2px;border-radius:8px;display:inline-flex;opacity:.7}.hasil-mini button:hover{opacity:1;background:rgba(0,0,0,.06)}</style></head>
 <body><div id="page" data-roles="SISWA" data-title="Jadwal &amp; Absen Mapel" data-desc="Absen dilakukan di setiap mata pelajaran. Saat guru membuka sesi, pindai QR di layar kelas dengan kamera HP."><div id="hasil" class="mb-4"></div>
 <div class="ab-top">
   <div class="ab-tgl"><span class="ms text-green-700" style="font-size:19px">calendar_today</span><span id="tgl">Memuat tanggal...</span></div>
@@ -25,13 +25,19 @@
   const user = getUser();
   if (!user || user.role !== 'SISWA' || !localStorage.getItem('token')) return; // layout.js sudah mengalihkan ke login
   const $ = id => document.getElementById(id);
-  let sibuk = false, tanda = '';
+  let sibuk = false, tanda = '', tMini = null;
 
   /* ---- Halaman tujuan QR: ?sesi=..&kode=.. dari tautan di QR ---- */
   const q = new URLSearchParams(location.search), sesiQ = parseInt(q.get('sesi')), kodeQ = bersihKode(q.get('kode'));
   if (q.has('sesi') || q.has('kode')) history.replaceState(null, '', location.pathname); // cegah kirim ulang saat halaman dimuat ulang
 
-  const kartu = (ikon, warna, judul, isi) => { $('hasil').innerHTML = `<div class="hasil"><span class="ms" style="color:${warna}">${ikon}</span><h2 class="text-xl font-extrabold">${esc(judul)}</h2>${isi}</div>`; $('hasil').scrollIntoView({ block: 'nearest' }); };
+  const kartu = (ikon, warna, judul, isi) => { clearTimeout(tMini); $('hasil').innerHTML = `<div class="hasil"><span class="ms" style="color:${warna}">${ikon}</span><h2 class="text-xl font-extrabold">${esc(judul)}</h2>${isi}</div>`; $('hasil').scrollIntoView({ block: 'nearest' }); };
+  // Setelah berhasil absen, kartu besar mengecil menjadi satu baris supaya jadwal kembali terlihat.
+  const ringkasBaris = k => {
+    const t = k.status !== 'HADIR';
+    $('hasil').innerHTML = `<div class="hasil-mini ${t ? 't' : ''}" role="status"><span class="ms">${t ? 'schedule' : 'check_circle'}</span><span class="i">${esc(STATUS_LABEL[k.status] || k.status)} &middot; ${esc(k.mapel)} &middot; ${fmtJam(k.waktuAbsen)}</span><button type="button" id="tt" aria-label="Tutup"><span class="ms">close</span></button></div>`;
+    $('tt').onclick = () => { $('hasil').innerHTML = ''; };
+  };
   const ringkas = k => `<div>${lencana(k.status)}</div><p class="text-sm text-gray-600"><b>${esc(k.mapel)}</b> &middot; mulai ${esc(k.jamMulai)}</p><p class="text-sm text-gray-500">Tercatat pukul ${fmtJam(k.waktuAbsen)}${k.sumber && k.sumber !== 'QR' ? ' &middot; ' + esc(SUMBER_LABEL[k.sumber] || '') : ''}</p>`;
 
   // Posisi saat absen (untuk aturan radius sekolah). Null bila ditolak/gagal; server yang memutuskan apakah lokasi wajib.
@@ -41,12 +47,13 @@
   });
 
   async function absen(sesiId, kode) {
-    if (sibuk) return; sibuk = true;
+    if (sibuk) return; sibuk = true; clearTimeout(tMini);
     $('hasil').innerHTML = '<div class="hasil"><div class="spin"></div><p class="text-gray-500">Memeriksa lokasi dan mencatat kehadiran...</p></div>';
     try {
       const lok = await ambilLokasi();
       const k = await api('/absen', { method: 'POST', body: { sesiId, kode, perangkat: idPerangkat(), ...lok } });
       kartu(k.status === 'HADIR' ? 'check_circle' : 'schedule', k.status === 'HADIR' ? '#16A34A' : '#F97316', k.status === 'HADIR' ? 'Absen berhasil' : 'Absen tercatat: terlambat', ringkas(k));
+      tMini = setTimeout(() => ringkasBaris(k), 6000);
     } catch (e) {
       const kd = e.data && e.data.code;
       if (kd === 'LOKASI_DIPERLUKAN') kartu('location_off', '#F97316', 'Lokasi diperlukan', `<p class="text-sm text-gray-600">${esc(e.message)}</p>`);
@@ -68,16 +75,19 @@
       ? `<div class="ab-empty"><div class="ab-empty-ic libur"><span class="ms" style="font-size:32px">beach_access</span></div><h3 class="text-lg font-extrabold text-gray-900">Hari Libur: ${esc(r.hariLibur)}</h3><p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">Tidak ada sesi pelajaran maupun absensi pada hari ini.</p><a href="jadwal.html" class="btn btn-p mt-5"><span class="ms" style="font-size:18px">calendar_month</span>Lihat Jadwal Mingguan</a></div>`
       : `<div class="ab-empty"><div class="ab-empty-ic"><span class="ms" style="font-size:32px">event_available</span></div><h3 class="text-lg font-extrabold text-gray-900">Tidak Ada Jadwal Hari Ini</h3><p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">Tidak ada jadwal mata pelajaran untuk hari ini. Anda dapat melihat jadwal pelajaran hari lain di menu Jadwal Pelajaran.</p><a href="jadwal.html" class="btn btn-p mt-5"><span class="ms" style="font-size:18px">calendar_month</span>Lihat Jadwal Mingguan</a></div>`;
     $('jd').innerHTML = r.data.length ? r.data.map(j => {
-      const st = j.status === 'BELUM_DIBUKA' && menitSekarang() >= menit(j.jamMulai) ? 'MENUNGGU_GURU' : j.status;
+      // Fase jam pelajaran ditentukan server (waktu sekolah). Cadangan jam HP hanya bila server lama belum mengirim `fase`.
+      const fase = j.fase || (menitSekarang() >= menit(j.jamSelesai) ? 'LEWAT' : menitSekarang() >= menit(j.jamMulai) ? 'BERJALAN' : 'BELUM_MULAI');
+      const st = j.status !== 'BELUM_DIBUKA' ? j.status : fase === 'BERJALAN' ? 'MENUNGGU_GURU' : fase === 'LEWAT' ? 'TIDAK_DIBUKA' : 'BELUM_DIBUKA';
       const ada = ['HADIR', 'TERLAMBAT', 'IZIN', 'SAKIT', 'ALPA'].includes(j.status);
       const kelas = j.bisaAbsen ? 'aktif' : j.status === 'HADIR' ? 'ok' : '';
       const info = j.bisaAbsen ? `<p class="text-sm font-semibold text-orange-700">Sesi sedang dibuka. Pindai QR di layar kelas dengan kamera HP.</p>
           <form class="flex gap-2" data-sesi="${j.sesiId}"><input class="inp" name="kode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="Atau ketik kode di bawah QR" aria-label="Kode QR"><button class="btn btn-p">Absen</button></form>`
         : ada ? `<p class="text-sm text-gray-500">${j.waktuAbsen ? 'Tercatat pukul ' + fmtJam(j.waktuAbsen) : 'Dicatat oleh sistem/guru'}</p>`
         : j.status === 'DITUTUP' ? '<p class="text-sm text-gray-500">Sesi sudah ditutup.</p>'
+        : st === 'TIDAK_DIBUKA' ? '<p class="text-sm text-gray-500">Guru tidak membuka sesi pada jam ini. Jika Anda hadir, hubungi wali kelas.</p>'
         : st === 'MENUNGGU_GURU' ? '<p class="text-sm text-gray-500">Menunggu guru membuka sesi.</p>' : '<p class="text-sm text-gray-500">Sesi belum dibuka.</p>';
       return `<div class="jd ${kelas}" style="border-radius:18px"><div class="flex items-start justify-between gap-2"><div><span class="inline-block text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 mb-1.5">${esc(j.jamMulai)} &ndash; ${esc(j.jamSelesai)}</span><p class="font-extrabold text-gray-900">${esc(j.mapel)}</p>
-        <p class="text-xs text-gray-500 mt-0.5">${esc(j.guru)}${j.ruang ? ' &middot; ' + esc(j.ruang) : ''}</p></div>${lencana(st)}</div>${info}</div>`;
+        <p class="text-xs text-gray-500 mt-0.5">${esc(j.guru)}${j.ruang ? ' &middot; ' + esc(j.ruang) : ''}</p></div>${st === 'TIDAK_DIBUKA' ? '<span class="st" style="background:#FFEDD5;color:#C2410C">Tidak dibuka</span>' : lencana(st)}</div>${info}</div>`;
     }).join('') : kosongHtml;
   }
   async function muat(paksa) {

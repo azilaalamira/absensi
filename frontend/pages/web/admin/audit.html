@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Log Aktivitas - SIHADIR</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../assets/css/app.css" />
+<style>
+.au-info{display:flex;align-items:center;gap:10px;background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;border-radius:14px;padding:10px 14px;font-size:13px;margin-bottom:16px}.au-info .ms{font-size:20px;flex:none}
+.au-f{background:#fff;border:1px solid #e2e8f0;border-radius:22px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1);padding:16px 18px;margin-bottom:16px}
+.au-pr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.au-tab{display:inline-flex;background:#f1f5f9;border-radius:12px;padding:4px;gap:2px;flex-wrap:wrap}
+.au-tab button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:#64748b;padding:7px 14px;border-radius:9px;cursor:pointer}
+.au-tab button.on{background:#fff;color:#15803D;box-shadow:0 1px 4px rgba(15,23,42,.12)}
+.au-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:end}
+@media(max-width:1100px){.au-g{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.au-g{grid-template-columns:minmax(0,1fr)}}
+.au-g label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:5px}.au-g .inp{height:42px}
+.au-tb{background:#fff;border:1px solid #e2e8f0;border-radius:22px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1);overflow:hidden}
+.au-x{overflow-x:auto}.au-tb .tbl th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding:12px 16px}.au-tb .tbl td{padding:12px 16px;vertical-align:top}
+.au-w{white-space:nowrap;font-weight:700;color:#1f2937}.au-w small{display:block;font-weight:500;font-size:12px;color:#94a3b8}
+.au-pl{cursor:pointer;display:block;border-radius:8px}.au-pl:hover b,.au-pl:focus-visible b{color:#15803D;text-decoration:underline}.au-p b{display:block;font-weight:700;color:#1f2937}.au-p small{font-size:12px;color:#94a3b8}
+.au-o b{font-weight:700;color:#1f2937}.au-o small{display:block;font-size:12px;color:#94a3b8}
+.au-r{color:#475569;font-size:13px;min-width:200px;overflow-wrap:anywhere}
+.ch{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.ch-h{background:#DCFCE7;color:#15803D}.ch-b{background:#DBEAFE;color:#1D4ED8}.ch-m{background:#FEE2E2;color:#B91C1C}.ch-k{background:#FEF3C7;color:#B45309}.ch-u{background:#EDE9FE;color:#6D28D9}.ch-l{background:#F1F5F9;color:#64748b}
+.au-d{width:36px;height:36px;padding:0;justify-content:center}.au-d .ms{font-size:19px}
+.au-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid #f1f5f9;font-size:13px;color:#6b7280}
+.au-kosong{padding:40px 16px;text-align:center;color:#94a3b8;font-size:14px}.au-kosong .ms{font-size:40px;display:block;margin-bottom:6px}
+.au-dt{width:100%;border-collapse:collapse;font-size:13px}.au-dt th{text-align:left;background:#F0FDF4;color:#15803D;padding:8px 10px;font-weight:700}.au-dt td{padding:8px 10px;border-top:1px solid #f1f5f9;vertical-align:top;overflow-wrap:anywhere}
+.au-dt td.k{font-weight:700;color:#334155;white-space:nowrap}.au-dt .lm{color:#b91c1c;background:#FEF2F2}.au-dt .br{color:#166534;background:#F0FDF4}
+.au-pre{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;font-size:12px;overflow:auto;max-height:40vh;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:720px){
+  .au-tb .tbl thead{display:none}.au-tb .tbl,.au-tb .tbl tbody,.au-tb .tbl tr,.au-tb .tbl td{display:block;width:100%}
+  .au-tb .tbl tr{padding:12px 14px;border-top:1px solid #f1f5f9;position:relative}.au-tb .tbl tr:first-child{border-top:0}
+  .au-tb .tbl td{padding:2px 0;border:0}.au-tb .tbl td.ac{position:absolute;right:10px;top:10px;width:auto}.au-r{min-width:0}
+}
+</style>
+</head>
+<body>
+<div id="page" data-title="Log Aktivitas" data-desc="Riwayat perubahan data dan tindakan penting di sistem.">
+  <div class="au-info"><span class="ms">verified_user</span><span>Log ini <b>hanya bisa dibaca</b>: tidak ada yang dapat mengubah atau menghapusnya. Waktu mengikuti zona waktu sekolah.</span></div>
+  <div class="au-f">
+    <div class="au-pr"><div class="au-tab" id="pr"></div></div>
+    <div class="au-g">
+      <div><label for="fd">Dari tanggal</label><input id="fd" type="date" class="inp" /></div>
+      <div><label for="fs">Sampai tanggal</label><input id="fs" type="date" class="inp" /></div>
+      <div><label for="fu">Pelaku</label><select id="fu" class="inp"><option value="">Semua pelaku</option></select></div>
+      <div><label for="fa">Aksi</label><select id="fa" class="inp"><option value="">Semua aksi</option></select></div>
+      <div><label for="fe">Data</label><select id="fe" class="inp"><option value="">Semua data</option></select></div>
+    </div>
+  </div>
+  <div class="au-tb">
+    <div class="au-x"><table class="tbl"><thead><tr><th>Waktu</th><th>Pelaku</th><th>Aksi</th><th>Data</th><th>Ringkasan</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="au-ft"><span id="info"></span><span class="flex gap-2 items-center"><button class="btn" id="pv" type="button"><span class="ms">chevron_left</span>Sebelumnya</button><span id="hal"></span><button class="btn" id="nx" type="button">Berikutnya<span class="ms">chevron_right</span></button></span></div>
+  </div>
+</div>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const AKSI = { CREATE: ['Tambah', 'h'], UPDATE: ['Ubah', 'b'], DELETE: ['Hapus', 'm'], KOREKSI: ['Koreksi', 'k'], TANDAI_MANUAL: ['Tandai manual', 'k'], SETUJUI: ['Setujui', 'h'], TOLAK: ['Tolak', 'm'], BATAL: ['Batal', 'l'],
+  SESI_BATAL: ['Batalkan sesi', 'm'], EKSPOR: ['Ekspor', 'u'], IMPORT: ['Impor', 'u'], LOGIN: ['Login', 'h'], LOGIN_GAGAL: ['Login gagal', 'm'], LOGOUT: ['Logout', 'l'], RESET_PASSWORD: ['Reset password', 'k'], RESET_PASSWORD_MASSAL: ['Reset password massal', 'k'], GANTI_PASSWORD: ['Ganti password', 'l'],
+  NAIK_KELAS: ['Naik kelas', 'b'], PINDAH_KELAS: ['Pindah kelas', 'b'], AKTIFKAN_MASSAL: ['Aktifkan massal', 'h'], NONAKTIFKAN_MASSAL: ['Nonaktifkan massal', 'm'] };
+const ENT = { guru: 'Guru', siswa: 'Siswa', kelas: 'Kelas', mapel: 'Mata pelajaran', jadwal: 'Jadwal', tahunAjaran: 'Tahun ajaran', hariLibur: 'Hari libur', User: 'Akun', Kehadiran: 'Kehadiran', Pengajuan: 'Izin & sakit', SesiAbsensi: 'Sesi absensi', Rekap: 'Rekap', Pengaturan: 'Pengaturan' };
+const ROLE = { ADMIN: 'Admin', KEPSEK: 'Kepala sekolah', GURU: 'Guru', SISWA: 'Siswa' };
+const IGNORE = new Set(['passwordHash', 'updatedAt', 'createdAt', 'tokenVersion']);
+const FIELD = { sekolahLat: 'Latitude sekolah', sekolahLng: 'Longitude sekolah', radiusMeter: 'Radius lokasi (meter)', lokasiWajib: 'Lokasi wajib', toleransiMenit: 'Toleransi terlambat (menit)', durasiSesiMenit: 'Durasi sesi (menit)',
+  lampiranSakitWajib: 'Lampiran sakit wajib', lampiranIzinWajib: 'Lampiran izin wajib', batasHariMundur: 'Batas hari mundur', zonaWaktu: 'Zona waktu', ambangKehadiran: 'Ambang kehadiran (%)', ambangTerlambat: 'Ambang terlambat', ambangAlpa: 'Ambang alpa',
+  perangkatTunggal: 'Satu perangkat per siswa', nama: 'Nama', nis: 'NIS', nip: 'NIP', kelasId: 'Kelas', tingkat: 'Tingkat', jurusan: 'Jurusan', aktif: 'Aktif', tanggal: 'Tanggal', keterangan: 'Keterangan', jenis: 'Jenis', hari: 'Hari', jamMulai: 'Jam mulai', jamSelesai: 'Jam selesai',
+  ruang: 'Ruang', mapelId: 'Mata pelajaran', guruId: 'Guru', siswaId: 'Siswa', sesiId: 'Sesi', status: 'Status', alasan: 'Alasan', catatan: 'Catatan', username: 'Username', role: 'Peran', foto: 'Foto', kelompok: 'Kelompok', mulai: 'Mulai', selesai: 'Selesai',
+  semester: 'Semester', tahunAjaranId: 'Tahun ajaran', waliKelasId: 'Wali kelas', mustChangePassword: 'Wajib ganti password', lastLoginAt: 'Login terakhir', id: 'ID', userId: 'Akun' };
+const kata = k => k.replace(/([A-Z])/g, ' $1').replace(/_/g, ' ').toLowerCase().replace(/^./, c => c.toUpperCase());
+const lbl = k => FIELD[k] || kata(k);
+const labelAksi = a => AKSI[a] || [kata(a.toLowerCase()), 'l'], labelEnt = e => ENT[e] || kata(e);
+let zona = 'Asia/Makassar', page = 1, meta = { total: 0, totalPages: 1 }, timer;
+const F = { dari: '', sampai: '', userId: '', aksi: '', entitas: '' };
+
+const hariIni = () => new Intl.DateTimeFormat('en-CA', { timeZone: zona }).format(new Date());
+const geser = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const fmtWaktu = iso => { const d = new Date(iso), o = { timeZone: zona };
+  return { tgl: new Intl.DateTimeFormat('id-ID', { ...o, day: 'numeric', month: 'short', year: 'numeric' }).format(d), jam: new Intl.DateTimeFormat('id-ID', { ...o, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(d).replace(/\./g, ':') }; };
+
+const fv = v => { if (v === null || v === undefined || v === '') return '—'; if (typeof v === 'boolean') return v ? 'Ya' : 'Tidak'; if (typeof v === 'object') { const s = JSON.stringify(v); return s.length > 80 ? s.slice(0, 80) + '…' : s; } const s = String(v); return s.length > 80 ? s.slice(0, 80) + '…' : s; };
+const sama = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const nama = o => o && (o.nama || o.keterangan || o.username || o.nis || o.kode);
+function beda(l) {
+  const a = l.sebelum && typeof l.sebelum === 'object' ? l.sebelum : {}, b = l.sesudah && typeof l.sesudah === 'object' ? l.sesudah : {};
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => !IGNORE.has(k) && !sama(a[k], b[k]));
+}
+function ringkas(l) {
+  const s = l.sesudah, b = l.sebelum, a = l.aksi, e = labelEnt(l.entitas).toLowerCase(), isObj = x => x && typeof x === 'object';
+  const jml = x => (isObj(x) && Array.isArray(x.siswaIds) ? x.siswaIds.length : null);
+  if (a === 'CREATE') return `Menambah ${e}${nama(s) ? ' ' + nama(s) : ''}`;
+  if (a === 'DELETE') return `Menghapus ${e}${nama(b) ? ' ' + nama(b) : ''}`;
+  if (a === 'UPDATE') { const k = beda(l); if (!k.length) return `Menyimpan ${e} tanpa perubahan nilai`;
+    const koor = k.includes('sekolahLat') || k.includes('sekolahLng'), g = k.filter(x => x !== 'sekolahLat' && x !== 'sekolahLng'), n = g.length + (koor ? 1 : 0);
+    const nm = nama(s) || nama(b), pre = nm ? nm + ': ' : '';
+    if (l.entitas === 'Pengaturan') return n === 1 && !koor ? `${lbl(g[0])}: ${fv(b?.[g[0]])} → ${fv(s?.[g[0]])}` : n === 1 ? 'Koordinat sekolah diubah' : `${n} pengaturan diubah` + (n <= 4 ? ': ' + [...(koor ? ['koordinat sekolah'] : []), ...g.map(x => lbl(x).toLowerCase())].join(', ') : '');
+    return pre + (n === 1 && !koor ? `${lbl(g[0]).toLowerCase()} ${fv(b?.[g[0]])} → ${fv(s?.[g[0]])}` : n <= 3 ? 'mengubah ' + [...(koor ? ['koordinat'] : []), ...g.map(x => lbl(x).toLowerCase())].join(', ') : `${n} kolom diubah`); }
+  if (a === 'KOREKSI') return `Status ${fv(b?.status)} → ${fv(s?.status)}${s?.alasan ? ` · ${s.alasan}` : ''}`;
+  if (a === 'TANDAI_MANUAL') return `Ditandai ${fv(s?.status)}${s?.alasan ? ` · ${s.alasan}` : ''}`;
+  if (a === 'SETUJUI' || a === 'TOLAK') return `Pengajuan ${a === 'SETUJUI' ? 'disetujui' : 'ditolak'}${s?.catatan ? ` · ${s.catatan}` : ''}`;
+  if (a === 'BATAL') return 'Pengajuan dibatalkan oleh pengaju';
+  if (a === 'SESI_BATAL') return `Sesi ${b?.kelas ? b.kelas : ''} ${b?.tanggal ? String(b.tanggal).slice(0, 10) : ''} dibatalkan${s?.alasan ? ` · ${s.alasan}` : ''}`.replace(/\s+/g, ' ');
+  if (a === 'EKSPOR') { if (!isObj(s)) return 'Mengekspor data'; const sub = l.entitas === 'Rekap' ? 'rekap' + (s.mode ? ' ' + String(s.mode).toLowerCase() : '') : `data ${e}`;
+    const kls = Array.isArray(s.kelas) ? (s.kelas.length > 2 ? s.kelas.length + ' kelas' : s.kelas.join(', ')) : '';
+    return `Mengekspor ${sub}` + [kls, s.dari ? `${s.dari} s/d ${s.sampai}` : ''].filter(Boolean).map(x => ' · ' + x).join('') + (s.jumlah != null ? ` (${s.jumlah} baris)` : ''); }
+  if (a === 'IMPORT') return isObj(s) ? `${s.berkas || 'Berkas'}: ${s.berhasil ?? '?'} berhasil dari ${s.total ?? '?'} baris` : 'Impor data';
+  if (a === 'NAIK_KELAS') return isObj(s) ? `${s.dipindah ?? 0} siswa naik kelas, ${s.diluluskan ?? 0} lulus` : 'Proses naik kelas';
+  if (a === 'PINDAH_KELAS') return isObj(s) ? `${s.jumlah ?? jml(b) ?? '?'} siswa dipindah ke ${s.kelas || 'kelas lain'}` : 'Pindah kelas';
+  if (a === 'LOGIN') return `Masuk ke sistem${isObj(s) && s.ip ? ' · IP ' + s.ip : ''}`;
+  if (a === 'LOGOUT') return 'Keluar dari sistem';
+  if (a === 'LOGIN_GAGAL') return isObj(s) ? `Username "${s.username}" · ${s.alasan || 'gagal'}${s.ip ? ' · IP ' + s.ip : ''}` : 'Percobaan login gagal';
+  if (a === 'RESET_PASSWORD') return 'Password akun direset';
+  if (a === 'GANTI_PASSWORD') return 'Mengganti password sendiri';
+  if (/MASSAL$/.test(a)) return `${jml(s) ?? '?'} akun siswa`;
+  return '';
+}
+
+async function muat() {
+  const p = new URLSearchParams({ page, limit: 25 }); for (const [k, v] of Object.entries(F)) if (v) p.set(k, v);
+  $('tb').innerHTML = `<tr><td colspan="6" class="au-kosong">Memuat…</td></tr>`;
+  let r; try { r = await api('/audit?' + p); } catch (e) { $('tb').innerHTML = `<tr><td colspan="6" class="p-6 text-red-600">${esc(errText(e))}</td></tr>`; return; }
+  meta = r.meta; if (page > meta.totalPages && meta.totalPages > 0) { page = meta.totalPages; return muat(); }
+  window.__baris = r.data;
+  $('tb').innerHTML = r.data.length ? r.data.map((l, i) => { const w = fmtWaktu(l.waktu), [la, kl] = labelAksi(l.aksi), pl = l.pelaku;
+    return `<tr><td class="au-w">${w.tgl}<small>${w.jam}</small></td>
+      <td class="au-p">${pl ? `<span class="au-pl" data-u="${pl.id}" title="Tampilkan hanya log ${esc(pl.nama || pl.username)}" role="button" tabindex="0"><b>${esc(pl.nama || pl.username)}</b><small>${esc(ROLE[pl.role] || pl.role)} · ${esc(pl.username)}</small></span>`
+        : l.aksi === 'LOGIN_GAGAL' && l.sesudah?.username ? `<b>${esc(l.sesudah.username)}</b><small>Akun tidak dikenal</small>` : '<small>Akun dihapus / sistem</small>'}</td>
+      <td><span class="ch ch-${kl}">${esc(la)}</span></td>
+      <td class="au-o"><b>${esc(labelEnt(l.entitas))}</b>${l.entitasId ? `<small>#${l.entitasId}</small>` : ''}</td>
+      <td class="au-r">${esc(ringkas(l)) || '<span class="text-gray-300">—</span>'}</td>
+      <td class="ac"><button class="btn au-d" data-i="${i}" title="Lihat detail" aria-label="Lihat detail"><span class="ms">visibility</span></button></td></tr>`; }).join('')
+    : `<tr><td colspan="6"><div class="au-kosong"><span class="ms">manage_search</span>Tidak ada catatan pada filter ini.</div></td></tr>`;
+  const dari = meta.total ? (meta.page - 1) * meta.limit + 1 : 0, ke = Math.min(meta.total, meta.page * meta.limit);
+  $('info').textContent = meta.total ? `Menampilkan ${dari}–${ke} dari ${meta.total} catatan` : '0 catatan';
+  $('hal').textContent = `Hal. ${meta.page} / ${Math.max(1, meta.totalPages)}`; $('pv').disabled = meta.page <= 1; $('nx').disabled = meta.page >= meta.totalPages;
+}
+
+function detail(l) {
+  const [la, kl] = labelAksi(l.aksi), w = fmtWaktu(l.waktu), pl = l.pelaku, a = l.sebelum, b = l.sesudah, isObj = x => x && typeof x === 'object' && !Array.isArray(x);
+  let isi;
+  if (isObj(a) && isObj(b)) {
+    const kunci = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => !IGNORE.has(k)), ub = beda(l);
+    const baris = (semua) => (semua ? kunci : ub).map(k => `<tr><td class="k">${esc(lbl(k))}</td><td class="${ub.includes(k) ? 'lm' : ''}">${esc(fv(a[k]))}</td><td class="${ub.includes(k) ? 'br' : ''}">${esc(fv(b[k]))}</td></tr>`).join('');
+    isi = `<div class="flex items-center justify-between gap-2 mb-2 flex-wrap"><span class="text-xs text-gray-500" id="ds">${ub.length} kolom berubah</span>${kunci.length > ub.length ? '<button type="button" class="btn" id="dt" style="padding:4px 10px;font-size:12px">Tampilkan semua kolom</button>' : ''}</div>
+      <div class="overflow-x-auto"><table class="au-dt"><thead><tr><th>Kolom</th><th>Sebelum</th><th>Sesudah</th></tr></thead><tbody id="db">${baris(false) || '<tr><td colspan="3" class="text-gray-400">Tidak ada nilai yang berubah.</td></tr>'}</tbody></table></div>`;
+    var ganti = d => { let semua = false; const t = d.querySelector('#dt'); if (t) t.onclick = () => { semua = !semua; d.querySelector('#db').innerHTML = baris(semua); t.textContent = semua ? 'Hanya yang berubah' : 'Tampilkan semua kolom'; }; };
+  } else if (isObj(b) || isObj(a)) {
+    const o = isObj(b) ? b : a, judul = isObj(b) ? 'Data' : 'Data sebelum dihapus';
+    isi = `<div class="overflow-x-auto"><table class="au-dt"><thead><tr><th>Kolom</th><th>${judul}</th></tr></thead><tbody>${Object.keys(o).filter(k => !IGNORE.has(k)).map(k => `<tr><td class="k">${esc(lbl(k))}</td><td>${esc(Array.isArray(o[k]) || isObj(o[k]) ? JSON.stringify(o[k]) : fv(o[k]))}</td></tr>`).join('')}</tbody></table></div>`;
+  } else isi = (a ?? b) != null ? `<pre class="au-pre">${esc(typeof (a ?? b) === 'string' ? a ?? b : JSON.stringify(a ?? b, null, 2))}</pre>` : '<p class="text-sm text-gray-400">Tidak ada data tambahan pada catatan ini.</p>';
+  const d = dialogBaru(`<div class="p-6 grid gap-3"><div class="flex items-start justify-between gap-3"><div><h2 class="text-lg font-extrabold flex items-center gap-2 flex-wrap"><span class="ch ch-${kl}">${esc(la)}</span>${esc(labelEnt(l.entitas))}${l.entitasId ? ` <span class="text-gray-400 font-semibold">#${l.entitasId}</span>` : ''}</h2>
+    <p class="text-sm text-gray-500 mt-1">${w.tgl}, ${w.jam} · ${pl ? esc(pl.nama || pl.username) + ' (' + esc(ROLE[pl.role] || pl.role) + ')' : 'akun dihapus / sistem'}</p></div><button type="button" class="btn" data-x aria-label="Tutup">Tutup</button></div>
+    ${ringkas(l) ? `<p class="text-sm bg-gray-50 border border-gray-200 rounded-xl p-3">${esc(ringkas(l))}</p>` : ''}${isi}</div>`, 720);
+  d.querySelector('[data-x]').onclick = () => d.close(); if (typeof ganti === 'function') ganti(d);
+}
+const pilihPelaku = e => { const u = e.target.closest('[data-u]'); if (!u) return false; F.userId = u.dataset.u; if ([...$('fu').options].some(o => o.value === F.userId)) $('fu').value = F.userId; page = 1; muat(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true; };
+$('tb').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-u]')) { e.preventDefault(); pilihPelaku(e); } };
+$('tb').onclick = e => { if (pilihPelaku(e)) return; const b = e.target.closest('[data-i]'); if (b) detail(window.__baris[+b.dataset.i]); };
+$('pv').onclick = () => { if (page > 1) { page--; muat(); } }; $('nx').onclick = () => { if (page < meta.totalPages) { page++; muat(); } };
+
+const PRESET = [['hari', 'Hari ini'], ['7', '7 hari'], ['30', '30 hari'], ['semua', 'Semua']]; let preset = '7';
+function terapkanPreset(k) {
+  preset = k; const h = hariIni();
+  F.sampai = k === 'semua' ? '' : h; F.dari = k === 'semua' ? '' : k === 'hari' ? h : geser(h, -(+k - 1)); $('fd').value = F.dari; $('fs').value = F.sampai; gambarPreset();
+}
+function gambarPreset() { $('pr').innerHTML = PRESET.map(([k, t]) => `<button type="button" data-p="${k}" class="${preset === k ? 'on' : ''}">${t}</button>`).join(''); }
+$('pr').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; terapkanPreset(b.dataset.p); page = 1; muat(); };
+const tanggalBerubah = () => { F.dari = $('fd').value; F.sampai = $('fs').value; preset = ''; gambarPreset(); page = 1; clearTimeout(timer); timer = setTimeout(muat, 250); };
+$('fd').onchange = $('fs').onchange = tanggalBerubah;
+for (const [id, k] of [['fu', 'userId'], ['fa', 'aksi'], ['fe', 'entitas']]) $(id).onchange = e => { F[k] = e.target.value; page = 1; muat(); };
+
+(async () => {
+  try { zona = (await api('/pengaturan')).zonaWaktu || zona; } catch (e) { /* pakai bawaan */ }
+  terapkanPreset('7');
+  try {
+    const p = await api('/audit/pilihan');
+    $('fu').insertAdjacentHTML('beforeend', (p.pelaku || []).map(u => `<option value="${u.id}">${esc(u.nama || u.username)} (${esc(ROLE[u.role] || u.role)})</option>`).join(''));
+    $('fa').insertAdjacentHTML('beforeend', p.aksi.map(a => `<option value="${esc(a)}">${esc(labelAksi(a)[0])}</option>`).join(''));
+    $('fe').insertAdjacentHTML('beforeend', p.entitas.map(a => `<option value="${esc(a)}">${esc(labelEnt(a))}</option>`).join(''));
+  } catch (e) { /* filter tetap bisa dipakai tanpa pilihan */ }
+  muat();
+})();
+</script>
+</body>
+</html>
