@@ -114,6 +114,7 @@
 .sesi-item{flex-wrap:wrap}
 .sesi-item .isi{flex:1 1 160px;min-width:0}
 .sesi-item .btn{padding:7px 12px;font-size:13px}
+.iz-aks{display:flex;gap:8px;flex:0 0 100%}.iz-aks .btn{flex:1;justify-content:center;padding:9px 12px}@media(min-width:640px){.iz-aks{flex:none}.iz-aks .btn{flex:none;padding:7px 14px}}
 .jns{flex:none;font-size:11px;font-weight:800;border-radius:999px;padding:3px 10px}
 .pr-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0}
 .pr-av{flex:none;width:34px;height:34px;border-radius:50%;background:#fee2e2;color:#b91c1c;font-weight:800;font-size:12px;display:grid;place-items:center}
@@ -129,6 +130,12 @@
 .next-box .sesi-nama{font-size:17px;font-weight:800;color:#14532d;line-height:1.2}
 .next-box .sesi-info{font-size:12px;color:#166534;margin-top:3px}
 .next-box .isi{flex:1 1 200px;min-width:0}
+.next-box.merah{background:linear-gradient(135deg,#fef2f2,#fee2e2 60%);border-color:#fca5a5}
+.next-box.merah .sesi-ic{background:#b91c1c}.next-box.merah .sesi-label{color:#b91c1c}.next-box.merah .sesi-nama{color:#7f1d1d}.next-box.merah .sesi-info{color:#991b1b}
+.pw{display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px 16px;margin-bottom:12px;border:1.5px solid}
+.pw.m{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}.pw.k{background:#fffbeb;border-color:#fcd34d;color:#78350f}
+.pw .ms{flex:none;font-size:24px}.pw.m .ms{color:#b91c1c}.pw.k .ms{color:#d97706}
+.pw b{display:block;font-size:14px;margin-bottom:2px}.pw p{font-size:12.5px;line-height:1.45;margin:0}.pw ul{margin:6px 0 0;padding-left:18px;font-size:12.5px}
     </style>
   </head>
   <body>
@@ -139,6 +146,7 @@
       data-title="Beranda Guru"
       data-desc="Jadwal mengajar hari ini, sesi absensi, dan izin atau sakit siswa yang perlu diproses."
     >
+      <div id="pw"></div>
       <!-- Statistik -->
       <div id="st" class="ss"></div>
 
@@ -193,6 +201,8 @@
         const kartu = (lb, n, sub, ik, w) =>
           `<div class="sc" style="--w:${w}"><div><div class="lb">${lb}</div><div class="n">${n}</div><div class="sb">${sub}</div></div><div class="ik"><span class="ms">${ik}</span></div></div>`;
         const jamKeMenit = (s) => { const [h, m] = String(s).split(":"); return +h * 60 + +m; };
+        const BATAS_TELAT = 10; // menit setelah jam mulai: sesi yang belum dibuka dianggap mendesak
+        const judulAsli = document.title;
         const WARNA = { IZIN: "background:#DBEAFE;color:#1D4ED8", SAKIT: "background:#F3E8FF;color:#7E22CE" };
         let jd = null, daftarIzin = [], totalIzin = null, sibuk = false, minggu = null;
         const progCache = {};
@@ -264,6 +274,19 @@
             kartu("Izin &amp; sakit", totalIzin === null ? "-" : totalIzin, "menunggu persetujuan", "medical_services", totalIzin ? "#EF4444" : "#8B5CF6");
           $("mp").textContent = totalIzin ? totalIzin + " pengajuan menunggu" : "Pengajuan siswa kelas perwalian";
 
+          /* peringatan: sesi berjalan belum dibuka (merah) + sesi terlewat yang tak bisa dibuka lagi (kuning) */
+          {
+            const nowM = new Date().getHours() * 60 + new Date().getMinutes();
+            const nm = (x) => `${esc(x.mapel.nama)} &middot; ${esc(x.kelas.nama)} (${esc(x.jamMulai)}&ndash;${esc(x.jamSelesai)})`;
+            const mendesak = jd.hariLibur ? [] : d.filter((x) => !x.sesi && nowM >= jamKeMenit(x.jamMulai) + BATAS_TELAT && nowM < jamKeMenit(x.jamSelesai));
+            const lewat = jd.hariLibur ? [] : d.filter((x) => !x.sesi && nowM >= jamKeMenit(x.jamSelesai));
+            let h = "";
+            if (mendesak.length) h += `<div class="pw m" role="alert"><span class="ms">notification_important</span><div><b>${mendesak.length} sesi sedang berjalan tetapi belum Anda buka</b><p>Siswa belum bisa absen sampai sesi dibuka. Buka sekarang; sesi yang jam pelajarannya habis tidak bisa dibuka lagi oleh guru.</p><ul>${mendesak.map((x) => `<li>${nm(x)} &ndash; <a href="#" data-buka="${x.jadwalId}" style="font-weight:800;text-decoration:underline">buka sesi</a></li>`).join("")}</ul></div></div>`;
+            if (lewat.length) h += `<div class="pw k"><span class="ms">report</span><div><b>${lewat.length} sesi hari ini terlewat dan tidak dibuka</b><p>Jam pelajaran sudah berakhir sehingga sesi tidak dapat dibuka oleh guru. Kehadiran siswa untuk jam ini belum tercatat; hubungi admin bila perlu dibuka atau diisi manual.</p><ul>${lewat.map((x) => `<li>${nm(x)}</li>`).join("")}</ul></div></div>`;
+            $("pw").innerHTML = h;
+            document.title = mendesak.length ? `(${mendesak.length}) Sesi belum dibuka - ${judulAsli}` : judulAsli;
+          }
+
           /* sesi berikutnya */
           const sekarang = new Date(), menitNow = sekarang.getHours() * 60 + sekarang.getMinutes();
           const sAktif = d.find((x) => x.sesi && x.sesi.aktif);
@@ -271,9 +294,9 @@
           if (jd.hariLibur || !nxt) { $("nx").innerHTML = ""; tampilBesok(); }
           else {
             const mulai = jamKeMenit(nxt.jamMulai), sel = mulai - menitNow;
-            const label = sAktif ? "Sesi sedang aktif" : sel > 0 ? "Pelajaran berikutnya" : "Sedang berlangsung, sesi belum dibuka";
+            const label = sAktif ? "Sesi sedang aktif" : sel > 0 ? "Pelajaran berikutnya" : (-sel >= BATAS_TELAT ? "Sudah " + (-sel) + " menit berjalan, sesi belum dibuka" : "Sedang berlangsung, sesi belum dibuka");
             const info = sAktif ? "QR sedang tampil di layar." : sel > 0 ? (sel >= 60 ? Math.floor(sel / 60) + " jam " + (sel % 60 ? (sel % 60) + " menit" : "") : sel + " menit") + " lagi" : "Segera buka sesi supaya siswa bisa absen.";
-            $("nx").innerHTML = `<div class="next-box ${sAktif || sel <= 0 ? "" : "biru"}"><div class="sesi-ic"><span class="ms">${sAktif ? "qr_code_2" : "schedule"}</span></div>
+            $("nx").innerHTML = `<div class="next-box ${sAktif ? "" : sel <= 0 ? (-sel >= BATAS_TELAT ? "merah" : "") : "biru"}"><div class="sesi-ic"><span class="ms">${sAktif ? "qr_code_2" : "schedule"}</span></div>
               <div class="isi"><div class="sesi-label">${label}</div><div class="sesi-nama">${esc(nxt.mapel.nama)} &middot; ${esc(nxt.kelas.nama)}</div><div class="sesi-info">${esc(nxt.jamMulai)}-${esc(nxt.jamSelesai)}${nxt.ruang ? " &middot; " + esc(nxt.ruang) : ""} &middot; ${info}${sAktif ? '<div id="nx-prog" style="margin-top:6px"></div>' : ""}</div></div>
               ${sAktif ? `<a class="btn-absen-sek" style="margin-top:0" href="sesi.html?sesi=${nxt.sesi.id}"><span class="ms">qr_code_2</span>Kelola sesi</a>` : `<button class="btn-absen-sek" style="margin-top:0" data-buka="${nxt.jadwalId}"><span class="ms">play_circle</span>Buka sesi</button>`}</div>`;
             if (sAktif) { isiProgres(nxt.sesi); muatProgres(nxt.sesi); }
@@ -296,14 +319,15 @@
           /* izin & sakit menunggu */
           $("izin").innerHTML = daftarIzin.length
             ? `<div class="jadwal-box" style="min-height:0"><div class="jadwal-box-header"><h3><span class="ms">medical_services</span> Izin &amp; Sakit Menunggu</h3><a href="pengajuan.html">Lihat semua (${totalIzin}) &rarr;</a></div>
-               <div class="sesi-list">${daftarIzin.map((p) => `<div class="sesi-item"><span class="jns" style="${WARNA[p.jenis] || ""}">${p.jenis === "SAKIT" ? "Sakit" : "Izin"}</span><div class="isi"><div class="sesi-nama">${esc(p.siswa.nama)}</div><div class="sesi-sub">${p.siswa.kelas ? "Kelas " + esc(p.siswa.kelas.nama) + " &middot; " : ""}${esc(p.alasan.length > 70 ? p.alasan.slice(0, 70) + "..." : p.alasan)}</div></div><button class="btn btn-d" data-t="${p.id}">Tolak</button><button class="btn btn-p" data-s="${p.id}">Setujui</button></div>`).join("")}</div></div>`
+               <div class="sesi-list">${daftarIzin.map((p) => `<div class="sesi-item"><span class="jns" style="${WARNA[p.jenis] || ""}">${p.jenis === "SAKIT" ? "Sakit" : "Izin"}</span><div class="isi"><div class="sesi-nama">${esc(p.siswa.nama)}</div><div class="sesi-sub">${p.siswa.kelas ? "Kelas " + esc(p.siswa.kelas.nama) + " &middot; " : ""}${esc(p.alasan.length > 70 ? p.alasan.slice(0, 70) + "..." : p.alasan)}</div></div><div class="iz-aks"><button class="btn btn-d" data-t="${p.id}">Tolak</button><button class="btn btn-p" data-s="${p.id}">Setujui</button></div></div>`).join("")}</div></div>`
             : "";
         }
 
         /* ---------- Klik: buka sesi / setujui / tolak ---------- */
         document.getElementById("page").addEventListener("click", async (ev) => {
-          const bk = ev.target.closest("button[data-buka]");
+          const bk = ev.target.closest("[data-buka]");
           if (bk) {
+            ev.preventDefault();
             bk.disabled = true;
             try { const s = await api("/sesi/buka", { method: "POST", body: { jadwalId: +bk.dataset.buka } }); location.href = "sesi.html?sesi=" + s.id; }
             catch (x) { bk.disabled = false; toast(errText(x), "err"); }

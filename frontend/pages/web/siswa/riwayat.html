@@ -25,6 +25,41 @@
       .rw-head-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
       .rw-bar{width:68px;height:6px;border-radius:999px;background:#e2e8f0;overflow:hidden;display:inline-block;vertical-align:middle}
       .rw-bar>i{display:block;height:100%;border-radius:999px}
+      .rw-m{display:none}
+      @media(max-width:640px){
+        .rw-d{display:none}.rw-m{display:block}
+        .rw-bar-bar{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+        .rw-seg{display:flex;width:100%}.rw-seg button{flex:1;padding:10px 12px !important;font-size:13px !important}
+        .rw-tool{display:flex;flex-direction:column;align-items:stretch !important;gap:10px !important}
+        .rw-tool>*{width:100%}.rw-tool>div:first-child{flex-direction:column;align-items:stretch !important}
+        .rw-tool>div:first-child>*{width:100%;justify-content:center}
+        .rw-pct{justify-content:space-between}
+        .rw-head{padding:14px 16px}
+        .rw-head>div:last-child{width:100%}
+        #mp-flt{width:100%;padding:10px 12px;font-size:14px;border-radius:12px}
+        #flt{flex-wrap:nowrap !important;overflow-x:auto;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none}
+        #flt::-webkit-scrollbar{display:none}
+        #flt button{flex:none;padding:8px 14px !important;font-size:13px !important}
+        .sc{padding:12px 14px 10px}.sc .n{font-size:26px}
+      }
+      /* Rekap per mapel (HP): baris ringkas, ketuk untuk melihat rincian */
+      .mp-k{border-top:1px solid #f1f5f9}.mp-k:first-child{border-top:0}
+      .mp-k>button{display:block;width:100%;text-align:left;padding:11px 16px 12px;background:none;border:0;cursor:pointer}
+      .mp-k .t{display:flex;align-items:center;gap:8px}
+      .mp-k .t b{font-size:14.5px;color:#0f172a;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mp-k .t span{font-size:15px;font-weight:800;flex:none}
+      .mp-k .t em{flex:none;width:18px;height:18px;color:#94a3b8;font-style:normal;transition:transform .2s}.mp-k.open .t em{transform:rotate(180deg)}
+      .mp-k .bar{height:6px;border-radius:999px;background:#e2e8f0;overflow:hidden;margin-top:8px}.mp-k .bar>i{display:block;height:100%;border-radius:999px}
+      .mp-k .g{display:none;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;padding:0 16px 12px}
+      .mp-k.open .g{display:grid}
+      .mp-k .g div{background:#f8fafc;border-radius:10px;padding:6px 2px}.mp-k .g b{display:block;font-size:16px;color:#0f172a;line-height:1.1}.mp-k .g small{display:block;font-size:9.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.02em;margin-top:2px}
+      .mp-k .g .z b{color:#cbd5e1}
+      .mp-x{display:none}.mp-all .mp-x{display:block}
+      .mp-more{display:block;width:100%;padding:12px;border:0;border-top:1px solid #f1f5f9;background:#f8fafc;color:#15803d;font-weight:800;font-size:13px;cursor:pointer}
+      /* Daftar catatan per sesi (HP) */
+      .ss-k{display:flex;align-items:center;gap:11px;padding:9px 16px;border-top:1px solid #f1f5f9}.ss-k:first-child{border-top:0}
+      .ss-k .d{flex:none;width:42px;text-align:center;background:#f1f5f9;border-radius:10px;padding:4px 0}.ss-k .d b{display:block;font-size:17px;line-height:1.05;color:#0f172a}.ss-k .d small{display:block;font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase}
+      .ss-k .i{flex:1;min-width:0}.ss-k .i b{display:block;font-size:14px;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ss-k .i p{font-size:11.5px;color:#64748b;margin-top:1px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .ss-k .s{flex:none}
     </style>
   </head>
   <body>
@@ -35,9 +70,9 @@
       data-desc="Rekap dan catatan kehadiran Anda di setiap mata pelajaran."
     >
       <!-- Toolbar Periode (Semester Ini / Per Bulan) + Tingkat Kehadiran -->
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 rw-tool">
         <div class="flex flex-wrap items-center gap-2.5">
-          <div class="inline-flex bg-white border border-slate-200 rounded-2xl p-1 shadow-sm">
+          <div class="inline-flex bg-white border border-slate-200 rounded-2xl p-1 shadow-sm rw-seg">
             <button type="button" id="md-smt" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-green-600 text-white transition-colors">Semester Ini</button>
             <button type="button" id="md-bln" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors">Per Bulan</button>
           </div>
@@ -61,7 +96,7 @@
           </label>
         </div>
         <div
-          class="inline-flex items-center gap-2.5 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm"
+          class="inline-flex items-center gap-2.5 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm rw-pct"
         >
           <span class="text-xs font-bold uppercase tracking-wider text-gray-500"
             >Kehadiran</span
@@ -96,7 +131,8 @@
             </div>
           </div>
         </div>
-        <div class="overflow-x-auto">
+        <div id="pm-m" class="rw-m"></div>
+        <div class="overflow-x-auto rw-d">
           <table class="tbl">
             <thead>
               <tr>
@@ -144,7 +180,8 @@
             </div>
           </div>
         </div>
-        <div class="overflow-x-auto">
+        <div id="tb-m" class="rw-m"></div>
+        <div class="overflow-x-auto rw-d">
           <table class="tbl">
             <thead>
               <tr>
@@ -176,7 +213,7 @@
         if (!user || user.role !== "SISWA" || !localStorage.getItem("token"))
           return;
         const $ = (id) => document.getElementById(id),
-          LIMIT = 15;
+          LIMIT = window.matchMedia("(max-width:640px)").matches ? 6 : 15;
         const ALASAN = {
           PERSEN_RENDAH: (a) => `Persentase kehadiran di bawah ${a}%`,
           SERING_TERLAMBAT: () => "Terlalu sering terlambat",
@@ -265,6 +302,21 @@
               $("mp-flt").value = "";
             }
 
+            const urut = r.perMapel
+              .map((m) => ({ m, p: hitungPct(m.hadir, m.terlambat, m.izin, m.sakit, m.alpa) }))
+              .sort((x, y) => (x.p ?? 101) - (y.p ?? 101)); // persentase terendah di atas
+            $("pm-m").classList.remove("mp-all");
+            $("pm-m").innerHTML = urut.length
+              ? urut
+                  .map(({ m, p }, i) => {
+                    const w = p === null || p === undefined ? "#94a3b8" : p >= ambang ? "#16a34a" : p >= 60 ? "#f59e0b" : "#ef4444",
+                      sel = [["Hadir", m.hadir], ["Telat", m.terlambat], ["Izin", m.izin], ["Sakit", m.sakit], ["Alpa", m.alpa]]
+                        .map(([l, n]) => `<div class="${n ? "" : "z"}"><b>${n}</b><small>${l}</small></div>`)
+                        .join("");
+                    return `<div class="mp-k${i >= 4 ? " mp-x" : ""}"><button type="button" aria-expanded="false"><div class="t"><b>${esc(m.mapel)}</b><span style="color:${w}">${persen(p)}</span><em><span class="ms" style="font-size:18px;color:inherit;background:none">expand_more</span></em></div><div class="bar"><i style="width:${p ?? 0}%;background:${w}"></i></div></button><div class="g">${sel}</div></div>`;
+                  })
+                  .join("") + (urut.length > 4 ? `<button type="button" class="mp-more mp-xbtn" data-n="${urut.length}">Lihat semua ${urut.length} mapel</button>` : "")
+              : '<p class="text-center text-gray-400 py-8 text-sm">Belum ada data pada periode ini.</p>';
             $("pm").innerHTML = r.perMapel.length
               ? r.perMapel
                   .map((m) => {
@@ -301,6 +353,16 @@
                 )
                 .join("")
             : `<tr><td colspan="6" class="text-center text-gray-400 py-10">${stFilter || mpFilter ? "Tidak ada catatan yang sesuai filter pada periode ini." : "Belum ada catatan kehadiran pada periode ini."}</td></tr>`;
+          const BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+          $("tb-m").innerHTML = sesiRows.length
+            ? sesiRows
+                .map((k) => {
+                  const t = String(k.tanggal).slice(0, 10),
+                    ket = [`${esc(k.jamMulai)}`, k.waktuAbsen ? `absen ${fmtJam(k.waktuAbsen)}` : "belum absen", SUMBER_LABEL[k.sumber] ? esc(SUMBER_LABEL[k.sumber]) : ""].filter(Boolean).join(" &middot; ");
+                  return `<div class="ss-k"><div class="d"><b>${+t.slice(8, 10)}</b><small>${BLN[+t.slice(5, 7) - 1] || ""}</small></div><div class="i"><b>${esc(k.mapel)}</b><p>${ket}${k.catatan ? "<br>" + esc(k.catatan) : ""}</p></div><div class="s">${lencana(k.status)}</div></div>`;
+                })
+                .join("")
+            : `<p class="text-center text-gray-400 py-10 px-4 text-sm">${stFilter || mpFilter ? "Tidak ada catatan yang sesuai filter pada periode ini." : "Belum ada catatan kehadiran pada periode ini."}</p>`;
           const last = Math.max(1, sesiMeta.totalPages);
           $("pg").innerHTML =
             `<span>${sesiMeta.total} catatan &middot; halaman ${sesiMeta.page} dari ${last}</span><span class="flex gap-2"><button class="btn" data-p="${page - 1}" ${page <= 1 ? "disabled" : ""}>Sebelumnya</button><button class="btn" data-p="${page + 1}" ${page >= last ? "disabled" : ""}>Berikutnya</button></span>`;
@@ -374,6 +436,16 @@
             page = +b.dataset.p;
             riwayat();
           }
+        };
+        $("pm-m").onclick = (e) => {
+          const more = e.target.closest(".mp-xbtn");
+          if (more) {
+            const all = $("pm-m").classList.toggle("mp-all");
+            more.textContent = all ? "Tampilkan lebih sedikit" : `Lihat semua ${more.dataset.n} mapel`;
+            return;
+          }
+          const k = e.target.closest(".mp-k > button");
+          if (k) { const row = k.parentElement, o = row.classList.toggle("open"); k.setAttribute("aria-expanded", o); }
         };
         rekap();
         riwayat();

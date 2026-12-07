@@ -16,6 +16,7 @@ import { pengajuan } from './routes/pengajuan.js';
 import { saya, absen } from './routes/saya.js';
 import { master } from './routes/master.js';
 import { foto } from './routes/foto.js';
+import { publik } from './routes/publik.js';
 import { notFound, errorHandler } from './middleware/error.js';
 
 export const app = express();
@@ -26,6 +27,7 @@ app.use(cors({ origin: (process.env.CORS_ORIGIN || '').split(',').map(s => s.tri
 app.use(express.json({ limit: '100kb' }));
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+app.use('/api/publik', publik); // tanpa login, hanya angka agregat
 app.use('/api/auth', authRouter);
 app.use('/api/pengguna', pengguna);
 app.use('/api/siswa/impor', imporSiswa); // harus sebelum master agar tidak ditangkap /siswa/:id

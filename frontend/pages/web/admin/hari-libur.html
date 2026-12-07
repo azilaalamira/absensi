@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="../assets/css/app.css" />
 <style>
-.hl-sc-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
-@media(max-width:1100px){.hl-sc-g{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.hl-sc-g{grid-template-columns:minmax(0,1fr)}}
+.hl-sc-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+@media(max-width:820px){.hl-sc-g{grid-template-columns:minmax(0,1fr)}}
 .hl-sc{background:#fff;border-radius:18px;padding:14px 16px 12px;box-shadow:0 4px 18px -8px rgba(15,23,42,.18);border-bottom:4px solid var(--w);display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .hl-sc .lb{font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748b;text-transform:uppercase}.hl-sc .n{font-size:28px;font-weight:800;line-height:1.1;margin-top:4px;color:#0f172a}
 .hl-sc .n.k{font-size:17px;line-height:1.25;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -60,12 +60,55 @@
 @media(max-width:640px){.kc{min-height:46px;padding:5px}.kc .nm{display:none}.kl-g{gap:4px}.kl-ls b{min-width:0}}
 .pr-l{max-height:46vh;overflow:auto;border:1px solid #e2e8f0;border-radius:14px}.pr-l label{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid #f1f5f9;font-size:13px;cursor:pointer}.pr-l label:first-child{border-top:0}
 .pr-l label.off{opacity:.5;cursor:not-allowed}.pr-l input{width:17px;height:17px;accent-color:#16A34A;flex:none}.pr-l .tg{font-weight:700;min-width:128px;color:#1f2937}.pr-l .kt{flex:1;min-width:0}.pr-l .ch{font-size:11px;padding:2px 9px}
+.hl-m,.hl-aksi,.hl-info .m{display:none}
+@media(max-width:640px){
+body .hl-sc-g{display:flex!important;gap:10px!important;overflow-x:auto;margin:0 -12px 10px!important;padding:2px 12px 6px;scrollbar-width:none;scroll-snap-type:x proximity}
+body .hl-sc-g::-webkit-scrollbar{display:none}
+body .hl-sc{flex:none;width:148px;scroll-snap-align:start;align-items:flex-start!important}
+body .hl-sc:nth-child(3){width:206px}
+body .hl-sc .ik{display:none!important}
+body .hl-sc .sb{white-space:normal;font-size:11px!important;line-height:1.3}
+body .hl-sc .n.k{font-size:15px!important;white-space:normal;line-height:1.25}
+.hl-info{padding:8px 12px;font-size:12.5px;margin-bottom:12px}.hl-info .d{display:none}
+.hl-info .m{display:inline}
+.hl-aksi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.hl-aksi .btn{height:46px;justify-content:center;font-size:14px;font-weight:800;border-radius:14px}
+.hl-aksi .btn.on{background:#fff;color:#15803D;border-color:#86EFAC}
+#fa{display:none;margin-bottom:14px}#fa.buka{display:block}
+.hl-add{padding:14px}.hl-h3 #im{display:none}.hl-h3{margin-bottom:10px}
+.hl-fg{grid-template-columns:1fr 1fr;gap:10px}.hl-fg>div:nth-child(3){grid-column:1/-1}.hl-fg .inp,.hl-fg .btn{height:46px}
+.hl-bar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin-bottom:12px}
+#tab{grid-column:1/-1;background:transparent;padding:0;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}
+#tab::-webkit-scrollbar{display:none}
+#tab button{flex:none;border:1px solid #e2e8f0;background:#fff;border-radius:999px;padding:9px 14px;font-size:13px}
+#tab button.on{background:#16A34A;border-color:#16A34A;color:#fff;box-shadow:none}
+#tab button.on .c{background:rgba(255,255,255,.25);color:#fff}
+#tab button .c{font-size:12px}
+.hl-bar .vw{margin:0}.hl-bar .vw button{padding:9px 10px;font-size:0;gap:0}.hl-bar .vw button .ms{font-size:22px!important}
+.hl-cari{max-width:none;min-width:0;margin-left:0}.hl-cari .inp{height:46px}
+.hl-tb{background:transparent;border:0;box-shadow:none;overflow:visible}
+.hl-x,.hl-tb .hl-ft{display:none}
+.hl-m{display:block}
+.lk-bl{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#64748b;margin:14px 2px 8px}.lk-bl:first-child{margin-top:2px}
+.lk{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:10px 6px 10px 10px;margin-bottom:8px;box-shadow:0 1px 6px -3px rgba(15,23,42,.12)}
+.lk.kini{border-color:#FCD34D;background:#FFFBEB}.lk.lalu{opacity:.62}
+.lk-d{flex:none;width:54px;border-radius:12px;background:#F0FDF4;color:#15803D;text-align:center;padding:6px 0 5px;line-height:1.1}
+.lk.kini .lk-d{background:#FEF3C7;color:#B45309}.lk.lalu .lk-d{background:#F1F5F9;color:#64748b}
+.lk-d b{display:block;font-size:22px;font-weight:800}.lk-d span{display:block;font-size:11px;font-weight:800;text-transform:uppercase}.lk-d small{display:block;font-size:10px;font-weight:600;opacity:.8;margin-top:1px}
+.lk-b{flex:1;min-width:0}.lk-n{font-size:14.5px;font-weight:800;color:#0f172a;line-height:1.3;margin:0 0 6px;word-break:break-word}
+.lk-c{display:flex;flex-wrap:wrap;gap:6px}.lk-c .ch{font-size:11.5px;padding:2px 9px}
+.lk-mn{flex:none;width:44px;height:44px;border:0;background:transparent;border-radius:12px;color:#64748b;display:flex;align-items:center;justify-content:center;cursor:pointer}.lk-mn:active{background:#f1f5f9}
+.lk-all{width:100%;height:46px;justify-content:center;border-radius:14px;font-weight:800;margin-top:4px}
+.lk-ct{text-align:center;font-size:12px;color:#94a3b8;margin:10px 0 6px}
+.hl-kal{padding:12px}
+}
 </style>
 </head>
 <body>
 <div id="page" data-title="Hari Libur" data-desc="Tanggal tanpa sesi absensi.">
   <div class="hl-sc-g" id="sc"></div>
-  <div class="hl-info"><span class="ms">event_busy</span><span><b>Sabtu dan Minggu</b> otomatis libur, tidak perlu ditambahkan di sini. Tambahkan hanya hari libur nasional, cuti bersama, atau hari tidak efektif lainnya.</span></div>
+  <div class="hl-info"><span class="ms">event_busy</span><span class="d"><b>Sabtu dan Minggu</b> otomatis libur, tidak perlu ditambahkan di sini. Tambahkan hanya hari libur nasional, cuti bersama, atau hari tidak efektif lainnya.</span><span class="m"><b>Sabtu &amp; Minggu</b> otomatis libur, tidak perlu ditambahkan.</span></div>
+  <div class="hl-aksi"><button type="button" class="btn btn-p" id="tm"><span class="ms">add</span>Tambah libur</button><button type="button" class="btn" id="im2"><span class="ms">download</span>Impor nasional</button></div>
   <form class="hl-add" id="fa">
     <div class="hl-h3"><h3><span class="ms">add_circle</span>Tambah hari libur</h3><button type="button" class="btn" id="im"><span class="ms">download</span>Impor libur nasional</button></div>
     <div class="hl-fg">
@@ -86,6 +129,7 @@
   <div class="hl-tb" id="tbw">
     <div class="hl-x"><table class="tbl"><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Status</th><th style="width:1%">Aksi</th></tr></thead><tbody id="tb"></tbody></table></div>
     <div class="hl-ft" id="pg"></div>
+    <div class="hl-m" id="lm"></div>
   </div>
 </div>
 <script src="../assets/js/api.js"></script>
@@ -96,7 +140,7 @@ const $ = id => document.getElementById(id);
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const BLN_PNJ = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const PER = 15, MAKS_RENTANG = 62;
-let semua = [], tab = 'mendatang', q = '', page = 1, hariIni = '', zona = 'Asia/Jakarta', mode = 'daftar', kb = null;
+let lihatSemua = false, semua = [], tab = 'mendatang', q = '', page = 1, hariIni = '', zona = 'Asia/Jakarta', mode = 'daftar', kb = null;
 const JENIS = { NASIONAL: ['Libur nasional', 'ch-r', '#FEE2E2', '#B91C1C'], CUTI_BERSAMA: ['Cuti bersama', 'ch-b', '#DBEAFE', '#1D4ED8'], SEKOLAH: ['Sekolah', 'ch-u', '#EDE9FE', '#6D28D9'] };
 const lJenis = j => { const x = JENIS[j] || JENIS.NASIONAL; return `<span class="ch ${x[1]}">${x[0]}</span>`; };
 const opsiJenis = v => Object.entries(JENIS).map(([k, x]) => `<option value="${k}"${k === v ? ' selected' : ''}>${x[0]}</option>`).join('');
@@ -134,23 +178,19 @@ function tentukanHariIni() {
 const mendatang = () => semua.filter(r => r.tanggal >= hariIni), lalu = () => semua.filter(r => r.tanggal < hariIni);
 
 function kartu() {
-  const th = +hariIni.slice(0, 4), bl = +hariIni.slice(5, 7);
+  const th = +hariIni.slice(0, 4);
   const tahunIni = semua.filter(r => r.tanggal.startsWith(String(th))).length, depan = mendatang(), next = depan[0];
-  // Hari belajar bulan ini = Senin-Jumat yang bukan hari libur
-  const set = new Set(semua.map(r => r.tanggal)); let belajar = 0;
-  for (let d = 1; d <= new Date(Date.UTC(th, bl, 0)).getUTCDate(); d++) { const s = `${th}-${String(bl).padStart(2, '0')}-${String(d).padStart(2, '0')}`; if (!akhirPekan(s) && !set.has(s)) belajar++; }
   const K = [
     ['Libur tahun ' + th, tahunIni, 'event', '#16a34a', 'tercatat di sistem'],
     ['Libur mendatang', depan.length, 'upcoming', '#2563eb', 'mulai hari ini'],
     ['Libur berikutnya', next ? esc(next.keterangan) : '–', 'celebration', '#d97706', next ? `${tgl(next.tanggal)} · ${hariLagi(selisih(next.tanggal))}` : 'belum ada'],
-    ['Hari belajar ' + BLN_PNJ[bl - 1], belajar, 'school', '#7c3aed', 'Senin–Jumat di luar libur'],
   ];
   $('sc').innerHTML = K.map(([lb, n, ik, w, sb], i) => `<div class="hl-sc" style="--w:${w}"><div><div class="lb">${esc(lb)}</div><div class="n${i === 2 ? ' k' : ''}">${n}</div><div class="sb">${sb}</div></div><div class="ik"><span class="ms">${ik}</span></div></div>`).join('');
 }
 function tabs() {
   const T = [['mendatang', 'Mendatang', mendatang().length], ['lalu', 'Sudah lewat', lalu().length], ['semua', 'Semua', semua.length]];
   $('tab').innerHTML = T.map(([k, l, c]) => `<button type="button" data-t="${k}" class="${tab === k ? 'on' : ''}">${l}<span class="c">${c}</span></button>`).join('');
-  $('tab').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; page = 1; gambar(); });
+  $('tab').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; page = 1; lihatSemua = false; gambar(); });
 }
 function chip(r) {
   const n = selisih(r.tanggal);
@@ -170,11 +210,44 @@ function gambar() {
   $('tb').innerHTML = v.length ? v.map(x => `<tr class="${x.tanggal < hariIni ? 'lalu' : x.tanggal === hariIni ? 'kini' : ''}"><td class="hl-tg">${tgl(x.tanggal)}</td><td>${esc(x.keterangan)}</td><td>${lJenis(x.jenis)}</td><td>${chip(x)}</td>
     <td><div class="hl-act"><button class="btn" data-e="${x.id}" title="Ubah" aria-label="Ubah"><span class="ms">edit</span></button><button class="btn d" data-d="${x.id}" title="Hapus" aria-label="Hapus"><span class="ms">delete</span></button></div></td></tr>`).join('')
     : `<tr><td colspan="5"><div class="hl-kosong"><span class="ms">event_available</span>${c ? 'Tidak ada hari libur yang cocok dengan pencarian.' : tab === 'mendatang' ? 'Belum ada hari libur mendatang.' : tab === 'lalu' ? 'Belum ada hari libur yang lewat.' : 'Belum ada hari libur.'}</div></td></tr>`;
+  kartuM(r, c);
   $('tb').querySelectorAll('[data-e]').forEach(b => b.onclick = () => ubah(+b.dataset.e));
   $('tb').querySelectorAll('[data-d]').forEach(b => b.onclick = () => hapus(+b.dataset.d));
   $('pg').innerHTML = `<span>${r.length ? `Menampilkan ${(page - 1) * PER + 1}–${(page - 1) * PER + v.length} dari ${r.length}` : '0 data'}</span>${tp > 1 ? `<span class="flex items-center gap-2"><button class="btn" id="pv_" ${page <= 1 ? 'disabled' : ''}>Sebelumnya</button><span>${page} / ${tp}</span><button class="btn" id="nx_" ${page >= tp ? 'disabled' : ''}>Berikutnya</button></span>` : ''}`;
   if (tp > 1) { $('pv_').onclick = () => { page--; gambar(); }; $('nx_').onclick = () => { page++; gambar(); }; }
 }
+
+/* ===== Tampilan HP: kartu per libur, dikelompokkan per bulan ===== */
+const MB = matchMedia('(max-width:640px)'), BATAS_HP = 10;
+function kartuM(r, c) {
+  const el = $('lm');
+  if (!r.length) { el.innerHTML = `<div class="hl-kosong"><span class="ms">event_available</span>${c ? 'Tidak ada hari libur yang cocok dengan pencarian.' : tab === 'mendatang' ? 'Belum ada hari libur mendatang.' : tab === 'lalu' ? 'Belum ada hari libur yang lewat.' : 'Belum ada hari libur.'}</div>`; return; }
+  const v = lihatSemua ? r : r.slice(0, BATAS_HP); let bulan = '';
+  el.innerHTML = v.map(x => {
+    const d = new Date(utc(x.tanggal)), bl = `${BLN_PNJ[d.getUTCMonth()]} ${d.getUTCFullYear()}`, kepala = bl !== bulan ? `<div class="lk-bl">${bl}</div>` : ''; bulan = bl;
+    return `${kepala}<div class="lk ${x.tanggal < hariIni ? 'lalu' : x.tanggal === hariIni ? 'kini' : ''}"><div class="lk-d"><b>${d.getUTCDate()}</b><span>${BLN[d.getUTCMonth()]}</span><small>${HARI[d.getUTCDay()]}</small></div><div class="lk-b"><p class="lk-n">${esc(x.keterangan)}</p><div class="lk-c">${lJenis(x.jenis)}${chip(x)}</div></div><button type="button" class="lk-mn" data-m="${x.id}" aria-label="Ubah atau hapus"><span class="ms">more_vert</span></button></div>`;
+  }).join('') + (r.length > BATAS_HP ? `<p class="lk-ct">Menampilkan ${v.length} dari ${r.length}</p><button type="button" class="btn lk-all" id="lall">${lihatSemua ? 'Tampilkan lebih sedikit' : `Tampilkan semua (${r.length})`}</button>` : '');
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => aksiM(+b.dataset.m));
+  const t = $('lall'); if (t) t.onclick = () => { lihatSemua = !lihatSemua; gambar(); };
+}
+function aksiM(id) {
+  const r = semua.find(x => x.id === id); if (!r) return;
+  const d = dialogBaru(`<div class="p-5 grid gap-3"><div><h2 class="text-lg font-extrabold">${esc(r.keterangan)}</h2><p class="text-sm text-gray-500">${tgl(r.tanggal)}</p></div>
+    <button type="button" class="btn btn-p" data-e style="height:46px;justify-content:center"><span class="ms">edit</span>Ubah</button>
+    <button type="button" class="btn" data-d style="height:46px;justify-content:center;color:#dc2626"><span class="ms">delete</span>Hapus</button>
+    <button type="button" class="btn" data-b style="height:44px;justify-content:center">Tutup</button></div>`, 380);
+  d.querySelector('[data-b]').onclick = () => d.close();
+  d.querySelector('[data-e]').onclick = () => { d.close(); ubah(id); };
+  d.querySelector('[data-d]').onclick = () => { d.close(); hapus(id); };
+}
+function bukaForm(b) {
+  $('fa').classList.toggle('buka', b); const t = $('tm'); t.classList.toggle('on', b); t.classList.toggle('btn-p', !b);
+  t.innerHTML = b ? '<span class="ms">close</span>Tutup form' : '<span class="ms">add</span>Tambah libur';
+  if (b) { $('fa').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+$('tm').onclick = () => bukaForm(!$('fa').classList.contains('buka'));
+$('im2').onclick = () => $('im').click();
+MB.addEventListener('change', () => { if (!MB.matches) bukaForm(false); });
 
 /* ===== Tambah (satu tanggal atau rentang) ===== */
 function rencana() {
@@ -206,7 +279,7 @@ $('fa').onsubmit = async e => {
   $('bt').disabled = true; let ok = 0, gagal = [];
   for (const s of r.baru) { try { await api('/hari-libur', { method: 'POST', body: { tanggal: s, keterangan: ket, jenis: $('jn').value } }); ok++; } catch (x) { gagal.push(`${tglPendek(s)}: ${errText(x)}`); } }
   $('bt').disabled = false;
-  if (ok) { $('t1').value = $('t2').value = $('kt').value = ''; $('t2').min = ''; pratinjau(); await segarkan(); tab = 'mendatang'; gambar(); }
+  if (ok) { $('t1').value = $('t2').value = $('kt').value = ''; $('t2').min = ''; pratinjau(); await segarkan(); tab = 'mendatang'; lihatSemua = false; gambar(); if (MB.matches) { bukaForm(false); scrollTo({ top: 0, behavior: 'smooth' }); } }
   toast(gagal.length ? `${ok} berhasil, ${gagal.length} gagal. ${gagal[0]}` : ok > 1 ? `${ok} hari libur ditambahkan` : 'Hari libur ditambahkan');
 };
 
@@ -269,7 +342,7 @@ function kalender() {
   $('kal').querySelectorAll('.kc[data-s]').forEach(b => b.onclick = () => {
     if (b.dataset.id) return ubah(+b.dataset.id);
     if (akhirPekan(b.dataset.s)) return toast('Sabtu/Minggu sudah otomatis libur');
-    $('t1').value = b.dataset.s; $('t2').value = ''; $('t2').min = b.dataset.s; pratinjau(); $('fa').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('kt').focus();
+    $('t1').value = b.dataset.s; $('t2').value = ''; $('t2').min = b.dataset.s; pratinjau(); if (MB.matches) bukaForm(true); else $('fa').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('kt').focus();
   });
 }
 $('vw').querySelectorAll('button').forEach(b => b.onclick = () => { mode = b.dataset.v; gambar(); });
@@ -294,10 +367,10 @@ $('im').onclick = () => {
   Y.onclick = async () => {
     const pilih = [...L.querySelectorAll('input:checked')].map(i => PRESET[th.value].data[+i.dataset.i]); Y.disabled = true; let ok = 0; const gagal = [];
     for (const [s, nm, j] of pilih) { try { await api('/hari-libur', { method: 'POST', body: { tanggal: s, keterangan: nm, jenis: j } }); ok++; } catch (x) { gagal.push(`${tglPendek(s)}: ${errText(x)}`); } }
-    d.close(); await segarkan(); tab = 'mendatang'; gambar(); toast(gagal.length ? `${ok} berhasil, ${gagal.length} gagal. ${gagal[0]}` : `${ok} hari libur diimpor`);
+    d.close(); await segarkan(); tab = 'mendatang'; lihatSemua = false; gambar(); toast(gagal.length ? `${ok} berhasil, ${gagal.length} gagal. ${gagal[0]}` : `${ok} hari libur diimpor`);
   };
 };
-let timer; $('q').oninput = e => { clearTimeout(timer); timer = setTimeout(() => { q = e.target.value; page = 1; gambar(); }, 200); };
+let timer; $('q').oninput = e => { clearTimeout(timer); timer = setTimeout(() => { q = e.target.value; page = 1; lihatSemua = false; gambar(); }, 200); };
 (async () => {
   try { zona = (await api('/pengaturan')).zonaWaktu || zona; } catch (e) { /* pakai bawaan */ }
   tentukanHariIni();

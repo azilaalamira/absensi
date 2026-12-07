@@ -292,6 +292,30 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+@media (min-width: 1024px) {
+  .dk-3k {
+    grid-template-areas: "a b" "c b";
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+  .dk-3k > .dk-b { align-self: stretch; }
+  .dk-3k > .dk-b > .dk-box { display: flex; flex-direction: column; }
+  .dk-3k > .dk-b .dk-isi { flex: 1; display: flex; flex-direction: column; }
+  .dk-3k > .dk-b #band { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .dk-3k > .dk-a { grid-area: a; }
+  .dk-3k > .dk-b { grid-area: b; }
+  .dk-3k > .dk-c { grid-area: c; }
+}
+.dk-3k > .dk-b > .dk-box, .dk-3k > .dk-c > .dk-box { height: 100%; }
+@media (min-width: 1024px) {
+  .dk-bw .d-rank { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+}
+@media (min-width: 1024px) {
+  .dk-3k.dk-ad { grid-template-areas: "a b" "c c"; grid-template-rows: auto; align-items: stretch; }
+  .dk-3k.dk-ad > .dk-a { align-self: stretch; }
+  .dk-adm2 { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .dk-adm2 #akt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-content: start; }
+}
 .d-aksi {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -337,7 +361,7 @@
   color: #fff;
 }
 .l-peringatan {
-  background: #f97316;
+  background: #3b82f6;
   color: #fff;
 }
 .d-kosong {

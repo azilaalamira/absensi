@@ -69,6 +69,12 @@
         background: #16a34a;
         color: #fff;
       }
+      .iz-k { border: 1px solid #e2e8f0; border-left-width: 4px; background: #f8fafc; }
+      .iz-k.iz-MENUNGGU { border-color: #fde68a; border-left-color: #f59e0b; background: #fffbeb; }
+      .iz-k.iz-DISETUJUI { border-color: #bbf7d0; border-left-color: #16a34a; background: #f0fdf4; }
+      .iz-k.iz-DITOLAK { border-color: #fecaca; border-left-color: #dc2626; background: #fef2f2; }
+      .iz-k.iz-DIBATALKAN { border-left-color: #94a3b8; }
+      .st-DIBATALKAN { background: #f1f5f9; color: #475569; }
       .iz-drop {
         display: flex;
         flex-direction: column;
@@ -112,8 +118,8 @@
             </div>
           </div>
 
-          <div class="p-5 sm:p-6 grid gap-5">
-            <fieldset class="grid gap-2">
+          <div class="p-5 sm:p-6 grid gap-5" style="grid-template-columns:minmax(0,1fr)">
+            <fieldset class="grid gap-2 min-w-0">
               <legend class="text-sm font-bold text-gray-800 mb-1">
                 Jenis Pengajuan
               </legend>
@@ -171,7 +177,7 @@
               ></label
             >
 
-            <div class="grid gap-2">
+            <div class="grid gap-2" style="grid-template-columns:minmax(0,1fr)">
               <span class="text-sm font-bold text-gray-800"
                 >Lampiran
                 <span class="font-normal text-gray-500"
@@ -438,7 +444,7 @@
           $("df").innerHTML = rows.length
             ? rows
                 .map(
-                  (p) => `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 grid gap-2">
+                  (p) => `<div class="iz-k iz-${p.status} rounded-2xl p-4 grid gap-2">
       <div class="flex flex-wrap items-center justify-between gap-2"><span class="flex gap-2">${lencanaJenis(p.jenis)}${lencanaPeng(p.status)}</span><span class="text-sm text-gray-500">${fmtTanggal(p.tanggalMulai)}</span></div>
       <p class="text-sm whitespace-pre-wrap break-words">${esc(p.alasan)}</p>
       ${p.lampiran.length ? `<div class="flex flex-wrap gap-2">${tombolLampiran(p)}</div>` : ""}

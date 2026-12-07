@@ -20,13 +20,14 @@
 .sc .ik{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--w);flex:none}.sc .ik .ms{font-size:28px}
 .beranda-top{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:stretch;margin-top:16px}
 @media(max-width:900px){.beranda-top{grid-template-columns:1fr}}
+@media(min-width:901px){.beranda-top{align-items:start}.beranda-top>.beranda-left{display:contents}.beranda-left>.kt-box:nth-child(1){grid-area:1/1}.beranda-left>.kt-box:nth-child(2){grid-area:2/1}.beranda-left>.kt-box:nth-child(3){grid-area:3/1/4/3}.beranda-top>.beranda-right{grid-area:1/2/3/3;align-self:stretch}.beranda-right>.kt-box{flex:1;display:flex;flex-direction:column}.beranda-right .kp-pp{flex:1;grid-auto-rows:1fr}.beranda-right .kp-pp .d-item{display:flex;align-items:center}.beranda-right .kp-pp .d-item .isi{flex:1;min-width:0}}
 .beranda-left,.beranda-right{display:flex;flex-direction:column;gap:16px;min-width:0}
 .kt-box{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:20px;box-shadow:0 2px 12px -4px rgba(15,23,42,.1)}
 .kt-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .kt-hd h3{font-size:16px;font-weight:800;color:#1f2937;display:flex;align-items:center;gap:8px}
 .kt-hd h3 .ms{font-size:20px;color:#15803d}.kt-hd h3 .ms.m{color:#DC2626}
 .kt-hd a{font-size:12px;font-weight:700;color:#15803d;text-decoration:none}
-.kt-box .d-item{margin:0}.beranda-left>.kt-box:last-child,.beranda-right>.kt-box:last-child{flex:1}.kp-pp{display:grid;gap:10px;align-content:start}.kp-pp .d-item{padding:10px 12px}.kp-pp .nm{display:flex;justify-content:space-between;gap:8px}.kp-pp .nm b{font-weight:800;flex:none}
+.kt-box .d-item{margin:0}.beranda-right{align-self:start}.kp-pp{display:grid;gap:10px;align-content:start}.kp-pp .d-item{padding:10px 12px}.kp-pp .nm{display:flex;justify-content:space-between;gap:8px}.kp-pp .nm b{font-weight:800;flex:none}
 .aksi-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:560px){.aksi-list{grid-template-columns:1fr}}
 .aksi-mn{display:flex;align-items:center;gap:12px;text-decoration:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;color:#1f2937;transition:box-shadow .15s,border-color .15s}
 .aksi-mn:hover{box-shadow:0 4px 14px -6px rgba(15,23,42,.18);border-color:#cbd5e1}
@@ -197,13 +198,13 @@
             $("trn").innerHTML =
               `<p class="text-red-600 text-sm">${esc(errText(e))}</p>`;
           });
-        Promise.all([api("/dashboard/perlu-perhatian?hari=30&limit=8"), pb.then((x) => x.ambang).catch(() => 75)])
+        Promise.all([api("/dashboard/perlu-perhatian?hari=30&limit=6"), pb.then((x) => x.ambang).catch(() => 75)])
           .then(([r, ambang]) => {
             $("pp").innerHTML = r.siswa.length
               ? r.siswa
                   .map(
                     (s) =>
-                      `<a class="d-item" href="rekap-sekolah.html?kelas=${s.kelas ? s.kelas.id : ""}&siswa=${s.id}" style="text-decoration:none;color:inherit"><span class="d-av">${esc(ini(s.nama))}</span><div class="isi"><div class="nm"><span>${esc(s.nama)}</span><b style="color:${s.persen !== null && s.persen < ambang ? "#DC2626" : "#D97706"}">${persen(s.persen)}</b></div><div class="sb">${s.kelas ? esc(s.kelas.nama) + " &middot; " : ""}${s.terlambat}&times; telat &middot; <span style="color:#DC2626;font-weight:700">${s.alpa}&times; alpa</span></div></div></a>`,
+                      `<a class="d-item" href="rekap-sekolah.html?kelas=${s.kelas ? s.kelas.id : ""}&siswa=${s.id}" style="text-decoration:none;color:inherit"><span class="d-av">${esc(ini(s.nama))}</span><div class="isi"><div class="nm"><span>${esc(s.nama)}</span><b style="color:${s.persen !== null && s.persen < ambang ? "#DC2626" : "#1D4ED8"}">${persen(s.persen)}</b></div><div class="sb">${s.kelas ? esc(s.kelas.nama) + " &middot; " : ""}${s.terlambat}&times; telat &middot; <span style="color:${s.persen !== null && s.persen < ambang ? "#DC2626" : "#1D4ED8"};font-weight:700">${s.alpa}&times; alpa</span></div></div></a>`,
                   )
                   .join("")
               : '<div class="d-kosong">Tidak ada siswa yang perlu perhatian.</div>';

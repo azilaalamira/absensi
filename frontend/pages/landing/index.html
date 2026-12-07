@@ -104,12 +104,166 @@
     details.faq > summary { list-style: none; cursor: pointer; }
     details.faq > summary::-webkit-details-marker { display: none; }
     details.faq[open] .faq-ikon { transform: rotate(180deg); }
+    /* Menu HP: kartu melayang (ikon di kiri, panah di kanan) */
+    header.sticky { position: sticky; }
+    /* Tim pengembang di HP: geser menyamping satu per satu (tidak memanjang ke bawah) */
+    @media (max-width: 767px) {
+      #tim-slider { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      #tim-slider::-webkit-scrollbar { display: none; }
+      #tim-slider { width: min(250px, 68vw); margin: 0 auto; padding: 0 0 4px; }
+      #tim-slider > div { flex: none; width: 100%; height: 300px !important; scroll-snap-align: start; }
+    }
+    /* Latar section Tim Pengembang: hijau tua berpola kisi, seperti gaya Simagang */
+    #dev-team { background-color: #06281A; background-image: linear-gradient(rgba(74,222,128,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(74,222,128,.07) 1px, transparent 1px), linear-gradient(160deg, #052E1C 0%, #0B3B26 55%, #14532D 100%); background-size: 34px 34px, 34px 34px, auto; border-top-color: transparent; }
+    /* Section Bantuan: hijau muda lembut, lebih terang dari hijau tua Tim Pengembang */
+    #bantuan { background-color: #86EFAC; background-image: linear-gradient(to bottom right, #14532D 0%, #166534 25%, #15803D 50%, #1F9D52 72%, #22A957 88%, #22C55E 100%); border-top-color: transparent; }
+    /* Footer: satu warna hijau (serasi dengan Bantuan), dipisah garis terang dan bayangan ke atas */
+    footer.fixed { background: #15803D !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-top: 1px solid rgba(255,255,255,.4) !important; box-shadow: 0 -8px 22px -6px rgba(5,46,28,.45); color: rgba(255,255,255,.92) !important; }
+    footer.fixed .text-\[\#4ADE80\] { color: #DCFCE7 !important; }
+    #bantuan h3 { color: #fff; }
+    #bantuan .text-center p { color: rgba(255,255,255,.88) !important; }
+    #bantuan .inline-flex { background: #fff; box-shadow: 0 1px 4px rgba(22,101,52,.15); }
+    #dev-team h3 { color: #fff; }
+    #dev-team .text-center p { color: rgba(255,255,255,.72) !important; }
+    #dev-team .group { border-color: rgba(255,255,255,.18); box-shadow: 0 18px 36px -14px rgba(0,0,0,.55); }
+    #tim-dots i { width: 7px; height: 7px; border-radius: 999px; background: rgba(255,255,255,.35); transition: width .2s, background .2s; }
+    #tim-dots i.on { width: 22px; background: #4ADE80; }
+    /* Animasi muncul saat di-scroll (hanya aktif bila JS jalan dan pengguna tidak memilih "kurangi gerakan") */
+    .rv { opacity: 0; transform: translateY(30px); transition: opacity var(--t, .75s) cubic-bezier(.2,.7,.2,1) var(--d, 0s), transform var(--t, .75s) cubic-bezier(.2,.7,.2,1) var(--d, 0s); will-change: opacity, transform; }
+    .rv.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) { .rv { opacity: 1 !important; transform: none !important; transition: none !important; } }
+    /* Tab Alur (HP) dan tab FAQ */
+    .at, .ft { flex: none; border: 1px solid #E2E8F0; background: #fff; color: #334155; font-weight: 700; font-size: 13px; padding: 9px 16px; border-radius: 999px; cursor: pointer; transition: background .2s, color .2s; }
+    .at.on { background: #16A34A; border-color: #16A34A; color: #fff; }
+    .ft { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.35); color: #fff; }
+    .ft.on { background: #fff; border-color: #fff; color: #166534; }
+    #faq-guru[hidden] { display: none; }
+    @media (max-width: 1023px) {
+      #alur[data-tab="hadir"] [data-p]:not([data-p="hadir"]), #alur[data-tab="izin"] [data-p]:not([data-p="izin"]), #alur[data-tab="status"] [data-p]:not([data-p="status"]) { display: none; }
+      #alur [data-p="status"] { margin-top: 0; }
+    }
+    /* Pita libur, pratinjau, cara pakai */
+    #pita { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(6px); color: #fff; font-size: 12px; font-weight: 600; line-height: 1.3; }
+    #pita[hidden], #angka[hidden], .cp[hidden] { display: none !important; }
+    #pita .material-symbols-outlined { font-size: 16px; color: #86EFAC; }
+    /* Fitur zigzag + mockup HP */
+    #fitur { background: #DFF3E5; box-shadow: 0 0 0 100vmax #DFF3E5; clip-path: inset(0 -100vmax); border-top-color: #BFE5CB; }
+    #fitur .fz + .fz { border-top-color: #A9D9B8; }
+    /* Kartu 4 peran: warna sama dengan latar mockup HP (#fitur) */
+    #role-s > div { background: #DFF3E5; border-color: #BFE5CB; box-shadow: none; }
+    #role-s > div .w-11, #role-s > div span.rounded-full { background: #fff; }
+    #alur-c { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; }
+    #alur-c button { width: 34px; height: 34px; border-radius: 99px; background: #fff; border: 1px solid #BBF7D0; color: #15803D; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(21,128,61,.12); }
+    #alur-c .material-symbols-outlined { font-size: 20px; }
+    #alur-d { display: flex; gap: 6px; }
+    #alur-d span { width: 7px; height: 7px; border-radius: 99px; background: #BBF7D0; transition: width .3s, background .3s; }
+    #alur-d span.on { width: 20px; background: #16A34A; }
+    #role-c { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; }
+    #role-c button { width: 34px; height: 34px; border-radius: 99px; background: #fff; border: 1px solid #BBF7D0; color: #15803D; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(21,128,61,.12); }
+    #role-c .material-symbols-outlined { font-size: 20px; }
+    #role-d { display: flex; gap: 6px; }
+    #role-d span { width: 7px; height: 7px; border-radius: 99px; background: #BBF7D0; transition: width .3s, background .3s; }
+    #role-d span.on { width: 20px; background: #16A34A; }
+    @media (max-width: 639px) {
+      #role-s { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding: 4px 2px 10px; scrollbar-width: none; }
+      #role-s::-webkit-scrollbar { display: none; }
+      #role-s > div { flex: 0 0 100%; scroll-snap-align: center; padding: 22px 20px 24px; }
+      #role-s > .rv { opacity: 1 !important; transform: none !important; }
+      #role-s .w-11 { width: 52px; height: 52px; border-radius: 17px; }
+      #role-s .w-11 .material-symbols-outlined { font-size: 28px; }
+      #role-s h4 { font-size: 19px; }
+      #role-s li { font-size: 14px; line-height: 1.45; gap: 9px; }
+      #role-s li .material-symbols-outlined { font-size: 19px; }
+      #role-s .space-y-4 > * + * { margin-top: 16px; } #role-s ul > * + * { margin-top: 10px; }
+      #role-s span.rounded-full { font-size: 11px; padding: 3px 10px; }
+      #role-c button { width: 38px; height: 38px; } #role-c .material-symbols-outlined { font-size: 22px; }
+      #role-d span { width: 8px; height: 8px; } #role-d span.on { width: 24px; }
+    }
+    @media (max-width: 767px) {
+      #alur-s { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding: 4px 2px 10px; scrollbar-width: none; }
+      #alur-s::-webkit-scrollbar { display: none; }
+      #alur-s > div { flex: 0 0 100%; scroll-snap-align: center; }
+      #alur-s > .rv { opacity: 1 !important; transform: none !important; }
+      #alur-s > div { padding: 28px 24px 30px; }
+      #alur-s > div > span { font-size: 68px; top: 14px; right: 22px; }
+      #alur-s > div > .w-12 { width: 62px; height: 62px; border-radius: 20px; }
+      #alur-s > div > .w-12 .material-symbols-outlined { font-size: 34px; }
+      #alur-s h4 { font-size: 22px; margin-top: 24px; }
+      #alur-s p { font-size: 15.5px; line-height: 1.65; margin-top: 10px; }
+      #alur-c button { width: 42px; height: 42px; }
+      #alur-c .material-symbols-outlined { font-size: 24px; }
+      #alur-d span { width: 8px; height: 8px; } #alur-d span.on { width: 24px; }
+    }
+    /* Kartu kontak: kaca di atas gradien Bantuan */
+    #kontak { background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.32); border-radius: 24px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 18px 36px -18px rgba(5,46,28,.55); }
+    #kontak .kt { padding: 22px 20px 22px; color: #fff; display: flex; flex-direction: column; align-items: flex-start; }
+    #kontak .kt-ic { font-size: 26px; width: 46px; height: 46px; border-radius: 16px; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+    #kontak h4 { color: #fff; font-size: 19px; font-weight: 800; line-height: 1.25; }
+    #kontak .kt p { color: rgba(255,255,255,.88); font-size: 13px; line-height: 1.6; margin-top: 6px; }
+    #kontak-l li span { color: rgba(255,255,255,.92) !important; } #kontak-l li b { color: #fff !important; } #kontak-l .material-symbols-outlined { color: #86EFAC !important; }
+    #kontak .kt-btn { margin-top: 18px; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; background: #fff; color: #15803D; font-size: 13px; font-weight: 800; box-shadow: 0 6px 14px -6px rgba(0,0,0,.35); }
+    #kontak .kt-btn .material-symbols-outlined { font-size: 18px; }
+    #kontak .kmap { position: relative; display: block; height: 150px; overflow: hidden; background: #CFE8D8; margin: 0 8px 8px; border-radius: 18px; }
+    #kontak .kmap-t { position: absolute; width: 768px; height: 768px; }
+    #kontak .kmap-t img { position: absolute; display: block; width: 256px; height: 256px; }
+    #kontak .kmap-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); font-size: 40px; color: #DC2626; filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); font-variation-settings: 'FILL' 1; }
+    #kontak .kmap-lb { position: absolute; left: 8px; bottom: 8px; background: rgba(15,23,42,.72); color: #fff; font-size: 10.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; }
+    #kontak .kmap-at { position: absolute; right: 6px; bottom: 6px; background: rgba(255,255,255,.85); color: #334155; font-size: 9px; padding: 2px 6px; border-radius: 6px; }
+    #bantuan { padding-bottom: 28px; }
+    @media (min-width: 640px) { #kontak .kt { padding: 28px 26px; } #kontak .kmap { height: auto; min-height: 230px; margin: 10px 10px 10px 0; } #bantuan { padding-bottom: 48px; } }
+    /* Pop-up profil tim: ketuk kartu untuk membuka */
+    #tim-slider > div { cursor: pointer; }
+    #tim-modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(2,18,10,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: tmF .2s ease-out; }
+    #tim-modal[hidden] { display: none; }
+    #tm-box { width: min(340px, 100%); text-align: center; padding: 26px 24px 20px; border-radius: 20px; color: #fff; background: linear-gradient(160deg, #0B3B26, #052E1C); border: 1px solid rgba(74,222,128,.55); box-shadow: 0 0 0 1px rgba(74,222,128,.12), 0 0 36px rgba(34,197,94,.28), 0 24px 48px -12px rgba(0,0,0,.6); animation: tmP .25s cubic-bezier(.2,.8,.2,1); }
+    #tm-box h4 { font-size: 18px; font-weight: 800; line-height: 1.3; }
+    #tm-box p { margin-top: 8px; font-size: 12.5px; line-height: 1.55; color: rgba(255,255,255,.72); }
+    #tm-box hr { border: 0; border-top: 1px solid rgba(255,255,255,.16); margin: 16px 0 18px; }
+    #tm-ig { display: flex; align-items: center; justify-content: center; gap: 9px; padding: 13px 18px; border-radius: 999px; color: #fff; font-weight: 800; font-size: 14px; background: linear-gradient(90deg, #F59E0B 0%, #EF4444 55%, #DB2777 100%); box-shadow: 0 8px 20px -6px rgba(239,68,68,.55); }
+    #tm-ig i { font-size: 18px; }
+    #tm-ig[aria-disabled="true"] { background: rgba(255,255,255,.16); box-shadow: none; color: rgba(255,255,255,.75); pointer-events: none; }
+    #tm-x { margin-top: 14px; padding: 6px 14px; font-size: 12px; font-weight: 700; color: rgba(255,255,255,.85); }
+    #tm-x:hover { color: #86EFAC; }
+    @keyframes tmF { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes tmP { from { opacity: 0; transform: translateY(10px) scale(.94); } to { opacity: 1; transform: none; } }
+    @media (min-width: 640px) { #role-c { display: none; } }
+    @media (min-width: 768px) { #alur-c { display: none; } }
+    .fz-hp-w { display: flex; justify-content: center; }
+    .fz-hp { position: relative; width: min(250px, 70vw); border: 7px solid #0F172A; border-radius: 36px; overflow: hidden; background: #0F172A; box-shadow: 0 28px 44px -20px rgba(5,46,28,.5); aspect-ratio: 390 / 800; }
+    .fz-hp img { display: block; width: 100%; height: auto; will-change: transform; }
+    .fz-hp { cursor: grab; }
+    @media (min-width: 1024px) { .fz-hp { width: 270px; border-width: 8px; border-radius: 40px; } .fz-r .fz-hp-w { order: 2; } }
+    details.st > summary { list-style: none; } details.st > summary::-webkit-details-marker { display: none; } details.st[open] .st-i { transform: rotate(180deg); }
+    @media (min-width: 640px) { #hero .grid.grid-cols-2 > div:not(:first-child) { border-left: 1px solid rgba(255,255,255,.22); padding-left: 1.25rem; } }
+    :root { --fh: 86px; }
+    @media (min-width: 640px) { :root { --fh: 60px; } }
+    .mn-card { position: absolute; top: calc(100% + 8px); right: 12px; width: min(268px, calc(100vw - 24px)); background: rgba(255,255,255,.7); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border: 1px solid rgba(255,255,255,.65); border-radius: 1.4rem; box-shadow: 0 22px 48px -10px rgba(15,23,42,.35); padding: .7rem; max-height: calc(100vh - 100px); overflow-y: auto; transform-origin: top right; animation: mnIn .16s ease-out; }
+    @keyframes mnIn { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+    .mn-it { display: flex; align-items: center; gap: .75rem; padding: 1.25rem 1rem; border-radius: 1rem; color: #0F172A; font-weight: 700; font-size: 1rem; cursor: pointer; text-decoration: none; list-style: none; transition: background .15s, color .15s; }
+    .mn-it:hover, .mn-it:active, details.m-grup[open] > summary.mn-it { background: rgba(220,252,231,.75); color: #15803D; }
+    .mn-ic { font-size: 24px; color: #166534; }
+    .mn-tx { text-shadow: 0 0 1px rgba(255,255,255,.6); }
+    .mn-tx { flex: 1; }
+    .mn-ch { font-size: 20px; color: #64748B; transition: transform .2s; }
+    .mn-subs { margin: .15rem 0 .35rem 1.35rem; padding-left: .5rem; border-left: 2px solid #DCFCE7; }
+    .mn-sub { display: flex; align-items: center; gap: .65rem; padding: 1rem .8rem; border-radius: .85rem; color: #1E293B; font-size: .9375rem; font-weight: 600; text-decoration: none; }
+    .mn-sub .material-symbols-outlined { font-size: 18px; color: #64748B; }
+    .mn-sub:hover, .mn-sub:active { background: rgba(220,252,231,.75); color: #15803D; }
+    /* Tulisan menu lebih tegas: lebih tebal dan lebih gelap */
+    .mn-it { font-weight: 800; color: #020617; }
+    .mn-tx, .mn-sub span:last-child { text-shadow: 0 0 2px rgba(255,255,255,.8); }
+    .mn-ic { color: #14532D; } .mn-ch { color: #1E293B; }
+    .mn-sub { font-weight: 700; color: #020617; } .mn-sub .material-symbols-outlined { color: #334155; }
+    .mn-it:hover, .mn-it:active, details.m-grup[open] > summary.mn-it, .mn-sub:hover, .mn-sub:active { color: #14532D; }
+    header .nav-item { font-weight: 700; color: #1E293B; }
+    header .nav-item:hover, header .nav-item.nav-aktif { color: #15803D; }
+    .mn-login { margin-top: .25rem; border-top: 1px solid rgba(148,163,184,.35); border-radius: 0 0 1rem 1rem; color: #15803D; padding-top: 1.4rem; }
     details.m-grup > summary { list-style: none; cursor: pointer; }
     details.m-grup > summary::-webkit-details-marker { display: none; }
     details.m-grup[open] .m-chev { transform: rotate(180deg); }
   </style>
 </head>
-<body style="padding-bottom:48px" class="bg-[#F8FAFC] text-[#1F2937] min-h-screen flex flex-col antialiased selection:bg-green-100 selection:text-green-800 overflow-x-hidden">
+<body style="padding-bottom:var(--fh)" class="bg-[#F8FAFC] text-[#1F2937] min-h-screen flex flex-col antialiased selection:bg-green-100 selection:text-green-800 overflow-x-hidden">
 <!-- 1. VIEW: LANDING PAGE (DEFAULT VIEW - BERDIRI SENDIRI, TERPISAH) -->
 <!-- ========================================================================= -->
 <section class="app-view flex-grow flex flex-col justify-between fade-enter" id="view-landing">
@@ -123,7 +277,7 @@
 </span>
 <span class="flex flex-col items-center text-center leading-none" style="font-family:'Montserrat',sans-serif"><span class="text-lg sm:text-[22px] font-extrabold tracking-tight" style="line-height:1"><span class="text-[#1E3A8A]">SI</span><span class="text-[#15803D]">HAD</span><span class="text-[#B45309]">IR</span></span><span class="-mt-0.5 text-[4px] sm:text-[5px] font-medium text-[#64748B] tracking-wide whitespace-nowrap">Sistem Informasi Kehadiran Siswa</span></span>
 </a>
-<nav class="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-semibold text-[#64748B]">
+<nav class="hidden lg:flex items-center gap-1 lg:gap-2 text-sm font-semibold text-[#64748B]">
 <a class="nav-item" data-spy="hero" href="#Beranda">Beranda</a>
 <div class="dd" data-spy="fitur alur">
 <button type="button" class="nav-item dd-btn" aria-haspopup="true" aria-expanded="false"><span class="">Panduan</span><span class="material-symbols-outlined text-base dd-chev transition-transform">expand_more</span></button>
@@ -140,190 +294,60 @@
 <span class="">Masuk / Login</span>
 <span class="material-symbols-outlined text-base">arrow_forward</span>
 </button>
-<button id="mobileMenuBtn" type="button" aria-label="Menu Navigasi Mobile" class="md:hidden flex items-center justify-center p-2 rounded-xl text-slate-700 hover:bg-slate-100 border border-[#E2E8F0] focus:outline-none transition" onclick="toggleMobileNav()">
+<button id="mobileMenuBtn" type="button" aria-label="Menu Navigasi Mobile" class="lg:hidden flex items-center justify-center p-2 rounded-xl text-slate-700 hover:bg-slate-100 border border-[#E2E8F0] focus:outline-none transition" onclick="toggleMobileNav()">
 <span class="material-symbols-outlined text-2xl" id="mobileMenuIcon">menu</span>
 </button>
 </div>
 </div>
-<!-- Mobile Nav Drawer Dropdown -->
-<div id="mobileNavDrawer" class="hidden md:hidden border-t border-[#E2E8F0] bg-white px-4 py-4 space-y-3 shadow-lg">
-<nav class="flex flex-col space-y-2 text-sm font-semibold text-[#1F2937]">
-<a class="px-3 py-2 rounded-xl hover:bg-slate-50 hover:text-[#22C55E] transition flex items-center justify-between" href="#Beranda" onclick="toggleMobileNav()">
-<span class="">Beranda</span>
-<span class="material-symbols-outlined text-base text-[#64748B]">home</span>
-</a>
-<details class="m-grup">
-<summary class="px-3 py-2 rounded-xl hover:bg-slate-50 flex items-center justify-between"><span class="">Panduan</span><span class="material-symbols-outlined text-base text-[#64748B] m-chev transition-transform">expand_more</span></summary>
-<div class="pl-3 mt-1 space-y-1 border-l-2 border-[#DCFCE7] ml-3">
-<a class="px-3 py-2 rounded-xl hover:bg-slate-50 hover:text-[#22C55E] transition flex items-center justify-between" href="#fitur" onclick="toggleMobileNav()">
-<span class="">Fitur Sistem</span>
-<span class="material-symbols-outlined text-base text-[#64748B]">widgets</span>
-</a>
-<a class="px-3 py-2 rounded-xl hover:bg-slate-50 hover:text-[#22C55E] transition flex items-center justify-between" href="#alur" onclick="toggleMobileNav()">
-<span class="">SOP Kehadiran</span>
-<span class="material-symbols-outlined text-base text-[#64748B]">verified</span>
-</a>
-</div>
-</details>
-<details class="m-grup">
-<summary class="px-3 py-2 rounded-xl hover:bg-slate-50 flex items-center justify-between"><span class="">Tentang</span><span class="material-symbols-outlined text-base text-[#64748B] m-chev transition-transform">expand_more</span></summary>
-<div class="pl-3 mt-1 space-y-1 border-l-2 border-[#DCFCE7] ml-3">
-<a class="px-3 py-2 rounded-xl hover:bg-slate-50 hover:text-[#22C55E] transition flex items-center justify-between" href="#role-section" onclick="toggleMobileNav()">
-<span class="">4 Peran Terintegrasi</span>
-<span class="material-symbols-outlined text-base text-[#64748B]">dashboard_customize</span>
-</a>
-<a class="px-3 py-2 rounded-xl hover:bg-slate-50 hover:text-[#22C55E] transition flex items-center justify-between" href="#dev-team" onclick="toggleMobileNav()">
-<span class="">Tim Pengembang</span>
-<span class="material-symbols-outlined text-base text-[#64748B]">group</span>
-</a>
-</div>
-</details>
-<a class="px-3 py-2 rounded-xl hover:bg-slate-50 hover:text-[#22C55E] transition flex items-center justify-between" href="#bantuan" onclick="toggleMobileNav()">
-<span class="">Bantuan</span>
-<span class="material-symbols-outlined text-base text-[#64748B]">help</span>
-</a>
+<!-- Menu HP: kartu melayang di bawah header -->
+<div id="mobileNavDrawer" class="hidden lg:hidden mn-card" role="menu">
+<nav>
+<a class="mn-it" href="#Beranda" onclick="toggleMobileNav(false)"><span class="material-symbols-outlined mn-ic">home</span><span class="mn-tx">Beranda</span></a>
+<details class="m-grup"><summary class="mn-it"><span class="material-symbols-outlined mn-ic">menu_book</span><span class="mn-tx">Panduan</span><span class="material-symbols-outlined mn-ch m-chev">expand_more</span></summary><div class="mn-subs"><a class="mn-sub" href="#fitur" onclick="toggleMobileNav(false)"><span class="material-symbols-outlined">widgets</span><span>Fitur Sistem</span></a><a class="mn-sub" href="#alur" onclick="toggleMobileNav(false)"><span class="material-symbols-outlined">verified</span><span>SOP Kehadiran</span></a></div></details>
+<details class="m-grup"><summary class="mn-it"><span class="material-symbols-outlined mn-ic">info</span><span class="mn-tx">Tentang</span><span class="material-symbols-outlined mn-ch m-chev">expand_more</span></summary><div class="mn-subs"><a class="mn-sub" href="#role-section" onclick="toggleMobileNav(false)"><span class="material-symbols-outlined">dashboard_customize</span><span>4 Peran Terintegrasi</span></a><a class="mn-sub" href="#dev-team" onclick="toggleMobileNav(false)"><span class="material-symbols-outlined">group</span><span>Tim Pengembang</span></a></div></details>
+<a class="mn-it" href="#bantuan" onclick="toggleMobileNav(false)"><span class="material-symbols-outlined mn-ic">help</span><span class="mn-tx">Bantuan</span></a>
 </nav>
-<div class="pt-2 border-t border-[#E2E8F0]">
-<button class="w-full py-2.5 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-white text-xs font-bold shadow-md shadow-green-500/20 transition flex items-center justify-center gap-2" onclick="location.href='../web/login.html'">
-<span class="">Buka Portal Masuk / Login</span>
-<span class="material-symbols-outlined text-sm">arrow_forward</span>
-</button>
-</div>
+<a class="mn-it mn-login" href="../web/login.html"><span class="material-symbols-outlined mn-ic">login</span><span class="mn-tx">Masuk / Login</span></a>
 </div></header>
 <!-- Hero Content: layar penuh (tanpa sudut melengkung), tinggi = layar dikurangi header dan footer -->
-<main class="flex-grow"><section id="hero" class="relative w-full overflow-hidden flex items-center" style="min-height: calc(100vh - 72px - 48px); font-family: 'Poppins', sans-serif;">
+<main class="flex-grow"><section id="hero" class="relative w-full overflow-hidden flex items-center" style="min-height: calc(100vh - 72px - var(--fh)); font-family: 'Poppins', sans-serif;">
 <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCvpez168mEnp4_eZzFBU4_EDUFvlJ9SQ4oVNJCSrREeDnoeslKRvw78KOnPXBa6UYj4tHoNIGWFVl5wG4WqmDogYxg3XBKHZPGXyPjvtKe-8TCxYYn2gWfErEfS1av18Q3wC1cH_JUeB0yUK7zAPBO31Uo4ZlZnp-pcPFNOUvc_-LWzN-2zYSx17q9laz9VeLeHTQUB3aKZbYCOsbBgx2c0JPSTjJMbEfCwtdXY2vTS160GYpD9GCwpkEmG-AZTTf80w');"></div>
 <div class="absolute inset-0 bg-gradient-to-r from-[#04210F]/95 via-[#0B3B26]/80 to-slate-900/30"></div>
 <div class="relative w-full max-w-[1770px] mx-auto px-5 sm:px-8 lg:px-12 2xl:px-16 py-10 sm:py-14">
-<div class="max-w-2xl">
-<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#22C55E]/20 text-[#4ADE80] text-[10px] sm:text-xs font-bold border border-[#22C55E]/30">
+<div class="max-w-2xl mx-auto sm:mx-0 text-center sm:text-left">
+<div class="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#22C55E]/20 text-[#4ADE80] text-xs font-bold border border-[#22C55E]/30">
 <span class="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse shrink-0"></span><span>SIHADIR &middot; SISTEM INFORMASI KEHADIRAN SISWA</span>
 </div>
-<h2 class="mt-4 sm:mt-5 text-3xl sm:text-4xl lg:text-5xl font-semibold text-white tracking-tight leading-[1.2]">Absensi Digital untuk <span class="text-[#4ADE80]">SMK Negeri 7 Makassar</span></h2>
-<p class="mt-4 sm:mt-5 text-sm sm:text-base text-slate-200 leading-relaxed max-w-xl">Catat kehadiran siswa di setiap mata pelajaran dengan QR dinamis, lengkap dengan izin, sakit, dan rekap untuk sekolah.</p>
-<div class="mt-6 sm:mt-8 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-4 pt-6 border-t border-white/20 max-w-2xl">
-<div><p class="text-lg sm:text-xl font-semibold text-white">4 Peran</p><p class="text-xs text-slate-300 leading-snug">Admin, guru, siswa, dan kepala sekolah</p></div>
-<div><p class="text-lg sm:text-xl font-semibold text-white">Per Mapel</p><p class="text-xs text-slate-300 leading-snug">Kehadiran dicatat tiap pelajaran</p></div>
-<div><p class="text-lg sm:text-xl font-semibold text-white">QR Dinamis</p><p class="text-xs text-slate-300 leading-snug">Berganti otomatis tiap 30 detik</p></div>
-<div><p class="text-lg sm:text-xl font-semibold text-white">Real-time</p><p class="text-xs text-slate-300 leading-snug">Rekap dan dashboard selalu terbaru</p></div>
+<h2 class="sm:mt-5 text-[28px] sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-[1.2]">Absensi Digital untuk <span class="text-[#4ADE80]">SMK Negeri 7 Makassar</span></h2>
+<p class="mt-3 sm:mt-5 text-sm sm:text-base text-slate-200 leading-relaxed max-w-md mx-auto sm:mx-0">Catat kehadiran siswa tiap pelajaran lewat QR.</p>
+<div class="mt-7 sm:mt-9 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-6 max-w-sm sm:max-w-2xl mx-auto sm:mx-0">
+<div><p class="text-2xl sm:text-3xl font-bold text-white leading-none" data-h="siswa">900+</p><p class="mt-1.5 text-[11px] sm:text-xs text-slate-300">Siswa/i</p></div>
+<div hidden id="h-guru"><p class="text-2xl sm:text-3xl font-bold text-white leading-none" data-h="guru"></p><p class="mt-1.5 text-[11px] sm:text-xs text-slate-300">Guru</p></div>
+<div hidden id="h-kelas"><p class="text-2xl sm:text-3xl font-bold text-white leading-none" data-h="kelas"></p><p class="mt-1.5 text-[11px] sm:text-xs text-slate-300">Kelas</p></div>
+<div><p class="text-2xl sm:text-3xl font-bold text-white leading-none">30 dtk</p><p class="mt-1.5 text-[11px] sm:text-xs text-slate-300">QR berganti otomatis</p></div>
 </div>
-<div class="mt-7 sm:mt-9 flex flex-col sm:flex-row gap-3">
-<button class="px-7 py-3.5 rounded-2xl bg-[#22C55E] hover:bg-[#16A34A] text-white font-semibold text-sm shadow-lg shadow-green-600/30 transition flex items-center justify-center gap-2" onclick="location.href='../web/login.html'"><span class="material-symbols-outlined text-lg">login</span><span>Masuk / Login</span></button>
-<a href="#fitur" class="px-7 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold text-sm backdrop-blur transition flex items-center justify-center gap-2"><span>Lihat Fitur</span><span class="material-symbols-outlined text-lg">arrow_forward</span></a>
+<div class="mt-8 sm:mt-10 flex flex-row justify-center sm:justify-start gap-3">
+<button class="flex-1 sm:flex-none px-5 sm:px-7 py-3 sm:py-3.5 rounded-full bg-[#22C55E] hover:bg-[#16A34A] text-white font-semibold text-sm shadow-lg shadow-green-600/30 transition flex items-center justify-center gap-2 whitespace-nowrap max-w-[200px]" onclick="location.href='../web/login.html'"><span class="material-symbols-outlined text-lg">login</span><span>Masuk / Login</span></button>
+<a href="#fitur" class="flex-1 sm:flex-none px-5 sm:px-7 py-3 sm:py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold text-sm backdrop-blur transition flex items-center justify-center gap-2 whitespace-nowrap max-w-[200px]"><span>Lihat Fitur</span><span class="material-symbols-outlined text-lg">arrow_forward</span></a>
 </div>
+<div class="mt-5 flex justify-center sm:justify-start"><a id="pita" href="#bantuan" hidden><span class="material-symbols-outlined">event_upcoming</span><span id="pita-t"></span></a></div>
 </div>
 </div>
 </section></main>
-<section class="max-w-[1770px] mx-auto w-full px-4 sm:px-6 lg:px-8 2xl:px-12 py-12 sm:py-16 border-t border-[#E2E8F0]" id="fitur">
-<div class="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
-<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold mb-3">
-<span class="material-symbols-outlined text-sm">widgets</span>
-<span class="">FITUR SISTEM</span>
-</div>
-<h3 class="text-xl sm:text-3xl font-extrabold text-[#1F2937] tracking-tight">Semua yang Dibutuhkan untuk Memantau Kehadiran</h3>
-<p class="text-xs sm:text-sm text-[#64748B] mt-2 max-w-2xl mx-auto">Dari absen di kelas sampai laporan untuk pimpinan, semuanya tersambung dalam satu sistem.</p>
-</div>
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-<div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm hover:shadow-md transition space-y-3">
-<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#DCFCE7] text-[#15803D] flex items-center justify-center">
-<span class="material-symbols-outlined text-2xl">qr_code_2</span>
-</div>
-<h4 class="text-base font-extrabold text-[#1F2937]">Absensi QR Dinamis</h4>
-<p class="text-xs text-[#64748B] leading-relaxed">Guru menampilkan kode QR yang berganti otomatis setiap 30 detik. Siswa memindainya langsung dari HP saat sesi dibuka.</p>
-</div>
-<div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm hover:shadow-md transition space-y-3">
-<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
-<span class="material-symbols-outlined text-2xl">menu_book</span>
-</div>
-<h4 class="text-base font-extrabold text-[#1F2937]">Absensi per Mata Pelajaran</h4>
-<p class="text-xs text-[#64748B] leading-relaxed">Setiap jam pelajaran punya sesi absensi sendiri, dibuka dan ditutup oleh guru pengampu sesuai jadwal.</p>
-</div>
-<div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm hover:shadow-md transition space-y-3">
-<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
-<span class="material-symbols-outlined text-2xl">medical_services</span>
-</div>
-<h4 class="text-base font-extrabold text-[#1F2937]">Izin &amp; Sakit Online</h4>
-<p class="text-xs text-[#64748B] leading-relaxed">Siswa mengajukan izin atau sakit beserta lampiran. Wali kelas menyetujui atau menolak langsung dari sistem.</p>
-</div>
-<div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm hover:shadow-md transition space-y-3">
-<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center">
-<span class="material-symbols-outlined text-2xl">table_chart</span>
-</div>
-<h4 class="text-base font-extrabold text-[#1F2937]">Rekap &amp; Ekspor Excel</h4>
-<p class="text-xs text-[#64748B] leading-relaxed">Rekap kehadiran per kelas, mata pelajaran, dan periode. Dapat diunduh dalam format Excel.</p>
-</div>
-<div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm hover:shadow-md transition space-y-3">
-<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center">
-<span class="material-symbols-outlined text-2xl">notifications_active</span>
-</div>
-<h4 class="text-base font-extrabold text-[#1F2937]">Siswa Perlu Perhatian</h4>
-<p class="text-xs text-[#64748B] leading-relaxed">Sistem menandai siswa dengan Alpa berulang, sering terlambat, atau persentase kehadiran rendah sebagai peringatan dini.</p>
-</div>
-<div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm hover:shadow-md transition space-y-3">
-<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center">
-<span class="material-symbols-outlined text-2xl">shield_lock</span>
-</div>
-<h4 class="text-base font-extrabold text-[#1F2937]">Hak Akses &amp; Log Audit</h4>
-<p class="text-xs text-[#64748B] leading-relaxed">Setiap peran hanya melihat data yang menjadi haknya, dan setiap perubahan penting tercatat dalam log audit.</p>
-</div>
-</div>
-</section>
+<!-- Footer Landing -->
 <section class="max-w-[1770px] mx-auto w-full px-4 sm:px-6 lg:px-8 2xl:px-12 py-12 sm:py-16 border-t border-[#E2E8F0]" id="alur">
 <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
-<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold mb-3">
-<span class="material-symbols-outlined text-sm">verified</span>
-<span class="">SOP KEHADIRAN</span>
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold mb-3"><span class="material-symbols-outlined text-sm">route</span><span class="">ALUR KEHADIRAN</span></div>
+<h3 class="text-xl sm:text-3xl font-extrabold text-[#1F2937] tracking-tight">Tiga Langkah Sederhana</h3>
+<p class="text-xs sm:text-sm text-[#64748B] mt-2 max-w-2xl mx-auto">Dari login sampai rekap, semua proses dipandu tampilan yang mudah dipahami.</p>
 </div>
-<h3 class="text-xl sm:text-3xl font-extrabold text-[#1F2937] tracking-tight">Alur Kehadiran Siswa</h3>
-<p class="text-xs sm:text-sm text-[#64748B] mt-2 max-w-2xl mx-auto">Ikuti langkah berikut agar kehadiran Anda tercatat dengan benar.</p>
+<div id="alur-s" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 max-w-5xl mx-auto">
+<div class="relative rounded-2xl sm:rounded-3xl border border-[#BBF7D0] bg-[#F0FDF4] p-6 overflow-hidden"><span class="absolute top-3 right-5 text-5xl font-extrabold text-[#BBF7D0] select-none leading-none">01</span><div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#15803D] to-[#22C55E] text-white flex items-center justify-center shadow-md"><span class="material-symbols-outlined text-2xl">person_add</span></div><h4 class="mt-5 text-base sm:text-lg font-extrabold text-[#14532D]">Masuk dengan Akun</h4><p class="mt-2 text-xs sm:text-sm text-[#475569] leading-relaxed">Akun dibuatkan admin sekolah. Masuk, lalu ganti password awal saat login pertama.</p></div>
+<div class="relative rounded-2xl sm:rounded-3xl border border-[#BBF7D0] bg-[#F0FDF4] p-6 overflow-hidden"><span class="absolute top-3 right-5 text-5xl font-extrabold text-[#BBF7D0] select-none leading-none">02</span><div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#15803D] to-[#22C55E] text-white flex items-center justify-center shadow-md"><span class="material-symbols-outlined text-2xl">qr_code_scanner</span></div><h4 class="mt-5 text-base sm:text-lg font-extrabold text-[#14532D]">Absen di Kelas</h4><p class="mt-2 text-xs sm:text-sm text-[#475569] leading-relaxed">Guru membuka sesi dan menampilkan QR. Siswa memindainya dari HP, status Hadir atau Terlambat tercatat otomatis.</p></div>
+<div class="relative rounded-2xl sm:rounded-3xl border border-[#BBF7D0] bg-[#F0FDF4] p-6 overflow-hidden"><span class="absolute top-3 right-5 text-5xl font-extrabold text-[#BBF7D0] select-none leading-none">03</span><div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#15803D] to-[#22C55E] text-white flex items-center justify-center shadow-md"><span class="material-symbols-outlined text-2xl">monitoring</span></div><h4 class="mt-5 text-base sm:text-lg font-extrabold text-[#14532D]">Pantau dan Rekap</h4><p class="mt-2 text-xs sm:text-sm text-[#475569] leading-relaxed">Wali kelas memproses izin dan sakit. Guru dan pimpinan memantau kehadiran serta mengunduh rekap ke Excel.</p></div>
 </div>
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-<div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm space-y-5">
-<div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-[#DCFCE7] text-[#15803D] flex items-center justify-center"><span class="material-symbols-outlined text-2xl">qr_code_scanner</span></div><h4 class="text-base font-extrabold text-[#1F2937]">Absen Hadir di Kelas</h4></div>
-<ol class="space-y-4">
-<li class="flex gap-3">
-<span class="shrink-0 w-7 h-7 rounded-full bg-[#22C55E] text-white text-xs font-extrabold flex items-center justify-center">1</span>
-<div><p class="text-sm font-bold text-[#1F2937]">Masuk ke akun</p><p class="text-xs text-[#64748B] leading-relaxed mt-0.5">Gunakan NIS sebagai username dan password awal dari admin sekolah. Password wajib diganti saat login pertama.</p></div>
-</li>
-<li class="flex gap-3">
-<span class="shrink-0 w-7 h-7 rounded-full bg-[#22C55E] text-white text-xs font-extrabold flex items-center justify-center">2</span>
-<div><p class="text-sm font-bold text-[#1F2937]">Tunggu guru membuka sesi</p><p class="text-xs text-[#64748B] leading-relaxed mt-0.5">Guru pengampu membuka sesi mata pelajaran dan menampilkan kode QR di kelas.</p></div>
-</li>
-<li class="flex gap-3">
-<span class="shrink-0 w-7 h-7 rounded-full bg-[#22C55E] text-white text-xs font-extrabold flex items-center justify-center">3</span>
-<div><p class="text-sm font-bold text-[#1F2937]">Pindai QR dengan HP</p><p class="text-xs text-[#64748B] leading-relaxed mt-0.5">Buka menu absen, lalu pindai QR yang tampil. Kode berganti setiap 30 detik, jadi pindai langsung dari layar kelas.</p></div>
-</li>
-<li class="flex gap-3">
-<span class="shrink-0 w-7 h-7 rounded-full bg-[#22C55E] text-white text-xs font-extrabold flex items-center justify-center">4</span>
-<div><p class="text-sm font-bold text-[#1F2937]">Status tercatat otomatis</p><p class="text-xs text-[#64748B] leading-relaxed mt-0.5">Hadir bila tepat waktu, Terlambat bila melewati batas toleransi. Siswa yang tidak absen sampai sesi ditutup tercatat Alpa.</p></div>
-</li>
-</ol>
-</div>
-<div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm space-y-5">
-<div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center"><span class="material-symbols-outlined text-2xl">description</span></div><h4 class="text-base font-extrabold text-[#1F2937]">Mengajukan Izin atau Sakit</h4></div>
-<ol class="space-y-4">
-<li class="flex gap-3">
-<span class="shrink-0 w-7 h-7 rounded-full bg-[#22C55E] text-white text-xs font-extrabold flex items-center justify-center">1</span>
-<div><p class="text-sm font-bold text-[#1F2937]">Ajukan pada hari yang bersangkutan</p><p class="text-xs text-[#64748B] leading-relaxed mt-0.5">Pengajuan hanya dapat dibuat untuk hari ini. Pengajuan untuk besok atau hari lain tidak dapat diterima.</p></div>
-</li>
-<li class="flex gap-3">
-<span class="shrink-0 w-7 h-7 rounded-full bg-[#22C55E] text-white text-xs font-extrabold flex items-center justify-center">2</span>
-<div><p class="text-sm font-bold text-[#1F2937]">Isi jenis, alasan, dan lampiran</p><p class="text-xs text-[#64748B] leading-relaxed mt-0.5">Pilih Izin atau Sakit, tulis alasan, lalu unggah foto atau PDF surat (maksimal 3 berkas, masing-masing 2 MB).</p></div>
-</li>
-<li class="flex gap-3">
-<span class="shrink-0 w-7 h-7 rounded-full bg-[#22C55E] text-white text-xs font-extrabold flex items-center justify-center">3</span>
-<div><p class="text-sm font-bold text-[#1F2937]">Menunggu persetujuan wali kelas</p><p class="text-xs text-[#64748B] leading-relaxed mt-0.5">Pengajuan dapat dibatalkan selama masih berstatus menunggu. Wali kelas akan menyetujui atau menolak.</p></div>
-</li>
-<li class="flex gap-3">
-<span class="shrink-0 w-7 h-7 rounded-full bg-[#22C55E] text-white text-xs font-extrabold flex items-center justify-center">4</span>
-<div><p class="text-sm font-bold text-[#1F2937]">Status Izin atau Sakit tercatat</p><p class="text-xs text-[#64748B] leading-relaxed mt-0.5">Bila disetujui, kehadiran hari itu tercatat Izin atau Sakit, bukan Alpa.</p></div>
-</li>
-</ol>
-</div>
-</div>
-<div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm mt-4 sm:mt-6">
-<h4 class="text-sm font-extrabold text-[#1F2937] mb-4">Arti Status Kehadiran</h4>
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+<div id="alur-c" class="md:hidden"><button type="button" id="alur-p" aria-label="Sebelumnya"><span class="material-symbols-outlined">chevron_left</span></button><div id="alur-d"><span class="on"></span><span></span><span></span></div><button type="button" id="alur-n" aria-label="Berikutnya"><span class="material-symbols-outlined">chevron_right</span></button></div>
+<details class="st max-w-5xl mx-auto mt-5 sm:mt-6 bg-white rounded-2xl border border-[#E2E8F0] shadow-sm"><summary class="flex items-center justify-between gap-3 px-5 py-4 text-sm font-bold text-[#1F2937] cursor-pointer"><span class="flex items-center gap-2"><span class="material-symbols-outlined text-[#15803D] text-xl">info</span>Arti Status Kehadiran</span><span class="material-symbols-outlined text-[#64748B] st-i transition-transform">expand_more</span></summary><div class="px-5 pb-5"><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 <div class="flex items-start gap-3"><span class="badge-hadir text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 mt-0.5">Hadir</span><p class="text-xs text-[#64748B] leading-relaxed">Memindai QR tepat waktu.</p></div>
 <div class="flex items-start gap-3"><span class="badge-terlambat text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 mt-0.5">Terlambat</span><p class="text-xs text-[#64748B] leading-relaxed">Memindai QR setelah batas toleransi, tetap dihitung hadir.</p></div>
 <div class="flex items-start gap-3"><span class="badge-izin text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 mt-0.5">Izin</span><p class="text-xs text-[#64748B] leading-relaxed">Pengajuan izin disetujui wali kelas.</p></div>
@@ -331,9 +355,23 @@
 <div class="flex items-start gap-3"><span class="badge-alpa text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 mt-0.5">Alpa</span><p class="text-xs text-[#64748B] leading-relaxed">Tidak absen sampai sesi ditutup dan tanpa pengajuan yang disetujui.</p></div>
 </div>
 <p class="text-xs text-[#64748B] leading-relaxed mt-4 pt-4 border-t border-[#E2E8F0]">Persentase kehadiran dihitung dari Hadir dan Terlambat dibagi seluruh sesi yang dinilai (Hadir, Terlambat, dan Alpa). Izin dan Sakit tidak mengurangi persentase.</p>
-</div>
+</div></details>
 </section>
-<!-- Footer Landing -->
+<section class="max-w-[1770px] mx-auto w-full px-4 sm:px-6 lg:px-8 2xl:px-12 py-12 sm:py-16 border-t border-[#E2E8F0]" id="fitur">
+<div class="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold mb-3"><span class="material-symbols-outlined text-sm">apps</span><span class="">FITUR APLIKASI</span></div>
+<h3 class="text-xl sm:text-3xl font-extrabold text-[#1F2937] tracking-tight">Semua yang Dibutuhkan untuk Memantau Kehadiran</h3>
+<p class="text-xs sm:text-sm text-[#64748B] mt-2 max-w-2xl mx-auto">Dari absen di kelas sampai laporan untuk pimpinan, dalam satu sistem.</p>
+</div>
+<div class="max-w-5xl mx-auto">
+<div class="fz grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-center py-8 sm:py-12 "><div class="fz-hp-w"><div class="fz-hp"><img src="img/app-siswa.webp" alt="Halaman Absen siswa" width="390" height="1722" loading="lazy"></div></div><div><p class="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-widest text-[#15803D]"><span class="material-symbols-outlined text-sm">flag</span>FITUR 1</p><div class="mt-3 w-12 h-12 rounded-2xl bg-gradient-to-br from-[#15803D] to-[#22C55E] text-white flex items-center justify-center shadow-md"><span class="material-symbols-outlined text-2xl">qr_code_scanner</span></div><h4 class="mt-4 text-xl sm:text-2xl font-extrabold text-[#14532D]">Absen dengan Pindai QR</h4><p class="mt-2 text-sm text-[#64748B] leading-relaxed">Siswa melihat jadwal hari ini, lalu memindai QR yang ditampilkan guru di kelas.</p><ul class="mt-4 space-y-2.5"><li class="flex items-start gap-2.5 text-sm text-[#475569]"><span class="material-symbols-outlined text-[#16A34A] text-xl shrink-0">check_circle</span><span>QR berganti otomatis tiap 30 detik</span></li><li class="flex items-start gap-2.5 text-sm text-[#475569]"><span class="material-symbols-outlined text-[#16A34A] text-xl shrink-0">check_circle</span><span>Status Hadir atau Terlambat tercatat otomatis</span></li><li class="flex items-start gap-2.5 text-sm text-[#475569]"><span class="material-symbols-outlined text-[#16A34A] text-xl shrink-0">check_circle</span><span>Riwayat kehadiran tersimpan dan bisa dicek kapan saja</span></li></ul></div></div>
+<div class="fz fz-r grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-center py-8 sm:py-12 border-t"><div class="fz-hp-w"><div class="fz-hp"><img src="img/app-guru.webp" alt="Halaman Sesi guru" width="390" height="1587" loading="lazy"></div></div><div><p class="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-widest text-[#15803D]"><span class="material-symbols-outlined text-sm">flag</span>FITUR 2</p><div class="mt-3 w-12 h-12 rounded-2xl bg-gradient-to-br from-[#15803D] to-[#22C55E] text-white flex items-center justify-center shadow-md"><span class="material-symbols-outlined text-2xl">play_circle</span></div><h4 class="mt-4 text-xl sm:text-2xl font-extrabold text-[#14532D]">Sesi per Mata Pelajaran</h4><p class="mt-2 text-sm text-[#64748B] leading-relaxed">Setiap jam pelajaran punya sesi absensi sendiri yang dibuka oleh guru pengampu.</p><ul class="mt-4 space-y-2.5"><li class="flex items-start gap-2.5 text-sm text-[#475569]"><span class="material-symbols-outlined text-[#16A34A] text-xl shrink-0">check_circle</span><span>Sesi dibuka mulai 15 menit sebelum jam pelajaran</span></li><li class="flex items-start gap-2.5 text-sm text-[#475569]"><span class="material-symbols-outlined text-[#16A34A] text-xl shrink-0">check_circle</span><span>Pantau siswa yang sudah dan belum absen</span></li><li class="flex items-start gap-2.5 text-sm text-[#475569]"><span class="material-symbols-outlined text-[#16A34A] text-xl shrink-0">check_circle</span><span>Koreksi status kehadiran bila diperlukan</span></li></ul></div></div>
+<div class="fz grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-center py-8 sm:py-12 border-t"><div class="fz-hp-w"><div class="fz-hp"><img src="img/app-izin.webp" alt="Halaman pengajuan izin" width="390" height="1522" loading="lazy"></div></div><div><p class="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-widest text-[#15803D]"><span class="material-symbols-outlined text-sm">flag</span>FITUR 3</p><div class="mt-3 w-12 h-12 rounded-2xl bg-gradient-to-br from-[#15803D] to-[#22C55E] text-white flex items-center justify-center shadow-md"><span class="material-symbols-outlined text-2xl">medical_services</span></div><h4 class="mt-4 text-xl sm:text-2xl font-extrabold text-[#14532D]">Izin dan Sakit Online</h4><p class="mt-2 text-sm text-[#64748B] leading-relaxed">Siswa mengajukan izin atau sakit lengkap dengan alasan dan lampiran.</p><ul class="mt-4 space-y-2.5"><li class="flex items-start gap-2.5 text-sm text-[#475569]"><span class="material-symbols-outlined text-[#16A34A] text-xl shrink-0">check_circle</span><span>Wali kelas menyetujui atau menolak langsung dari sistem</span></li><li class="flex items-start gap-2.5 text-sm text-[#475569]"><span class="material-symbols-outlined text-[#16A34A] text-xl shrink-0">check_circle</span><span>Status pengajuan dapat dipantau siswa</span></li><li class="flex items-start gap-2.5 text-sm text-[#475569]"><span class="material-symbols-outlined text-[#16A34A] text-xl shrink-0">check_circle</span><span>Izin dan Sakit yang disetujui tidak mengurangi persentase</span></li></ul></div></div>
+<div class="fz fz-r grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-center py-8 sm:py-12 border-t"><div class="fz-hp-w"><div class="fz-hp"><img src="img/app-rekap.webp" alt="Halaman rekap kelas" width="390" height="1900" loading="lazy"></div></div><div><p class="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-widest text-[#15803D]"><span class="material-symbols-outlined text-sm">flag</span>FITUR 4</p><div class="mt-3 w-12 h-12 rounded-2xl bg-gradient-to-br from-[#15803D] to-[#22C55E] text-white flex items-center justify-center shadow-md"><span class="material-symbols-outlined text-2xl">table_chart</span></div><h4 class="mt-4 text-xl sm:text-2xl font-extrabold text-[#14532D]">Rekap dan Ekspor Excel</h4><p class="mt-2 text-sm text-[#64748B] leading-relaxed">Rekap kehadiran kelas siap dilihat, dicetak, atau diunduh.</p><ul class="mt-4 space-y-2.5"><li class="flex items-start gap-2.5 text-sm text-[#475569]"><span class="material-symbols-outlined text-[#16A34A] text-xl shrink-0">check_circle</span><span>Rekap per kelas, mata pelajaran, dan periode</span></li><li class="flex items-start gap-2.5 text-sm text-[#475569]"><span class="material-symbols-outlined text-[#16A34A] text-xl shrink-0">check_circle</span><span>Ekspor ke Excel atau cetak PDF</span></li><li class="flex items-start gap-2.5 text-sm text-[#475569]"><span class="material-symbols-outlined text-[#16A34A] text-xl shrink-0">check_circle</span><span>Persentase dihitung dari Hadir dan Terlambat</span></li></ul></div></div>
+<div class="fz grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-center py-8 sm:py-12 border-t"><div class="fz-hp-w"><div class="fz-hp"><img src="img/app-kepsek.webp" alt="Halaman dashboard sekolah" width="390" height="1900" loading="lazy"></div></div><div><p class="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-widest text-[#15803D]"><span class="material-symbols-outlined text-sm">flag</span>FITUR 5</p><div class="mt-3 w-12 h-12 rounded-2xl bg-gradient-to-br from-[#15803D] to-[#22C55E] text-white flex items-center justify-center shadow-md"><span class="material-symbols-outlined text-2xl">monitoring</span></div><h4 class="mt-4 text-xl sm:text-2xl font-extrabold text-[#14532D]">Dashboard untuk Pimpinan</h4><p class="mt-2 text-sm text-[#64748B] leading-relaxed">Pimpinan memantau kehadiran seluruh sekolah dalam satu layar.</p><ul class="mt-4 space-y-2.5"><li class="flex items-start gap-2.5 text-sm text-[#475569]"><span class="material-symbols-outlined text-[#16A34A] text-xl shrink-0">check_circle</span><span>Kehadiran hari ini dan tren antar kelas</span></li><li class="flex items-start gap-2.5 text-sm text-[#475569]"><span class="material-symbols-outlined text-[#16A34A] text-xl shrink-0">check_circle</span><span>Peringatan dini siswa dengan Alpa berulang</span></li><li class="flex items-start gap-2.5 text-sm text-[#475569]"><span class="material-symbols-outlined text-[#16A34A] text-xl shrink-0">check_circle</span><span>Hak akses per peran dan log audit perubahan</span></li></ul></div></div>
+</div>
+<p class="text-center text-[11px] text-[#94A3B8]">Tampilan memakai data contoh.</p>
+</section>
 <section class="max-w-[1770px] mx-auto w-full px-4 sm:px-6 lg:px-8 2xl:px-12 py-12 sm:py-16 border-t border-[#E2E8F0]" id="role-section">
 <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
 <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold mb-3">
@@ -341,9 +379,9 @@
 <span class="">4 PERAN TERINTEGRASI</span>
 </div>
 <h3 class="text-xl sm:text-3xl font-extrabold text-[#1F2937] tracking-tight">Satu Platform untuk Seluruh Civitas Sekolah</h3>
-<p class="text-xs sm:text-sm text-[#64748B] mt-2 max-w-2xl mx-auto">Setiap peran memiliki portal khusus dengan hak akses terproteksi dan alur presensi yang saling terhubung secara real-time.</p>
+<p class="text-xs sm:text-sm text-[#64748B] mt-2 max-w-2xl mx-auto">Tiap peran punya portal sendiri dengan hak akses yang berbeda.</p>
 </div>
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+<div id="role-s" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
 <!-- Kartu 1: Siswa -->
 <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm flex flex-col justify-between hover:shadow-md transition">
 <div class="space-y-4">
@@ -354,9 +392,8 @@
 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#DCFCE7] text-[#15803D]">Siswa</span>
 </div>
 <h4 class="text-base font-extrabold text-[#1F2937]">Portal Siswa</h4>
-<p class="text-xs text-[#64748B] leading-relaxed">Lihat jadwal mapel hari ini, absen dengan memindai QR dari guru, ajukan izin atau sakit, dan cek riwayat kehadiran.</p>
+<ul class="space-y-2"><li class="flex items-start gap-2 text-xs text-[#475569] leading-snug"><span class="material-symbols-outlined text-[16px] text-[#16A34A] shrink-0">check_circle</span><span>Absen dengan memindai QR</span></li><li class="flex items-start gap-2 text-xs text-[#475569] leading-snug"><span class="material-symbols-outlined text-[16px] text-[#16A34A] shrink-0">check_circle</span><span>Ajukan izin atau sakit</span></li><li class="flex items-start gap-2 text-xs text-[#475569] leading-snug"><span class="material-symbols-outlined text-[16px] text-[#16A34A] shrink-0">check_circle</span><span>Cek riwayat kehadiran</span></li></ul>
 </div>
-<a href="../web/login.html?peran=siswa" class="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#16A34A] hover:underline">Masuk sebagai Siswa <span class="material-symbols-outlined text-base">arrow_forward</span></a>
 </div>
 <!-- Kartu 2: Guru & Wali -->
 <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm flex flex-col justify-between hover:shadow-md transition">
@@ -368,9 +405,8 @@
 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-600">Guru &amp; Wali</span>
 </div>
 <h4 class="text-base font-extrabold text-[#1F2937]">Portal Guru &amp; Wali Kelas</h4>
-<p class="text-xs text-[#64748B] leading-relaxed">Buka sesi absensi mapel dan tampilkan QR, pantau siswa yang belum absen, proses izin atau sakit kelas perwalian, serta koreksi status.</p>
+<ul class="space-y-2"><li class="flex items-start gap-2 text-xs text-[#475569] leading-snug"><span class="material-symbols-outlined text-[16px] text-[#16A34A] shrink-0">check_circle</span><span>Buka sesi dan tampilkan QR</span></li><li class="flex items-start gap-2 text-xs text-[#475569] leading-snug"><span class="material-symbols-outlined text-[16px] text-[#16A34A] shrink-0">check_circle</span><span>Pantau siswa yang belum absen</span></li><li class="flex items-start gap-2 text-xs text-[#475569] leading-snug"><span class="material-symbols-outlined text-[16px] text-[#16A34A] shrink-0">check_circle</span><span>Setujui izin kelas perwalian</span></li><li class="flex items-start gap-2 text-xs text-[#475569] leading-snug"><span class="material-symbols-outlined text-[16px] text-[#16A34A] shrink-0">check_circle</span><span>Koreksi status kehadiran</span></li></ul>
 </div>
-<a href="../web/login.html?peran=guru" class="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#16A34A] hover:underline">Masuk sebagai Guru / Wali Kelas <span class="material-symbols-outlined text-base">arrow_forward</span></a>
 </div>
 <!-- Kartu 3: Pimpinan -->
 <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm flex flex-col justify-between hover:shadow-md transition">
@@ -382,9 +418,8 @@
 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-[#7E22CE]">Pimpinan</span>
 </div>
 <h4 class="text-base font-extrabold text-[#1F2937]">Portal Pimpinan</h4>
-<p class="text-xs text-[#64748B] leading-relaxed">Pantau kehadiran seluruh kelas lewat dashboard, grafik tren, dan daftar siswa perlu perhatian, lalu ekspor rekap ke Excel.</p>
+<ul class="space-y-2"><li class="flex items-start gap-2 text-xs text-[#475569] leading-snug"><span class="material-symbols-outlined text-[16px] text-[#16A34A] shrink-0">check_circle</span><span>Dashboard dan grafik tren</span></li><li class="flex items-start gap-2 text-xs text-[#475569] leading-snug"><span class="material-symbols-outlined text-[16px] text-[#16A34A] shrink-0">check_circle</span><span>Daftar siswa perlu perhatian</span></li><li class="flex items-start gap-2 text-xs text-[#475569] leading-snug"><span class="material-symbols-outlined text-[16px] text-[#16A34A] shrink-0">check_circle</span><span>Ekspor rekap ke Excel</span></li></ul>
 </div>
-<a href="../web/login.html?peran=kepsek" class="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#16A34A] hover:underline">Masuk sebagai Kepala Sekolah <span class="material-symbols-outlined text-base">arrow_forward</span></a>
 </div>
 <!-- Kartu 4: Admin -->
 <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm flex flex-col justify-between hover:shadow-md transition">
@@ -396,22 +431,22 @@
 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#F97316]">Admin</span>
 </div>
 <h4 class="text-base font-extrabold text-[#1F2937]">Portal Administrator</h4>
-<p class="text-xs text-[#64748B] leading-relaxed">Kelola data siswa, guru, kelas, mapel, dan jadwal, atur toleransi dan hari libur, serta pantau log audit sistem.</p>
-</div>
-<a href="../web/login.html?peran=admin" class="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#16A34A] hover:underline">Masuk sebagai Administrator <span class="material-symbols-outlined text-base">arrow_forward</span></a>
+<ul class="space-y-2"><li class="flex items-start gap-2 text-xs text-[#475569] leading-snug"><span class="material-symbols-outlined text-[16px] text-[#16A34A] shrink-0">check_circle</span><span>Kelola data dan jadwal</span></li><li class="flex items-start gap-2 text-xs text-[#475569] leading-snug"><span class="material-symbols-outlined text-[16px] text-[#16A34A] shrink-0">check_circle</span><span>Atur toleransi dan hari libur</span></li><li class="flex items-start gap-2 text-xs text-[#475569] leading-snug"><span class="material-symbols-outlined text-[16px] text-[#16A34A] shrink-0">check_circle</span><span>Pantau log audit</span></li></ul>
 </div>
 </div>
+</div>
+<div id="role-c" class="sm:hidden"><button type="button" id="role-p" aria-label="Sebelumnya"><span class="material-symbols-outlined">chevron_left</span></button><div id="role-d"><span class="on"></span><span></span><span></span><span></span></div><button type="button" id="role-n" aria-label="Berikutnya"><span class="material-symbols-outlined">chevron_right</span></button></div>
+
 </section><section class="max-w-[1770px] mx-auto w-full px-4 sm:px-6 lg:px-8 2xl:px-12 py-12 sm:py-16 border-t border-[#E2E8F0]" id="dev-team">
 <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
 <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold mb-2">
 <span class="material-symbols-outlined text-sm">code</span>
 <span class="">PENGEMBANG SISTEM</span>
 </div>
-<h3 class="text-xl sm:text-2xl font-extrabold text-[#1F2937]">Tim Pengembang Sistem SMK Negeri 7 Makassar</h3>
-<p class="text-xs sm:text-sm text-[#64748B] mt-1.5">Sistem ini dirancang dan dikembangkan dengan standar PRD presensi modern oleh talenta SMK Negeri 7 Makassar.</p>
+<h3 class="text-xl sm:text-2xl font-extrabold text-[#1F2937]">Tim Pengembang SIHADIR SMK Negeri 7 Makassar</h3>
 </div>
 
-<div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 max-w-5xl mx-auto">
+<div id="tim-slider" class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 max-w-5xl mx-auto">
 
     <!-- Azila Al Amira -->
     <div class="group relative h-[340px] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm hover:shadow-xl transition-all duration-300">
@@ -492,7 +527,7 @@
 
 
 </div>
-
+<div id="tim-dots" class="md:hidden flex justify-center gap-1.5 mt-3" aria-hidden="true"></div>
 </section>
 <section class="max-w-[1770px] mx-auto w-full px-4 sm:px-6 lg:px-8 2xl:px-12 py-12 sm:py-16 border-t border-[#E2E8F0]" id="bantuan">
 <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
@@ -503,7 +538,8 @@
 <h3 class="text-xl sm:text-3xl font-extrabold text-[#1F2937] tracking-tight">Pertanyaan yang Sering Diajukan</h3>
 <p class="text-xs sm:text-sm text-[#64748B] mt-2 max-w-2xl mx-auto">Belum menemukan jawabannya? Temui staf admin sekolah di Pos Piket.</p>
 </div>
-<div class="max-w-3xl mx-auto space-y-3">
+<div id="faq-tabs" class="flex justify-center gap-2 mb-5"><button type="button" class="ft on" data-f="siswa">Siswa</button><button type="button" class="ft" data-f="guru">Guru &amp; Admin</button></div>
+<div id="faq-siswa" class="max-w-3xl mx-auto space-y-3">
 <details class="faq group bg-white rounded-2xl border border-[#E2E8F0] shadow-sm">
 <summary class="flex items-center justify-between gap-3 px-5 py-4 text-sm font-bold text-[#1F2937]"><span class="">Bagaimana cara login pertama kali?</span><span class="material-symbols-outlined text-[#64748B] faq-ikon transition-transform">expand_more</span></summary>
 <p class="px-5 pb-4 text-xs text-[#64748B] leading-relaxed">Gunakan NIS (siswa) atau NIP (guru) sebagai username. Password awal diberikan oleh admin sekolah dan wajib diganti saat login pertama.</p>
@@ -525,30 +561,254 @@
 <p class="px-5 pb-4 text-xs text-[#64748B] leading-relaxed">Selama statusnya masih menunggu, Anda dapat membatalkannya lalu mengajukan ulang. Pengajuan yang sudah diproses tidak dapat dibatalkan.</p>
 </details>
 </div>
+<div id="faq-guru" class="max-w-3xl mx-auto space-y-3" hidden>
+<details class="faq group bg-white rounded-2xl border border-[#E2E8F0] shadow-sm">
+<summary class="flex items-center justify-between gap-3 px-5 py-4 text-sm font-bold text-[#1F2937]"><span class="">Bagaimana cara membuka sesi dan menampilkan QR?</span><span class="material-symbols-outlined text-[#64748B] faq-ikon transition-transform">expand_more</span></summary>
+<p class="px-5 pb-4 text-xs text-[#64748B] leading-relaxed">Buka menu Sesi, pilih jadwal pelajaran Anda, lalu tekan Buka sesi. Sesi dapat dibuka mulai sekitar 15 menit sebelum jam pelajaran dimulai. QR berganti otomatis tiap 30 detik, jadi tampilkan langsung di layar kelas.</p>
+</details>
+<details class="faq group bg-white rounded-2xl border border-[#E2E8F0] shadow-sm">
+<summary class="flex items-center justify-between gap-3 px-5 py-4 text-sm font-bold text-[#1F2937]"><span class="">Sesi terlewat dan tidak bisa dibuka lagi.</span><span class="material-symbols-outlined text-[#64748B] faq-ikon transition-transform">expand_more</span></summary>
+<p class="px-5 pb-4 text-xs text-[#64748B] leading-relaxed">Guru tidak dapat membuka sesi setelah jam pelajaran selesai. Hubungi admin sekolah bila siswa perlu dicatat hadir.</p>
+</details>
+<details class="faq group bg-white rounded-2xl border border-[#E2E8F0] shadow-sm">
+<summary class="flex items-center justify-between gap-3 px-5 py-4 text-sm font-bold text-[#1F2937]"><span class="">Bagaimana mengoreksi kehadiran siswa?</span><span class="material-symbols-outlined text-[#64748B] faq-ikon transition-transform">expand_more</span></summary>
+<p class="px-5 pb-4 text-xs text-[#64748B] leading-relaxed">Buka sesi yang bersangkutan dari menu Sesi, lalu ubah status siswa. Wali kelas juga dapat mengoreksi kehadiran kelas perwaliannya.</p>
+</details>
+<details class="faq group bg-white rounded-2xl border border-[#E2E8F0] shadow-sm">
+<summary class="flex items-center justify-between gap-3 px-5 py-4 text-sm font-bold text-[#1F2937]"><span class="">Bagaimana memproses izin atau sakit siswa?</span><span class="material-symbols-outlined text-[#64748B] faq-ikon transition-transform">expand_more</span></summary>
+<p class="px-5 pb-4 text-xs text-[#64748B] leading-relaxed">Wali kelas membuka menu Izin, memeriksa alasan dan lampiran, lalu menyetujui atau menolak. Bila disetujui, kehadiran siswa hari itu tercatat Izin atau Sakit.</p>
+</details>
+<details class="faq group bg-white rounded-2xl border border-[#E2E8F0] shadow-sm">
+<summary class="flex items-center justify-between gap-3 px-5 py-4 text-sm font-bold text-[#1F2937]"><span class="">Sebagai admin, bagaimana mereset password pengguna?</span><span class="material-symbols-outlined text-[#64748B] faq-ikon transition-transform">expand_more</span></summary>
+<p class="px-5 pb-4 text-xs text-[#64748B] leading-relaxed">Buka menu Pengguna, pilih akun yang dimaksud, lalu tekan Reset. Password sementara yang baru wajib diganti pengguna saat login berikutnya.</p>
+</details>
+</div>
+<div id="kontak" class="max-w-3xl mx-auto mt-8 grid grid-cols-1 sm:grid-cols-2 overflow-hidden">
+<div class="kt">
+<span class="kt-ic material-symbols-outlined">support_agent</span>
+<h4>Butuh Bantuan Langsung?</h4>
+<p>Orang tua, wali murid, dan siswa dapat menemui staf admin di Pos Piket SMK Negeri 7 Makassar.</p>
+<ul id="kontak-l" class="mt-4 space-y-3"></ul>
+<a href="https://www.google.com/maps?q=-5.138448,119.409391" target="_blank" rel="noopener" class="kt-btn"><span class="material-symbols-outlined">directions</span>Buka di Google Maps</a>
+</div>
+<a class="kmap" href="https://www.google.com/maps?q=-5.138448,119.409391" target="_blank" rel="noopener" aria-label="Buka lokasi SMK Negeri 7 Makassar di Google Maps">
+<div class="kmap-t" style="left:calc(50% - 417.9px);top:calc(50% - 349.4px)"><img src="https://tile.openstreetmap.org/17/109010/67408.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:0px;top:0px"><img src="https://tile.openstreetmap.org/17/109011/67408.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:256px;top:0px"><img src="https://tile.openstreetmap.org/17/109012/67408.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:512px;top:0px"><img src="https://tile.openstreetmap.org/17/109010/67409.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:0px;top:256px"><img src="https://tile.openstreetmap.org/17/109011/67409.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:256px;top:256px"><img src="https://tile.openstreetmap.org/17/109012/67409.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:512px;top:256px"><img src="https://tile.openstreetmap.org/17/109010/67410.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:0px;top:512px"><img src="https://tile.openstreetmap.org/17/109011/67410.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:256px;top:512px"><img src="https://tile.openstreetmap.org/17/109012/67410.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:512px;top:512px"></div>
+<span class="kmap-pin material-symbols-outlined">location_on</span>
+<span class="kmap-lb">Ketuk untuk membuka peta</span>
+<span class="kmap-at">&copy; OpenStreetMap</span>
+</a>
+</div>
 </section>
-<footer class="fixed bottom-0 inset-x-0 z-20 bg-[#0B2E1F]/95 backdrop-blur border-t border-white/10 text-white/80"><div class="max-w-[1770px] mx-auto px-5 sm:px-8 lg:px-12 2xl:px-16 h-12 flex items-center justify-between gap-3 text-[11px] sm:text-xs">
-<p class="truncate">&copy; 2026 <b class="text-white">SIHADIR</b> &mdash; SMK Negeri 7 Makassar. All rights reserved.</p>
-<div class="hidden sm:flex items-center gap-3 shrink-0"><span class="text-[#4ADE80] font-semibold">Tahun Akademik 2026/2027</span><span>&bull;</span><span>Sistem Uji PKL Terintegrasi</span></div>
+<div id="tim-modal" hidden role="dialog" aria-modal="true" aria-labelledby="tm-nama">
+<div id="tm-box">
+<h4 id="tm-nama"></h4>
+<p>Ingin melihat profil atau berinteraksi lebih lanjut?</p>
+<hr>
+<a id="tm-ig" href="#" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram"></i><span>Kunjungi Instagram</span></a>
+<button type="button" id="tm-x">Kembali</button>
+</div>
+</div>
+<footer class="fixed bottom-0 inset-x-0 z-20 bg-[#0B2E1F]/95 backdrop-blur border-t border-white/10 text-white/80"><div class="max-w-[1770px] mx-auto px-5 sm:px-8 lg:px-12 2xl:px-16 h-[86px] sm:h-[60px] flex items-center justify-center text-[13px] sm:text-xs text-center">
+<p>&copy; 2026 <b class="text-white">SIHADIR</b> &mdash; SMK Negeri 7 Makassar. All rights reserved.</p>
 </div></footer>
 </section>
 
 
 
 <script>
-  function toggleMobileNav() {
+  // Cara pakai per peran
+  document.querySelectorAll('#cara-tabs .at').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#cara-tabs .at').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('#cara .cp').forEach(p => p.hidden = p.dataset.r !== b.dataset.r);
+  }));
+  // Kontak sekolah: isi nilai di bawah; baris yang kosong disembunyikan
+  (function () {
+    const KONTAK = { alamat: 'Jl. Ince Nurdin No. 35, Makassar, Sulawesi Selatan', piket: 'Senin sampai Jumat, pada jam sekolah', telepon: '', email: '' };
+    const ikon = { alamat: ['location_on', 'Alamat'], piket: ['schedule', 'Jam piket'], telepon: ['call', 'Telepon'], email: ['mail', 'Email'] };
+    const ul = document.getElementById('kontak-l');
+    Object.keys(ikon).forEach(k => { if (!KONTAK[k]) return; const li = document.createElement('li'); li.className = 'flex items-start gap-3';
+      li.innerHTML = '<span class="material-symbols-outlined text-[#15803D] text-xl shrink-0">' + ikon[k][0] + '</span><span class="text-xs text-[#475569] leading-snug"><b class="block text-[#1F2937] text-[11px] uppercase tracking-wide">' + ikon[k][1] + '</b></span>';
+      li.lastChild.append(document.createTextNode(KONTAK[k])); ul.appendChild(li); });
+    if (!ul.children.length) ul.remove();
+  })();
+  // Pratinjau: geser otomatis di HP
+  (function () {
+    const s = document.getElementById('pv-s'), dots = [...document.querySelectorAll('#pv-d span')]; if (!s) return;
+    let i = 0, timer = null, tampil = false, jeda = false;
+    const mobil = () => matchMedia('(max-width: 639px)').matches;
+    const ke = n => { i = n; s.scrollTo({ left: n * s.clientWidth, behavior: 'smooth' }); };
+    s.addEventListener('scroll', () => { const n = Math.round(s.scrollLeft / s.clientWidth); i = n; dots.forEach((d, k) => d.classList.toggle('on', k === n)); }, { passive: true });
+    s.addEventListener('touchstart', () => { jeda = true; clearTimeout(timer); }, { passive: true });
+    s.addEventListener('touchend', () => { setTimeout(() => { jeda = false; }, 4000); }, { passive: true });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setInterval(() => { if (tampil && !jeda && mobil()) ke((i + 1) % dots.length); }, 3500);
+    new IntersectionObserver(es => es.forEach(e => { tampil = e.isIntersecting; })).observe(s);
+  })();
+  // Data ringkas dari backend: pita libur, angka, aturan
+  (function () {
+    const API = window.API_URL || ((location.protocol.startsWith('http') ? location.protocol : 'http:') + '//' + (location.hostname || 'localhost') + ':3000/api');
+    fetch(API + '/publik/ringkas').then(r => r.ok ? r.json() : Promise.reject()).then(d => {
+      if (d.aturan) { const t = document.getElementById('ar-tol'), a = document.getElementById('ar-amb'); if (t) t.textContent = d.aturan.toleransiMenit; if (a) a.textContent = d.aturan.ambangKehadiran; }
+      const lb = d.liburBerikut;
+      if (lb) {
+        const h = new Date(); h.setHours(0, 0, 0, 0); const tg = new Date(lb.tanggal + 'T00:00:00'), n = Math.round((tg - h) / 864e5);
+        if (n >= 0 && n <= 60) {
+          const kt = lb.keterangan.replace(/^\[DEMO\]\s*/, ''), tgl = tg.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+          document.getElementById('pita-t').textContent = 'Libur berikutnya: ' + kt + ', ' + tgl + ' (' + (n === 0 ? 'hari ini' : n === 1 ? 'besok' : n + ' hari lagi') + ')';
+          document.getElementById('pita').hidden = false;
+        }
+      }
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, fmt = v => v.toLocaleString('id-ID');
+      ['guru', 'kelas'].forEach(k => { const c = document.getElementById('h-' + k); if (c && d[k]) c.hidden = false; });
+      document.querySelectorAll('[data-h]').forEach(el => {
+        const akhir = Number(d[el.dataset.h]) || 0; if (!akhir) return; if (reduce) { el.textContent = fmt(akhir); return; }
+        const t0 = performance.now(); (function f(t) { const p = Math.min(1, (t - t0) / 1200); el.textContent = fmt(Math.round(akhir * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(f); })(t0);
+      });
+    }).catch(() => {});
+  })();
+  // Tab Alur (HP) dan tab FAQ
+  document.querySelectorAll('#alur-tabs .at').forEach(b => b.addEventListener('click', () => {
+    document.getElementById('alur').dataset.tab = b.dataset.t;
+    document.querySelectorAll('#alur-tabs .at').forEach(x => x.classList.toggle('on', x === b));
+  }));
+  document.querySelectorAll('#faq-tabs .ft').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#faq-tabs .ft').forEach(x => x.classList.toggle('on', x === b));
+    document.getElementById('faq-siswa').hidden = b.dataset.f !== 'siswa'; document.getElementById('faq-guru').hidden = b.dataset.f !== 'guru';
+    document.querySelectorAll('#bantuan details.faq[open]').forEach(d => d.open = false);
+  }));
+  // Slider HP (Alur dan Peran): geser otomatis, pelan dan halus
+  function pasangSlider(sid, pre, bp) {
+    const s = document.getElementById(sid); if (!s) return;
+    const dots = [...document.querySelectorAll('#' + pre + '-d span')], n = dots.length;
+    let i = 0, tampil = false, jeda = false, tunda = null, raf = 0;
+    const mobil = () => matchMedia('(max-width: ' + bp + 'px)').matches;
+    const lebar = () => s.children[0].offsetWidth + 12;
+    const henti = () => { cancelAnimationFrame(raf); s.style.scrollSnapType = ''; };
+    const ke = k => {
+      i = (k + n) % n; const dari = s.scrollLeft, jarak = i * lebar() - dari; if (Math.abs(jarak) < 1) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { s.scrollLeft = i * lebar(); return; }
+      cancelAnimationFrame(raf); s.style.scrollSnapType = 'none'; const t0 = performance.now(), dur = 900;
+      (function f(t) { const p = Math.min(1, (t - t0) / dur), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; s.scrollLeft = dari + jarak * e; if (p < 1) raf = requestAnimationFrame(f); else s.style.scrollSnapType = ''; })(t0);
+    };
+    const tahan = () => { jeda = true; clearTimeout(tunda); tunda = setTimeout(() => { jeda = false; }, 6000); };
+    s.addEventListener('scroll', () => { i = Math.round(s.scrollLeft / lebar()); dots.forEach((d, k) => d.classList.toggle('on', k === i)); }, { passive: true });
+    s.addEventListener('touchstart', () => { henti(); tahan(); }, { passive: true });
+    document.getElementById(pre + '-p').addEventListener('click', () => { tahan(); ke(i - 1); });
+    document.getElementById(pre + '-n').addEventListener('click', () => { tahan(); ke(i + 1); });
+    new IntersectionObserver(es => es.forEach(e => { tampil = e.isIntersecting; }), { threshold: 0.4 }).observe(s);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { if (tampil && !jeda && mobil()) ke(i + 1); }, 3500);
+  }
+  pasangSlider('alur-s', 'alur', 767);
+  pasangSlider('role-s', 'role', 639);
+  // Animasi muncul saat di-scroll: judul section, lalu kartu satu per satu (bertahap)
+  (function () {
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const targets = [];
+    document.querySelectorAll('#alur, #fitur, #role-section, #dev-team, #bantuan').forEach(sec => {
+      [...sec.children].forEach(el => {
+        const anak = [...el.children];
+        const daftar = !el.matches('.text-center') && el.id !== 'tim-slider' && anak.length >= 3;
+        if (daftar) anak.forEach((a, i) => targets.push([a, Math.min(i, 5) * 0.04, '.55s'])); else targets.push([el, 0]);
+      });
+    });
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return; const el = e.target; io.unobserve(el); el.classList.add('in');
+      // setelah selesai, lepas kelas animasi agar efek hover kartu bawaan tidak terganggu
+      setTimeout(() => el.classList.remove('rv', 'in'), 1100 + parseFloat(el.style.getPropertyValue('--d') || 0) * 1000);
+    }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    targets.forEach(([el, d, t]) => { el.style.setProperty('--d', d + 's'); if (t) el.style.setProperty('--t', t); el.classList.add('rv'); io.observe(el); });
+    // Cadangan: bila sudah sampai dasar halaman, tampilkan sisa elemen yang belum sempat terpicu
+    addEventListener('scroll', () => { if (innerHeight + scrollY >= document.documentElement.scrollHeight - 6) targets.forEach(([el]) => { if (el.classList.contains('rv') && !el.classList.contains('in')) { io.unobserve(el); el.classList.add('in'); } }); }, { passive: true });
+  })();
+  // Pop-up profil tim: ketuk kartu untuk membuka, Kembali / Esc / ketuk latar untuk menutup
+  (function () {
+    const mod = document.getElementById('tim-modal'), sl = document.getElementById('tim-slider'); if (!mod || !sl) return;
+    const nama = document.getElementById('tm-nama'), ig = document.getElementById('tm-ig'); let asal = null;
+    const tutup = () => { mod.hidden = true; document.body.style.overflow = ''; if (asal) asal.focus({ preventScroll: true }); };
+    sl.addEventListener('click', e => {
+      const kartu = e.target.closest('#tim-slider > div'); if (!kartu) return; e.preventDefault();
+      const a = kartu.querySelector('a[href*="instagram"]'), img = kartu.querySelector('img'), href = a ? a.getAttribute('href') : '';
+      nama.textContent = (img && img.alt) || 'Anggota Tim';
+      const siap = href && !/USERNAME/i.test(href);
+      ig.href = siap ? href : '#'; ig.setAttribute('aria-disabled', siap ? 'false' : 'true');
+      ig.querySelector('span').textContent = siap ? 'Kunjungi Instagram' : 'Instagram belum tersedia';
+      asal = document.activeElement; mod.hidden = false; document.body.style.overflow = 'hidden'; document.getElementById('tm-x').focus({ preventScroll: true });
+    });
+    document.getElementById('tm-x').addEventListener('click', tutup);
+    mod.addEventListener('click', e => { if (e.target === mod) tutup(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !mod.hidden) tutup(); });
+  })();
+  // Mockup HP: laptop = kursor menyentuh HP, layar bergulir pelan ke bawah; kursor lepas, kembali ke atas.
+  // Layar sentuh: bergulir otomatis bolak-balik pelan selama HP terlihat.
+  (function () {
+    const hp = [...document.querySelectorAll('.fz-hp')]; if (!hp.length) return;
+    const diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const TURUN = 10000, NAIK = 9000, JEDA = 1800; // lama (ms) satu perjalanan penuh; jeda di ujung (mode otomatis)
+    const sentuhan = matchMedia('(hover: none)').matches; // layar sentuh / emulasi HP: tidak ada hover, jadi bergulir otomatis
+    hp.forEach(f => {
+      const im = f.querySelector('img'); if (!im) return;
+      let d = 0, y = 0, dari = 0, ke = 0, t0 = 0, dur = 1, raf = 0, arah = 'atas', tampak = false, tm = 0, selesai = null;
+      const ukur = () => { d = Math.max(0, im.offsetHeight - f.clientHeight); };
+      const ease = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      const gerak = t => { const p = Math.min(1, (t - t0) / dur); y = dari + (ke - dari) * ease(p); im.style.transform = 'translate3d(0,' + (-y).toFixed(1) + 'px,0)'; if (p < 1) raf = requestAnimationFrame(gerak); else if (selesai) { const k = selesai; selesai = null; k(); } };
+      const menuju = (a, kb) => {
+        if (diam) return; ukur(); arah = a; cancelAnimationFrame(raf); selesai = kb || null;
+        dari = y; ke = a === 'bawah' ? d : 0; const sisa = Math.abs(ke - dari); if (!sisa || !d) return;
+        dur = Math.max(400, (a === 'bawah' ? TURUN : NAIK) * sisa / d); t0 = performance.now(); raf = requestAnimationFrame(gerak);
+      };
+      if (sentuhan) {
+        // Mode otomatis: turun pelan, jeda, naik lebih pelan, jeda, ulangi. Hanya jalan saat HP terlihat di layar.
+        const siklus = () => { clearTimeout(tm); if (!tampak) return; menuju(arah === 'bawah' ? 'atas' : 'bawah', () => { tm = setTimeout(siklus, JEDA); }); };
+        if (!im.complete) im.addEventListener('load', ukur); window.addEventListener('resize', ukur);
+        if ('IntersectionObserver' in window) new IntersectionObserver(es => { tampak = es[0].isIntersecting; if (tampak) { clearTimeout(tm); tm = setTimeout(siklus, 700); } else { clearTimeout(tm); cancelAnimationFrame(raf); selesai = null; } }, { threshold: .5 }).observe(f);
+        return;
+      }
+      // Laptop (ada hover): kursor masuk = turun, kursor keluar = naik
+      f.addEventListener('mouseenter', () => menuju('bawah'));
+      f.addEventListener('mouseleave', () => menuju('atas'));
+      if (!im.complete) im.addEventListener('load', ukur); window.addEventListener('resize', ukur);
+    });
+  })();
+  // Titik penanda geser untuk kartu tim (HP)
+  (function () {
+    const sl = document.getElementById('tim-slider'), dt = document.getElementById('tim-dots'); if (!sl || !dt) return;
+    const n = sl.children.length; dt.innerHTML = '<i></i>'.repeat(n);
+    const tanda = () => { const k = sl.children[0]; const lebar = k.offsetWidth + 12; const idx = Math.max(0, Math.min(n - 1, Math.round(sl.scrollLeft / lebar))); [...dt.children].forEach((d, i) => d.classList.toggle('on', i === idx)); };
+    sl.addEventListener('scroll', () => requestAnimationFrame(tanda), { passive: true }); tanda();
+    // Geser otomatis ke kanan tiap 3,5 detik (HP saja); jeda saat disentuh atau di luar layar; kembali ke awal di akhir
+    const jalan = () => sl.scrollWidth > sl.clientWidth + 4 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer = null, tampak = false, jeda = false, raf = 0;
+    // geser pelan dan halus (easing in-out 1,1 detik); snap dimatikan selama animasi
+    const geser = ke => {
+      const dari = sl.scrollLeft, jarak = ke - dari; if (Math.abs(jarak) < 1) return;
+      cancelAnimationFrame(raf); sl.style.scrollSnapType = 'none'; const t0 = performance.now(), dur = 1100;
+      (function f(t) { const p = Math.min(1, (t - t0) / dur), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; sl.scrollLeft = dari + jarak * e; if (p < 1) raf = requestAnimationFrame(f); else sl.style.scrollSnapType = ''; })(t0);
+    };
+    const hentiGeser = () => { cancelAnimationFrame(raf); sl.style.scrollSnapType = ''; };
+    ['touchstart', 'pointerdown', 'wheel'].forEach(ev => sl.addEventListener(ev, hentiGeser, { passive: true }));
+    const langkah = () => { if (!jalan() || jeda || !tampak) return; const w = sl.children[0].offsetWidth + 12, idx = Math.round(sl.scrollLeft / w); geser(idx >= n - 1 ? 0 : (idx + 1) * w); };
+    const mulai = () => { clearInterval(timer); timer = setInterval(langkah, 3500); };
+    const tahan = () => { jeda = true; clearTimeout(tahan.t); tahan.t = setTimeout(() => { jeda = false; }, 6000); };
+    ['touchstart', 'pointerdown', 'wheel'].forEach(ev => sl.addEventListener(ev, tahan, { passive: true }));
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { tampak = es[0].isIntersecting; }, { threshold: .5 }).observe(sl); else tampak = true;
+    mulai();
+  })();
+  // Akordeon: membuka satu grup menutup grup lain, jadi menu tidak memanjang
+  document.querySelectorAll('#mobileNavDrawer details.m-grup').forEach(d => d.addEventListener('toggle', () => { if (d.open) document.querySelectorAll('#mobileNavDrawer details.m-grup').forEach(o => { if (o !== d) o.open = false; }); }));
+  function toggleMobileNav(paksa) {
     const drawer = document.getElementById('mobileNavDrawer');
     const icon = document.getElementById('mobileMenuIcon');
+    const btn = document.getElementById('mobileMenuBtn');
     if (!drawer) return;
-    const isClosed = drawer.classList.contains('hidden');
-    if (isClosed) {
-      drawer.classList.remove('hidden');
-      if (icon) icon.innerText = 'close';
-    } else {
-      drawer.classList.add('hidden');
-      if (icon) icon.innerText = 'menu';
-    }
+    const buka = typeof paksa === 'boolean' ? paksa : drawer.classList.contains('hidden');
+    drawer.classList.toggle('hidden', !buka);
+    if (icon) icon.innerText = buka ? 'close' : 'menu';
+    if (btn) btn.setAttribute('aria-expanded', String(buka));
   }
-
+  // Tutup menu HP saat mengetuk di luar kartu, menekan Esc, atau layar melebar ke desktop
+  document.addEventListener('click', function (e) { if (!e.target.closest('#mobileNavDrawer, #mobileMenuBtn')) toggleMobileNav(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggleMobileNav(false); });
+  window.addEventListener('resize', function () { if (innerWidth >= 1024) toggleMobileNav(false); });
 </script>
 <script>
 // Navbar dropdown: klik/ketuk membuka menu (untuk layar sentuh); hover di desktop ditangani CSS.

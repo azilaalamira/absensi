@@ -29,6 +29,24 @@
   // HP: viewport-fit=cover (untuk area aman iPhone) + CSS khusus HP (assets/css/mobile.css), dimuat setelah CSS halaman.
   { const mv = document.querySelector('meta[name=viewport]'); if (mv && !/viewport-fit/.test(mv.content)) mv.content += ',viewport-fit=cover'; }
   // Tampilan sidebar bertumpuk (logo di atas, tanpa header desktop, tombol Keluar di bawah nama): semua peran.
+  // Keterangan singkat di banner halaman (kunci: folder/nama-file). Halaman yang tidak terdaftar memakai data-desc aslinya.
+  const RINGKAS = {
+    'admin/audit.html': 'Riwayat perubahan dan tindakan penting.', 'admin/guru.html': 'Kelola data guru dan akun loginnya.',
+    'admin/hari-libur.html': 'Tanggal tanpa sesi absensi.', 'admin/jadwal.html': 'Atur jadwal pelajaran tiap kelas.',
+    'admin/kelas.html': 'Kelola kelas dan wali kelas.', 'admin/mapel.html': 'Kelola mata pelajaran dan jam mingguan.',
+    'admin/pengajuan-siswa.html': 'Proses izin dan sakit dari semua kelas.', 'admin/pengaturan.html': 'Aturan absensi dan batas peringatan.',
+    'admin/pengguna.html': 'Akun admin dan kepala sekolah.', 'admin/qr.html': 'Buka sesi, tampilkan QR, pantau kehadiran.',
+    'admin/rekap.html': 'Rekap kehadiran dan ekspor Excel.', 'admin/siswa.html': 'Kelola data siswa dan akun loginnya.',
+    'admin/tahun-ajaran.html': 'Atur periode dan semester berjalan.',
+    'guru/daftar-siswa.html': 'Siswa di kelas yang Anda walikan atau ajar.', 'guru/dashboard-kelas.html': 'Kehadiran kelas Anda hari ini dan tren.',
+    'guru/jadwal.html': 'Jadwal mengajar Anda selama sepekan.', 'guru/pengajuan.html': 'Proses izin dan sakit siswa kelas Anda.',
+    'guru/rekap-kelas.html': 'Rekap kehadiran kelas dan ekspor Excel.', 'guru/sesi.html': 'Buka sesi, tampilkan QR, pantau siswa.',
+    'kepsek/daftar-siswa.html': 'Siswa per kelas dengan persentase kehadiran.', 'kepsek/dashboard-sekolah.html': 'Kehadiran sekolah: hari ini, tren, antar kelas.',
+    'kepsek/peringatan.html': 'Siswa dengan kehadiran rendah atau sering alpa.', 'kepsek/rekap-sekolah.html': 'Rekap seluruh kelas dan ekspor Excel.',
+    'web/profil.html': 'Data akun, kelas, dan keamanan.',
+    'siswa/absen.html': 'Pindai QR di kelas saat guru membuka sesi.', 'siswa/izin.html': 'Ajukan untuk hari ini. Wali kelas yang memproses.',
+    'siswa/jadwal.html': 'Jadwal pelajaran kelas Anda selama sepekan.', 'siswa/riwayat.html': 'Catatan kehadiran Anda di tiap mata pelajaran.'
+  };
   const tumpuk = true;
   if (tumpuk) document.head.insertAdjacentHTML('beforeend', '<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@500&display=swap" rel="stylesheet">');
   const LABEL = { ADMIN: 'Panel Admin', GURU: 'Panel Guru', SISWA: 'Panel Siswa', KEPSEK: 'Panel Kepala Sekolah' };
@@ -96,8 +114,9 @@
     <div id="ov" class="fixed inset-0 z-20 bg-black/40 hidden lg:hidden"></div>
     <div class="flex-1 min-w-0">
       <header class="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-gray-200 px-4 lg:px-8 h-14 flex items-center justify-between ${tumpuk ? 'lg:hidden' : ''}">
-        <button id="mn" class="lg:hidden btn" aria-label="Menu"><span class="ms">menu</span></button>
-        ${tumpuk ? `<b class="text-base" style="font-family:'Montserrat',sans-serif"><span style="color:#1E3A8A">SI</span><span style="color:#15803D">HAD</span><span style="color:#B45309">IR</span></b><a href="${urlHalaman('profil.html')}" class="lg:hidden" aria-label="Profil saya"><span data-av data-ini="${h(inisial)}" class="hd-av">${h(inisial)}</span></a>`
+        ${tumpuk ? `<span class="hd-brand lg:hidden">${logo('hd-logo')}<span class="hd-kap">SMKN 7 MAKASSAR</span></span>
+        <span class="hd-wm lg:hidden" style="font-family:'Montserrat',sans-serif"><span class="hd-wm-n"><span style="color:#1E3A8A">SI</span><span style="color:#15803D">HAD</span><span style="color:#B45309">IR</span></span><span class="hd-wm-s" style="font-family:'Poppins',sans-serif">Sistem Informasi Kehadiran Siswa</span></span>
+        <button id="mn" class="lg:hidden btn hd-mn" aria-label="Menu"><span class="ms">menu</span></button>`
           : `<span id="ta" class="hidden lg:block text-sm text-gray-500">&nbsp;</span>
         <div class="flex items-center gap-3"><span class="hidden sm:block text-sm font-semibold">${h(user.name)}</span>
           <button id="lo" class="btn"><span class="ms">logout</span>Keluar</button></div>`}
@@ -122,14 +141,14 @@
       // Promise bersama agar halaman (beranda) memakai data yang sama tanpa memanggil dua kali.
       window.profilSiswa = api('/saya/profil');
       window.profilSiswa.then(p => {
-        document.getElementById('pf-kelas').textContent = p.kelas ? `Kelas ${p.kelas.nama}${p.kelas.jurusan ? ' \u2014 ' + p.kelas.jurusan : ''}` : 'Belum terdaftar di kelas';
+        document.getElementById('pf-kelas').innerHTML = p.kelas ? `Kelas ${h(p.kelas.nama)}${p.kelas.jurusan ? `<span class="sp-jur"> \u2014 ${h(p.kelas.jurusan)}</span>` : ''}` : 'Belum terdaftar di kelas';
         isiTA(p.tahunAjaran);
       }).catch(e => { document.getElementById('pf-kelas').textContent = 'Data kelas tidak dapat dimuat'; });
     } else if (user.role === 'GURU') {
       Promise.all([api('/rekap/kelas-saya'), api('/tahun-ajaran?limit=100'), api('/kelas?limit=200').catch(() => ({ data: [] }))]).then(([k, t, kl]) => {
         // Sama seperti siswa: "Kelas X-A \u2014 Jurusan" untuk kelas perwalian; guru tanpa perwalian: "Guru Mata Pelajaran".
         const jur = Object.fromEntries(kl.data.map(x => [x.id, x.jurusan])), wali = k.data.filter(x => x.wali), ajar = k.data.filter(x => !x.wali).length;
-        document.getElementById('pf-kelas').textContent = wali.length ? wali.map(x => `Kelas ${x.nama}${jur[x.id] ? ' \u2014 ' + jur[x.id] : ''}`).join(' \u2022 ') : 'Guru Mata Pelajaran' + (ajar ? ` \u2022 Mengajar di ${ajar} kelas` : '');
+        document.getElementById('pf-kelas').innerHTML = wali.length ? wali.map(x => `Kelas ${h(x.nama)}${jur[x.id] ? `<span class="sp-jur"> \u2014 ${h(jur[x.id])}</span>` : ''}`).join(' \u2022 ') : 'Guru Mata Pelajaran' + (ajar ? ` \u2022 Mengajar di ${ajar} kelas` : '');
         isiTA(t.data.find(x => x.aktif));
       }).catch(e => { document.getElementById('pf-kelas').textContent = 'Data tidak dapat dimuat'; });
     } else {
@@ -137,7 +156,7 @@
       document.getElementById('pf-kelas').textContent = user.role === 'ADMIN' ? 'Administrator Sistem' : 'Kepala Sekolah';
       api('/tahun-ajaran?limit=100').then(t => isiTA(t.data.find(x => x.aktif))).catch(() => isiTA(null));
     }
-  } else main.insertAdjacentHTML('beforeend', `<section class="hero"><h1>${page.dataset.title}</h1><p>${page.dataset.desc || ''}</p>
+  } else main.insertAdjacentHTML('beforeend', `<section class="hero"><h1>${page.dataset.title}</h1><p>${RINGKAS[location.pathname.split('/').slice(-2).join('/')] || page.dataset.desc || ''}</p>
     <div class="chips"><span><span class="ms">event</span>${h(hari)}</span><span><span class="ms">badge</span>${(LABEL[user.role] || '').replace('Panel ', '')}</span><span id="hta"><span class="ms">school</span>SMKN 7 Makassar</span></div></section>`);
   main.appendChild(page);
   pasangLogo();
@@ -160,20 +179,17 @@
   document.getElementById('mn').onclick = () => drawer(true);
   ov.onclick = () => drawer(false);
 
-  // Navigasi bawah (HP/tablet): menu utama tiap peran dalam jangkauan ibu jari. "Menu" membuka sidebar berisi semua menu, Profil, dan Keluar.
+  // Navigasi bawah (HP/tablet): menu utama tiap peran dalam jangkauan ibu jari. Menu lengkap, Profil, dan Keluar lewat tombol garis tiga di kanan atas.
   const BN = {
     SISWA: [['siswa/beranda.html', 'Beranda', 'home'], ['siswa/jadwal.html', 'Jadwal', 'calendar_month'], ['siswa/absen.html', 'Absen', 'qr_code_scanner', 1], ['siswa/izin.html', 'Izin', 'medical_services'], ['siswa/riwayat.html', 'Riwayat', 'history']],
-    GURU: [['guru/beranda.html', 'Beranda', 'home'], ['guru/jadwal.html', 'Jadwal', 'calendar_month'], ['guru/sesi.html', 'Sesi', 'qr_code_2', 1], ['guru/pengajuan.html', 'Izin', 'medical_services'], null],
-    KEPSEK: [['kepsek/beranda.html', 'Beranda', 'home'], ['kepsek/dashboard-sekolah.html', 'Dashboard', 'dashboard'], ['kepsek/rekap-sekolah.html', 'Rekap', 'table_chart'], ['kepsek/peringatan.html', 'Peringatan', 'warning'], null],
-    ADMIN: [['admin/dashboard.html', 'Dashboard', 'dashboard'], ['admin/qr.html', 'QR & Sesi', 'qr_code_2', 1], ['admin/pengajuan-siswa.html', 'Izin', 'medical_services'], ['admin/rekap.html', 'Rekap', 'table_chart'], null],
+    GURU: [['guru/beranda.html', 'Beranda', 'home'], ['guru/jadwal.html', 'Jadwal', 'calendar_month'], ['guru/sesi.html', 'Sesi', 'qr_code_2', 1], ['guru/pengajuan.html', 'Izin', 'medical_services'], ['guru/rekap-kelas.html', 'Rekap', 'table_chart']],
+    KEPSEK: [['kepsek/beranda.html', 'Beranda', 'home'], ['kepsek/daftar-siswa.html', 'Siswa', 'groups'], ['kepsek/dashboard-sekolah.html', 'Dashboard', 'dashboard'], ['kepsek/rekap-sekolah.html', 'Rekap', 'table_chart'], ['kepsek/peringatan.html', 'Peringatan', 'warning']],
+    ADMIN: [['admin/dashboard.html', 'Dashboard', 'dashboard'], ['admin/jadwal.html', 'Jadwal', 'calendar_month'], ['admin/qr.html', 'QR & Sesi', 'qr_code_2', 1], ['admin/pengajuan-siswa.html', 'Izin', 'medical_services'], ['admin/rekap.html', 'Rekap', 'table_chart']],
   }[user.role];
   if (BN) {
-    const ada = BN.some(x => x && cur.endsWith(x[0]));
     document.body.insertAdjacentHTML('beforeend', `<nav class="bn" aria-label="Navigasi utama">${BN.map(x => x
       ? `<a href="${urlHalaman(x[0])}" class="${x[3] ? 'utama ' : ''}${cur.endsWith(x[0]) ? 'on' : ''}" ${cur.endsWith(x[0]) ? 'aria-current="page"' : ''}><span class="ic"><span class="ms">${x[2]}</span></span><span class="t">${h(x[1])}</span></a>`
-      : `<button type="button" data-bn-menu class="${ada ? '' : 'on'}" aria-label="Buka menu lengkap"><span class="ic"><span class="ms">menu</span></span><span class="t">Menu</span></button>`).join('')}</nav>`);
-    document.querySelectorAll('[data-bn-menu]').forEach(b => { b.onclick = () => drawer(true); });
-  }
+      : '').join('')}</nav>`);  }
   // Keluar mencabut token di server, lalu membersihkan sesi di browser.
   document.getElementById('lo').onclick = async () => { try { await api('/auth/logout', { method: 'POST' }); } catch (e) {} hapusSesi(); pergi(urlHalaman('login.html')); };
 
@@ -202,8 +218,20 @@
       });
     });
   });
-  let kt = 0; new MutationObserver(() => { cancelAnimationFrame(kt); kt = requestAnimationFrame(kartuTabel); }).observe(main, { childList: true, subtree: true });
-  kartuTabel();
+  // Daftar panjang di HP: tampilkan 8 baris pertama, sisanya lewat tombol "Tampilkan semua" (hanya terlihat <= 640px, lihat mobile.css).
+  const LP_AWAL = 8, LP_MIN = 11;
+  const lipatBaris = () => document.querySelectorAll('table.tbl-k').forEach(tb => {
+    const baris = [...tb.querySelectorAll('tbody tr')].filter(tr => !tr.querySelector('.t-e'));
+    const wadah = tb.closest('.overflow-x-auto') || tb;
+    let btn = wadah.nextElementSibling; if (btn && !btn.classList.contains('lp-btn')) btn = null;
+    if (baris.length < LP_MIN) { if (btn) btn.remove(); baris.forEach(tr => tr.classList.remove('lp')); return; }
+    const buka = tb.dataset.lpb === '1';
+    baris.forEach((tr, i) => tr.classList.toggle('lp', !buka && i >= LP_AWAL));
+    if (!btn) { btn = document.createElement('button'); btn.type = 'button'; btn.className = 'lp-btn'; wadah.after(btn); btn.onclick = () => { tb.dataset.lpb = tb.dataset.lpb === '1' ? '0' : '1'; lipatBaris(); if (tb.dataset.lpb === '0') wadah.scrollIntoView({ block: 'nearest' }); }; }
+    btn.textContent = buka ? 'Tampilkan lebih sedikit' : `Tampilkan semua ${baris.length} baris`;
+  });
+  let kt = 0; new MutationObserver(() => { cancelAnimationFrame(kt); kt = requestAnimationFrame(() => { kartuTabel(); lipatBaris(); }); }).observe(main, { childList: true, subtree: true });
+  kartuTabel(); lipatBaris();
 
   let t;
   window.toast = msg => { const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(t); t = setTimeout(() => el.classList.add('hidden'), 2800); };

@@ -1,634 +1,696 @@
-# Dokumentasi API Absensi SMKN 7 Makassar
+# Dokumentasi API SIHADIR
 
-Satu dokumen untuk semua endpoint backend. Contoh respons di bawah diambil dari server yang benar-benar berjalan (dengan data dari `npm run db:seed-demo`), bukan ditulis dari ingatan. Untuk mencobanya langsung, impor `absensi.postman_collection.json` (Postman / Thunder Client).
+Sistem Informasi Kehadiran Siswa SMKN 7 Makassar. API ini dipakai oleh seluruh halaman web (siswa, guru, kepala sekolah, admin) dan dapat dipakai oleh klien lain (mis. aplikasi mobile).
 
-- [1. Dasar](#1-dasar)
-- [2. Siapa boleh apa](#2-siapa-boleh-apa)
-- [3. Kode error](#3-kode-error)
-- [4. Auth](#4-auth)
-- [5. Sesi absensi (guru)](#5-sesi-absensi-guru)
-- [6. Siswa](#6-siswa)
-- [7. Pengajuan izin / sakit](#7-pengajuan-izin--sakit)
-- [8. Rekap & ekspor](#8-rekap--ekspor)
-- [9. Dashboard](#9-dashboard)
-- [10. Data master (CRUD)](#10-data-master-crud)
-- [11. Impor siswa dari Excel](#11-impor-siswa-dari-excel)
-- [12. Pengguna (admin/kepsek)](#12-pengguna-adminkepsek)
-- [13. Log audit](#13-log-audit)
-- [14. Aturan bisnis yang perlu diketahui frontend](#14-aturan-bisnis-yang-perlu-diketahui-frontend)
+- **Base URL**: `http://localhost:3000/api` (port dari `PORT`)
+- **Format**: JSON (`Content-Type: application/json`), kecuali unggah berkas (`multipart/form-data`) dan unduhan Excel.
+- **Bahasa**: pesan galat dalam Bahasa Indonesia.
+- **Cek hidup**: `GET /api/health` → `{ "status": "ok" }` (tanpa login)
+
+## Daftar isi
+
+1. [Konsep dasar](#1-konsep-dasar)
+2. [Autentikasi](#2-autentikasi)
+3. [Absensi: alur sesi dan QR](#3-absensi-alur-sesi-dan-qr)
+4. [Sesi absensi (guru/admin)](#4-sesi-absensi-guruadmin)
+5. [Siswa](#5-endpoint-siswa)
+6. [Pengajuan izin dan sakit](#6-pengajuan-izin-dan-sakit)
+7. [Rekap dan ekspor](#7-rekap-dan-ekspor)
+8. [Dashboard](#8-dashboard)
+9. [Data master (admin)](#9-data-master)
+10. [Aksi massal dan impor (admin)](#10-aksi-massal-dan-impor-admin)
+11. [Pengguna, pengaturan, audit, foto](#11-pengguna-pengaturan-audit-dan-foto)
+12. [Lampiran: aturan perhitungan, enum, env](#12-lampiran)
 
 ---
 
-## 1. Dasar
+## 1. Konsep dasar
 
-**Base URL** (lokal): `http://localhost:3000/api`
+### 1.1 Peran dan hak akses
 
-**Format.** Semua request/respons JSON (`Content-Type: application/json`), kecuali yang disebut *multipart* (unggah berkas) dan *berkas* (unduhan Excel / lampiran).
+| Peran | Cakupan |
+|---|---|
+| `ADMIN` | Seluruh sekolah; satu-satunya yang boleh mengubah data master, pengaturan, pengguna, dan melihat log audit. |
+| `KEPSEK` | Baca seluruh sekolah (sesi, rekap, dashboard, data master). Tidak punya akses ke pengajuan izin/sakit. |
+| `GURU` | **Wali kelas**: semua mapel di kelas perwaliannya (mengoreksi kehadiran, memproses izin/sakit). **Pengampu**: hanya sesi mapel miliknya di kelas yang ia ajar. Tidak melihat NIP dan email guru lain. |
+| `SISWA` | Hanya data milik sendiri. |
 
-**Autentikasi.** Login di `POST /auth/login`, lalu kirim token di setiap request:
+Ringkasan akses per kelompok endpoint:
+
+| Kelompok | ADMIN | KEPSEK | GURU | SISWA |
+|---|:-:|:-:|:-:|:-:|
+| `/auth/*`, `/foto` (milik sendiri) | ✔ | ✔ | ✔ | ✔ |
+| `/saya/*`, `/absen` | | | | ✔ |
+| `/sesi/*` | ✔ | baca | ✔ | |
+| `/pengajuan` | ✔ | | wali kelas | milik sendiri |
+| `/rekap/*`, `/dashboard/*` | ✔ | ✔ | ✔ (terbatas) | |
+| Data master, baca (`GET`) | ✔ | ✔ | ✔ (siswa terbatas) | |
+| Data master, tulis; `/siswa/*` massal; impor; `/pengguna`; `/audit`; `PUT /pengaturan` | ✔ | | | |
+
+### 1.2 Header
 
 ```
 Authorization: Bearer <token>
+Content-Type: application/json
 ```
 
-Token berlaku `JWT_EXPIRES` (bawaan 8 jam). Token dicabut di server (bukan hanya habis waktu) ketika: logout, ganti password, reset password, akun dinonaktifkan, peran diubah, siswa dipindah kelas, atau guru diganti wali. Token yang dicabut menghasilkan `401` "Sesi berakhir, silakan login ulang".
+### 1.3 Format galat
 
-**Paginasi.** Endpoint daftar menerima `?page=1&limit=20` (limit maks 100) dan membalas:
+Semua galat memakai satu bentuk:
 
 ```json
-{ "data": [ ... ], "meta": { "page": 1, "limit": 20, "total": 45, "totalPages": 3 } }
+{ "message": "Data tidak valid", "errors": { "nis": "NIS 3-30 karakter ..." }, "code": "GANTI_PASSWORD" }
 ```
 
-**Tanggal & waktu.**
-- Parameter tanggal selalu `YYYY-MM-DD`; bulan `YYYY-MM`; jam pelajaran `HH:mm` (24 jam).
-- Kolom tanggal (misalnya `tanggal`, `tanggalMulai`) dikembalikan sebagai `2026-11-23T00:00:00.000Z`. **Ambil 10 karakter pertamanya saja** (`2026-11-23`); jangan dikonversi ke zona waktu browser, nanti bisa bergeser sehari.
-- Kolom waktu kejadian (`waktuAbsen`, `dibukaPada`, `createdAt`) adalah UTC (`...Z`). Tampilkan dengan zona waktu sekolah (`zonaWaktu` di `GET /pengaturan`: `Asia/Jakarta`, `Asia/Makassar`, atau `Asia/Jayapura`). Hari "hari ini" dan telat/tidaknya absen **selalu dihitung server** menurut zona itu, bukan jam perangkat.
+`errors` (galat per kolom) dan `code` (kode mesin) hanya ada bila relevan.
 
-**Kesehatan server.** `GET /health` → `{"status":"ok"}` (tanpa login).
+| Status | Arti |
+|---|---|
+| 400 | Data tidak valid (`errors` berisi alasan per kolom), JSON rusak, berkas ditolak |
+| 401 | Belum login, token tidak valid/kedaluwarsa, atau sesi login sudah dicabut |
+| 403 | Tidak punya akses, atau wajib ganti password (`code: "GANTI_PASSWORD"`) |
+| 404 | Data tidak ditemukan (atau bukan milik Anda) |
+| 409 | Konflik aturan (mis. sesi sudah ditutup, data masih dipakai, duplikat) |
+| 429 | Terlalu banyak permintaan (pembatas laju) |
+| 500 | Kesalahan server |
 
-**CORS.** Hanya alamat di `CORS_ORIGIN` (`.env`, pisahkan koma) yang boleh memanggil API dari browser.
+Kode galat khusus yang dipakai klien: `GANTI_PASSWORD`, `LOKASI_DIPERLUKAN`, `LOKASI_LEMAH`, `LOKASI_JAUH`, `PERANGKAT_TIDAK_DIKENALI`, `PERANGKAT_BEDA`, `PERANGKAT_DIPAKAI`.
 
----
+### 1.3a Validasi bidang
 
-## 2. Siapa boleh apa
+Tipe bidang pada tabel body: `s` teks (dipangkas, tidak boleh kosong), `i` bilangan bulat, `n` desimal, `b` boolean, `d` tanggal/waktu ISO, `t` jam `HH:mm`. Akhiran `?` = opsional (boleh `null`). Bidang yang tidak dikenal diabaikan.
 
-| Fitur | ADMIN | KEPSEK | GURU | SISWA |
-|---|:-:|:-:|:-:|:-:|
-| Login, `/auth/me`, ganti password, logout | ✔ | ✔ | ✔ | ✔ |
-| Baca data master (siswa, guru, kelas, mapel, jadwal, tahun ajaran, hari libur, pengaturan) | ✔ | ✔ | ✔ (dibatasi, lihat bawah) | ✘ |
-| Tulis data master + pengaturan + impor siswa | ✔ | ✘ | ✘ | ✘ |
-| Kelola akun admin/kepsek, reset password | ✔ | ✘ | ✘ | ✘ |
-| Log audit | ✔ | ✘ | ✘ | ✘ |
-| Lihat jadwal & detail sesi hari ini | ✔ | ✔ (baca) | ✔ | ✘ |
-| Buka/tutup sesi, tampilkan QR | ✔ | ✘ | pengampu mapel itu | ✘ |
-| Koreksi kehadiran satu siswa | ✔ | ✘ | pengampu **atau** wali kelas | ✘ |
-| Jadwal hari ini milik sendiri, absen QR, riwayat & rekap sendiri | ✘ | ✘ | ✘ | ✔ |
-| Mengajukan izin/sakit, membatalkan | ✘ | ✘ | ✘ | ✔ (milik sendiri) |
-| Melihat pengajuan | semua | ✘ | kelas perwaliannya | milik sendiri |
-| Menyetujui/menolak pengajuan | ✔ | ✘ | wali kelas siswa itu | ✘ |
-| Rekap & ekspor | semua kelas | semua kelas | wali: semua mapel kelasnya; pengampu: hanya mapelnya | ✘ |
-| Dashboard | semua kelas | semua kelas | hanya kelas yang diwalikan | ✘ |
+### 1.4 Paginasi
 
-**Batasan khusus GURU pada data master:**
-- `GET /siswa` hanya mengembalikan siswa dari kelas yang ia walikan atau ajar.
-- NIP, email, dan `userId` guru **dihapus dari respons** (NIP = username login guru).
-
-**KEPSEK** tidak punya akses ke pengajuan sama sekali (data kesehatan siswa dibatasi untuk siswa pengaju, wali kelas, dan admin).
-
-Peran salah → `403 {"message":"Anda tidak punya akses"}`.
-
----
-
-## 3. Kode error
-
-Semua error berbentuk:
+Endpoint daftar menerima `?page=` (mulai 1) dan `?limit=` (bawaan 20, maksimum 100) dan mengembalikan:
 
 ```json
-{ "message": "Teks untuk ditampilkan ke pengguna", "errors": { "field": "alasan" }, "code": "KODE_KHUSUS" }
+{ "data": [ ... ], "meta": { "page": 1, "limit": 20, "total": 134, "totalPages": 7 } }
 ```
 
-`errors` hanya ada pada validasi (400); `code` hanya ada pada kasus khusus.
+### 1.5 Waktu dan tanggal
 
-| Status | Arti | Contoh `message` |
-|---|---|---|
-| 400 | Input tidak valid | `Data tidak valid` + `errors: {"nis":"wajib diisi","jk":"tidak valid"}` |
-| 401 | Belum login / token salah, kedaluwarsa, atau dicabut | `Belum login`, `Token tidak valid atau kedaluwarsa`, `Sesi berakhir, silakan login ulang`, `Username atau password salah` |
-| **403** `code: "GANTI_PASSWORD"` | Akun masih memakai password awal. **Semua endpoint ditolak** kecuali `/auth/me`, `/auth/ganti-password`, `/auth/logout` | `Anda wajib mengganti password terlebih dahulu` |
-| 403 | Peran/kepemilikan tidak sesuai | `Anda tidak punya akses`, `Anda tidak punya akses ke sesi ini`, `Sesi ini bukan untuk kelas Anda` |
-| 404 | Tidak ada, atau bukan milik Anda (sengaja tidak dibedakan) | `Data tidak ditemukan`, `Pengajuan tidak ditemukan`, `Endpoint tidak ditemukan` |
-| 409 | Bentrok dengan keadaan data | `Data sudah ada (duplikat)`, `Sesi hari ini sudah ditutup`, `Anda sudah tercatat pada sesi ini`, `Pengajuan sudah diproses dan tidak dapat dibatalkan` |
-| 429 | Terlalu banyak percobaan | lihat tabel di bawah |
-| 500 | Kesalahan server | `Terjadi kesalahan pada server` |
+- Semua perhitungan hari dan jam memakai **zona waktu sekolah** (`Pengaturan.zonaWaktu`: `Asia/Jakarta`, `Asia/Makassar`, atau `Asia/Jayapura`), bukan jam server atau jam HP. Klien tidak boleh menentukan sendiri apakah sesi masih terbuka.
+- Hari sekolah **Senin–Jumat**. Sabtu/Minggu otomatis libur. Hari libur lain dicatat di `/hari-libur`.
+- Tanggal ditulis `YYYY-MM-DD`; jam `HH:mm`; stempel waktu dalam ISO 8601 (UTC).
 
-**Penanganan `GANTI_PASSWORD` di frontend:** setelah login, jika `user.mustChangePassword === true` langsung arahkan ke halaman ganti password. Jika ada respons 403 dengan `code === "GANTI_PASSWORD"` di mana pun, arahkan ke halaman yang sama.
-
-**Pembatas laju:**
+### 1.6 Pembatas laju
 
 | Endpoint | Batas |
 |---|---|
-| `POST /auth/login` | 10 percobaan **gagal** per 15 menit per IP (login sukses tidak dihitung) |
-| `POST /absen` | 20 per menit per akun |
-| `POST /pengajuan` | 20 per jam per akun |
+| `POST /auth/login` | 10 percobaan gagal / 15 menit / IP |
+| `POST /absen` | 20 / menit / akun |
+| `POST /pengajuan` | 20 / jam / akun |
+| `POST /foto` | 10 / menit / akun |
+
+### 1.7 Pencabutan token
+
+Token JWT (HS256, masa berlaku `JWT_EXPIRES`, bawaan 8 jam) dicek ke database pada setiap permintaan. Token langsung tidak berlaku (401) bila: akun dinonaktifkan, password diganti atau direset, pengguna logout, siswa dipindah kelas, atau guru diganti sebagai wali.
 
 ---
 
-## 4. Auth
+## 2. Autentikasi
 
-### `POST /auth/login`  — publik
+### `POST /auth/login`
+Tanpa token.
 
 ```json
-{ "username": "demo-g1", "password": "Demo12345" }
+{ "username": "demo-g1", "password": "••••••••", "peran": "GURU" }
 ```
 
-`username` guru = NIP, siswa = NIS.
+`peran` opsional (`ADMIN|GURU|KEPSEK|SISWA`); bila dikirim harus sama dengan peran akun. Username siswa = NIS, guru = NIP.
 
 **200**
 ```json
-{
-  "token": "eyJhbGciOiJIUzI1NiIs…",
-  "user": { "id": 154, "nama": "Hj. Sitti Nurhaliza, S.Pd.", "role": "GURU", "mustChangePassword": false }
-}
+{ "token": "eyJ...", "user": { "id": 12, "nama": "Hj. Sitti Nurhaliza", "username": "demo-g1", "role": "GURU", "mustChangePassword": false } }
 ```
-**401** `Username atau password salah` (sama untuk username tak ada, password salah, atau akun nonaktif).
+**401** `Username atau password salah` (pesan sama untuk username tak dikenal, password salah, akun nonaktif, dan peran tidak sesuai). Setiap login gagal masuk log audit (`LOGIN_GAGAL`).
 
-### `GET /auth/me`  — semua peran, boleh sebelum ganti password
+Bila `mustChangePassword: true`, semua endpoint selain `/auth/me`, `/auth/ganti-password`, `/auth/logout` menjawab **403 `code: "GANTI_PASSWORD"`**.
 
-**200** `{ "id": 191, "nama": "...", "role": "SISWA", "mustChangePassword": true }`
+### `GET /auth/me`
+Profil singkat pemilik token (bentuk `user` seperti di atas).
 
-### `POST /auth/ganti-password`  — semua peran, boleh sebelum ganti password
-
+### `POST /auth/ganti-password`
 ```json
-{ "passwordLama": "Demo12345", "passwordBaru": "KataSandiBaru1" }
+{ "passwordLama": "...", "passwordBaru": "minimal8karakter" }
 ```
-`passwordBaru` minimal 8 karakter dan harus berbeda dari yang lama.
+Password baru minimal 8 karakter dan harus berbeda. **200** mengembalikan `{ token, user }` baru; token lama otomatis tidak berlaku.
 
-**200** → token **baru** (yang lama otomatis tidak berlaku). **Ganti token yang tersimpan dengan yang ini.**
-```json
-{ "token": "eyJ…", "user": { "id": 191, "nama": "...", "role": "SISWA", "mustChangePassword": false } }
-```
-**400** `Password lama salah` / `Password baru minimal 8 karakter` / `Password baru harus berbeda dari password lama`.
-
-### `POST /auth/logout`  — semua peran
-
-Tanpa body. **204**. Token yang dipakai langsung dicabut (request berikutnya → 401).
+### `POST /auth/logout`
+**204**. Mencabut token aktif. Login/logout **staf** dicatat di log audit (`LOGIN`, `LOGOUT`); siswa tidak dicatat (cukup kolom "login terakhir").
 
 ---
 
-## 5. Sesi absensi (guru)
+## 3. Absensi: alur sesi dan QR
 
-Satu **sesi** = satu pertemuan mata pelajaran pada satu tanggal (jadwal + tanggal). Alurnya: guru **buka sesi** → layar kelas menampilkan **QR dinamis** → siswa memindai dan `POST /absen` → sesi **tertutup** (manual atau otomatis setelah `durasiSesiMenit`) → siswa yang belum absen otomatis `ALPA`.
+Alur lengkap satu pertemuan mapel:
 
-Role: ADMIN, GURU, KEPSEK (KEPSEK hanya baca).
+1. **Guru membuka sesi** pada jadwalnya: `POST /sesi/buka` `{ jadwalId }`.
+2. **Guru menampilkan QR** ke kelas: `GET /sesi/:id/qr` dipanggil ulang sebelum `berlakuHingga` (kode berganti tiap `periodeDetik`, bawaan 30 detik).
+3. **Siswa memindai QR**; halaman tujuan membawa `?sesi=<id>&kode=<kode>`. Klien mengirim `POST /absen` `{ sesiId, kode }`.
+4. **Guru memantau** lewat `GET /sesi/:id` dan bila perlu mengoreksi: `PUT /sesi/:id/siswa/:siswaId`.
+5. **Sesi ditutup** manual (`POST /sesi/:id/tutup`) atau otomatis oleh server (dicek tiap menit). Saat ditutup, siswa yang belum tercatat menjadi **Alpa** (atau **Izin/Sakit** bila ada pengajuan disetujui).
+
+### Aturan jendela sesi
+
+| Aturan | Nilai |
+|---|---|
+| Sesi menerima absen selama | `Pengaturan.durasiSesiMenit` (bawaan 15 menit) sejak dibuka |
+| Dibuka lebih awal | paling awal **15 menit sebelum jam mulai** pelajaran (ditolak 409 bila lebih awal) |
+| Dibuka sebelum jam mulai | jendela dihitung **dari jam mulai**: dibuka 09:53 untuk jam 10:15 → menerima absen sampai 10:30 |
+| Membuka setelah jam pelajaran berakhir | **guru ditolak** (409); **admin** masih boleh |
+| Satu sesi per jadwal per tanggal | membuka ulang sesi yang masih aktif mengembalikan sesi yang sama (idempoten) |
+| Status **Terlambat** | hanya untuk mapel **pertama** hari itu bila absen lewat `jamMulai + toleransiMenit`; mapel berikutnya = Hadir |
+
+### `POST /absen` (SISWA)
+
+```json
+{ "sesiId": 41, "kode": "A1B2C3D4", "lat": -5.138448, "lng": 119.409391, "akurasi": 18, "perangkat": "uuid-perangkat-dari-localStorage" }
+```
+
+| Bidang | Wajib | Keterangan |
+|---|---|---|
+| `sesiId` | ya | ID sesi |
+| `kode` | ya | 8 karakter heksadesimal dari QR (kode periode sebelumnya masih diterima) |
+| `lat`, `lng`, `akurasi` | bila `lokasiWajib` | koordinat dan galat GPS (meter) |
+| `perangkat` | bila `perangkatTunggal` | ID perangkat (16–100 karakter) yang dibuat browser siswa |
+
+**201** `{ "status": "HADIR", "waktuAbsen": "...", "sumber": "QR", "mapel": "Matematika", "jamMulai": "07:00" }`
+
+| Status | Penyebab |
+|---|---|
+| 400 | QR tidak valid/kedaluwarsa; `LOKASI_DIPERLUKAN`; `LOKASI_LEMAH` (galat GPS > 200 m); `PERANGKAT_TIDAK_DIKENALI` |
+| 403 | Sesi bukan untuk kelas siswa; `LOKASI_JAUH` (di luar radius); `PERANGKAT_BEDA` (akun terikat HP lain); `PERANGKAT_DIPAKAI` (HP dipakai akun lain) |
+| 404 | Sesi tidak ditemukan |
+| 409 | Sesi belum dibuka/sudah ditutup; atau sudah tercatat (`kehadiran` berisi catatan yang ada) |
+
+Waktu absen dan status ditentukan **server**. Aturan lokasi/perangkat hanya berlaku untuk absen QR (izin/sakit lewat pengajuan tidak diperiksa).
+
+---
+
+## 4. Sesi absensi (guru/admin)
+
+Akses: `ADMIN`, `GURU`, `KEPSEK` (KEPSEK hanya baca). Kelola (buka/tutup/QR/batal) = guru pengampu jadwal itu atau admin. Koreksi = pengampu, wali kelas, atau admin.
 
 ### `GET /sesi/hari-ini`
-Jadwal hari ini beserta status sesinya. GURU: yang ia ajar; `?kelasWali=1` → semua jadwal kelas perwaliannya. ADMIN/KEPSEK: semua; `?kelasId=` untuk menyaring.
+Jadwal hari ini beserta status sesi dan ringkasan kehadiran.
 
-**200**
+Query: `kelasId` (opsional); untuk GURU `kelasWali=1` menampilkan jadwal kelas perwaliannya (bawaan: jadwal yang ia ampu).
+
 ```json
 {
-  "tanggal": "2026-11-23",
-  "hariLibur": null,
+  "tanggal": "2026-12-03", "hariLibur": null,
   "data": [{
-    "jadwalId": 181,
-    "kelas": { "id": 13, "nama": "DEMO X-A" },
-    "mapel": { "id": 25, "nama": "Matematika" },
-    "guru": { "id": 25, "nama": "Hj. Sitti Nurhaliza, S.Pd." },
+    "jadwalId": 1599, "kelas": { "id": 5, "nama": "DEMO X-A" }, "mapel": { "id": 3, "nama": "Matematika" }, "guru": { "id": 2, "nama": "Hj. Sitti Nurhaliza" },
     "jamMulai": "07:00", "jamSelesai": "08:30", "ruang": "R.101",
-    "sesi": null
+    "sesi": { "id": 41, "status": "DIBUKA", "aktif": true, "dibukaPada": "...", "ditutupPada": null, "berakhirPada": "..." },
+    "ringkasan": { "hadir": 20, "terlambat": 1, "izin": 0, "sakit": 1, "alpa": 0, "total": 31 }
   }]
 }
 ```
-`sesi` bernilai `null` bila belum dibuka, atau `{ id, status, aktif, dibukaPada, ditutupPada, berakhirPada }`. Pada hari libur / hari Minggu: `hariLibur` berisi keterangan dan `data` kosong.
+`sesi` dan `ringkasan` bernilai `null` bila belum dibuka. `data` kosong dan `hariLibur` berisi keterangan pada hari libur/akhir pekan.
+`sesi.aktif` = masih menerima absen (sudah memperhitungkan aturan jendela di atas); `berakhirPada` = batas akhir absen.
 
-### `POST /sesi/buka`  — ADMIN, GURU pengampu
+### `GET /sesi/jadwal-minggu`
+Jadwal mengajar satu pekan (tahun ajaran aktif). GURU: yang ia ampu. Query `kelasId`.
 ```json
-{ "jadwalId": 181 }
+{ "data": [ { "hari": "SENIN", "jamMulai": "07:00", "jamSelesai": "08:30", "mapel": "Matematika", "kelas": "DEMO X-A", "ruang": "R.101" } ] }
 ```
-**201** (baru dibuka) atau **200** (sudah terbuka; idempotent):
+
+### `POST /sesi/buka`
 ```json
-{ "id": 505, "status": "DIBUKA", "aktif": true, "dibukaPada": "2026-11-23T02:28:20.943Z", "ditutupPada": null, "berakhirPada": "2026-11-23T02:43:20.943Z" }
+{ "jadwalId": 1599 }
 ```
-Siswa yang pengajuan izin/sakitnya sudah disetujui langsung terisi `IZIN`/`SAKIT`.
+**201** (sesi baru) atau **200** (sesi aktif yang sudah ada) → objek `sesi` seperti di atas. Siswa dengan pengajuan izin/sakit yang disetujui langsung terisi.
 
-Error 409: `Jadwal ini bukan untuk hari ini` · `Hari ini adalah hari libur` · `Tahun ajaran kelas ini tidak aktif pada tanggal ini` · `Sesi hari ini sudah ditutup`. 403: bukan pengampu.
+| 409 | Penyebab |
+|---|---|
+| `Jadwal ini bukan untuk hari ini` | hari jadwal ≠ hari ini |
+| `Hari ini adalah hari libur` | |
+| `Tahun ajaran kelas ini tidak aktif ...` | |
+| `Sesi hari ini sudah ditutup` | sesi hari ini sudah ada tetapi tidak aktif |
+| `Sesi baru bisa dibuka mulai pukul 06:45 ...` | lebih dari 15 menit sebelum jam mulai |
+| `Jam pelajaran sudah berakhir ...` | guru membuka setelah jam selesai (admin boleh) |
 
-### `GET /sesi/{id}`  — pengampu, wali kelas, admin, kepsek
-Detail sesi + daftar siswa kelas (sudah/belum absen).
+403 bila bukan guru pengampu/admin.
 
-**200**
+### `GET /sesi/:id`
+Detail sesi dan daftar siswa kelas.
 ```json
 {
-  "id": 505, "status": "DIBUKA", "aktif": true,
-  "dibukaPada": "2026-11-23T02:28:20.943Z", "ditutupPada": null, "berakhirPada": "2026-11-23T02:43:20.943Z",
-  "tanggal": "2026-11-23T00:00:00.000Z",
-  "kelas": { "id": 13, "nama": "DEMO X-A" }, "mapel": "Matematika", "guru": "Hj. Sitti Nurhaliza, S.Pd.",
+  "id": 41, "status": "DIBUKA", "aktif": true, "dibukaPada": "...", "ditutupPada": null, "berakhirPada": "...",
+  "tanggal": "2026-12-03", "kelas": { "id": 5, "nama": "DEMO X-A" }, "mapel": "Matematika", "guru": "Hj. Sitti Nurhaliza",
   "jamMulai": "07:00", "jamSelesai": "08:30", "ruang": "R.101",
-  "ringkasan": { "HADIR": 0, "TERLAMBAT": 1, "IZIN": 0, "SAKIT": 0, "ALPA": 0, "BELUM": 10 },
-  "siswa": [{ "id": 125, "nis": "demo-s101", "nama": "Ahmad Fauzi", "jk": "L",
-              "status": "TERLAMBAT", "waktuAbsen": "2026-11-23T02:28:21.011Z", "sumber": "QR", "catatan": null }]
+  "ringkasan": { "HADIR": 20, "TERLAMBAT": 1, "IZIN": 0, "SAKIT": 1, "ALPA": 0, "BELUM": 9 },
+  "siswa": [ { "id": 1089, "nis": "demo-s101", "nama": "Ahmad Fauzi", "jk": "L", "status": "HADIR", "waktuAbsen": "...", "sumber": "QR", "catatan": null } ]
 }
 ```
-`status` per siswa: `HADIR | TERLAMBAT | IZIN | SAKIT | ALPA | BELUM`. `sumber`: `QR | PENGAJUAN | MANUAL | SISTEM | null`. Untuk layar guru, panggil ulang tiap beberapa detik (polling) selama `aktif`.
+`status` per siswa: `HADIR | TERLAMBAT | IZIN | SAKIT | ALPA | BELUM` (BELUM = belum ada catatan).
 
-### `GET /sesi/{id}/qr`  — ADMIN, GURU pengampu
-QR dinamis. Kode berganti setiap `periodeDetik` (30 dtk); kode periode sebelumnya masih diterima agar tidak gagal tepat di pergantian.
-
-**200**
+### `GET /sesi/:id/qr`
+Hanya pengampu/admin dan hanya saat sesi aktif (409 `Sesi tidak sedang dibuka`).
 ```json
-{
-  "sesiId": 505, "kode": "69241845",
-  "url": "http://localhost:5500/absen?sesi=505&kode=69241845",
-  "berlakuHingga": "2026-11-23T02:28:30.000Z", "periodeDetik": 30,
-  "png": "data:image/png;base64,iVBORw0KGgo…"
-}
+{ "sesiId": 41, "kode": "A1B2C3D4", "url": "https://.../absen?sesi=41&kode=A1B2C3D4", "berlakuHingga": "2026-12-03T00:00:30.000Z", "periodeDetik": 30, "png": "data:image/png;base64,..." }
 ```
-Frontend: tampilkan `png` (`<img src>`), dan panggil ulang endpoint ini saat `berlakuHingga` terlewat. `url` adalah halaman tujuan di frontend (dari env `ABSEN_URL`, atau `APP_URL` + `/absen`) yang membaca `sesi` dan `kode` dari query lalu memanggil `POST /absen`. **409** `Sesi tidak sedang dibuka` bila sudah ditutup/habis.
+Panggil ulang sebelum `berlakuHingga`. URL memakai `ABSEN_URL` (atau `APP_URL` + `/absen`).
 
-### `POST /sesi/{id}/tutup`  — ADMIN, GURU pengampu
-Tanpa body. **200**
-```json
-{ "message": "Sesi ditutup", "izin": 0, "alpa": 9 }
-```
-`alpa` = jumlah siswa yang otomatis ditandai Alpa. **409** `Sesi sudah ditutup`. Sesi yang melewati durasi ditutup otomatis oleh server (dicek tiap menit).
+### `POST /sesi/:id/tutup`
+**200** `{ "message": "Sesi ditutup", "izin": 1, "alpa": 8 }` (jumlah baris izin/sakit otomatis dan alpa yang dibuat). 409 bila sudah ditutup.
 
-### `PUT /sesi/{id}/siswa/{siswaId}`  — ADMIN, pengampu, wali kelas
-Koreksi/tandai manual (siswa tanpa HP, dispensasi, Alpa → Hadir). **Catatan wajib**; tercatat di log audit.
-```json
-{ "status": "SAKIT", "catatan": "Surat dokter diterima guru" }
-```
-`status`: `HADIR | TERLAMBAT | IZIN | SAKIT | ALPA`.
+### `POST /sesi/:id/batal`
+Membatalkan sesi yang terbuka tidak sengaja: sesi **dihapus** dan jadwal kembali "Belum dibuka". Hanya pengampu/admin, hanya bila status `DIBUKA` dan **belum ada siswa Hadir/Terlambat** (409 selain itu). Tercatat sebagai `SESI_BATAL`.
 
-**200**
+### `PUT /sesi/:id/siswa/:siswaId`
+Tandai atau koreksi kehadiran satu siswa (siswa tanpa HP, dispensasi, Alpa → Hadir). **Catatan wajib.**
 ```json
-{ "id": 5042, "sesiId": 505, "siswaId": 134, "status": "SAKIT", "waktuAbsen": null, "sumber": "MANUAL", "catatan": "Surat dokter diterima guru" }
+{ "status": "IZIN", "catatan": "Izin, diberitahukan kepada guru" }
 ```
-**404** `Siswa tidak terdaftar di kelas sesi ini`.
+`status`: `HADIR|TERLAMBAT|IZIN|SAKIT|ALPA`. **200** mengembalikan catatan kehadiran (`sumber: "MANUAL"`). Tercatat di log audit (`TANDAI_MANUAL` bila baru, `KOREKSI` bila mengubah).
 
 ---
 
-## 6. Siswa
+## 5. Endpoint siswa
 
-Role: **SISWA** saja; hanya data milik sendiri.
+Semua khusus `SISWA` (data milik sendiri).
+
+### `GET /saya/profil`
+```json
+{ "nama": "Putri Saputra", "nis": "demo-s106", "jk": "P", "zonaWaktu": "Asia/Makassar",
+  "kelas": { "id": 5, "nama": "DEMO X-A", "tingkat": "X", "jurusan": "...", "waliKelas": "Hj. Sitti Nurhaliza" },
+  "tahunAjaran": { "id": 1, "nama": "2026/2027", "semester": "GANJIL", "mulai": "2026-07-13", "selesai": "2026-12-19" } }
+```
 
 ### `GET /saya/jadwal-hari-ini`
-Jadwal kelas hari ini + status absen tiap mapel.
+```json
+{ "tanggal": "2026-12-03", "hariLibur": null, "data": [{
+  "jadwalId": 1599, "mapel": "Matematika", "guru": "Hj. Sitti Nurhaliza", "jamMulai": "07:00", "jamSelesai": "08:30", "ruang": "R.101",
+  "sesiId": 41, "status": "AKTIF", "waktuAbsen": null, "bisaAbsen": true, "fase": "BERJALAN" }] }
+```
+- `status`: `BELUM_DIBUKA | AKTIF | HADIR | TERLAMBAT | IZIN | SAKIT | ALPA | DITUTUP`. `bisaAbsen` = sesi aktif dan siswa belum tercatat.
+- `fase` (menurut jam sekolah di server): `BELUM_MULAI | BERJALAN | LEWAT`. Klien memakainya, bukan jam HP.
 
-**200**
-```json
-{
-  "tanggal": "2026-11-23", "hariLibur": null,
-  "data": [{
-    "jadwalId": 181, "mapel": "Matematika", "guru": "Hj. Sitti Nurhaliza, S.Pd.",
-    "jamMulai": "07:00", "jamSelesai": "08:30", "ruang": "R.101",
-    "sesiId": null, "status": "BELUM_DIBUKA", "waktuAbsen": null, "bisaAbsen": false
-  }]
-}
-```
-`status`: `BELUM_DIBUKA` (guru belum membuka) · `AKTIF` (bisa absen) · `DITUTUP` (terlewat) · atau status kehadiran `HADIR/TERLAMBAT/IZIN/SAKIT/ALPA`. `bisaAbsen` true jika sesi sedang terbuka dan siswa belum tercatat. Gunakan `sesiId` untuk `POST /absen`.
-
-### `POST /absen`
-Siswa memindai QR, lalu frontend mengirim isi `sesi` dan `kode` dari URL QR.
-```json
-{ "sesiId": 505, "kode": "69241845" }
-```
-**201** (dinilai `HADIR`, atau `TERLAMBAT` bila lewat jam mulai + toleransi, menurut jam server):
-```json
-{ "status": "TERLAMBAT", "waktuAbsen": "2026-11-23T02:28:21.011Z", "sumber": "QR", "mapel": "Matematika", "jamMulai": "07:00" }
-```
-Error:
-- **400** `QR tidak valid atau sudah kedaluwarsa. Pindai ulang QR yang sedang tampil`
-- **403** `Sesi ini bukan untuk kelas Anda`
-- **404** `Sesi absensi tidak ditemukan`
-- **409** `Sesi absensi belum dibuka atau sudah ditutup`
-- **409** `Anda sudah tercatat pada sesi ini` (disertai objek `kehadiran` dengan data yang sudah tercatat, bisa ditampilkan sebagai konfirmasi)
-- **429** terlalu banyak percobaan.
+### `GET /saya/jadwal`
+Jadwal pekanan kelas siswa: `{ "kelas": "DEMO X-A", "data": [ { "hari", "jamMulai", "jamSelesai", "mapel", "guru", "ruang" } ] }`.
 
 ### `GET /saya/riwayat`
-`?dari=YYYY-MM-DD&sampai=YYYY-MM-DD&page=&limit=` — per sesi mapel, terbaru dulu.
-
-**200**
+Query: `dari`, `sampai` (`YYYY-MM-DD`), `status`, `mapelId`, `page`, `limit`.
 ```json
-{
-  "data": [{ "id": 5041, "tanggal": "2026-11-23T00:00:00.000Z", "mapel": "Matematika", "jamMulai": "07:00",
-             "status": "TERLAMBAT", "waktuAbsen": "2026-11-23T02:28:21.011Z", "sumber": "QR", "catatan": null }],
-  "meta": { "page": 1, "limit": 2, "total": 43, "totalPages": 22 }
-}
+{ "data": [ { "id": 9001, "tanggal": "2026-12-03", "mapel": "Matematika", "jamMulai": "07:00", "status": "HADIR", "waktuAbsen": "...", "sumber": "QR", "catatan": null } ], "meta": { ... } }
 ```
 
 ### `GET /saya/rekap`
-`?bulan=YYYY-MM` atau `?dari=&sampai=` (bawaan: bulan ini). Hanya sesi yang sudah **ditutup** dihitung.
-
-**200**
+Query periode: `bulan=YYYY-MM` | `dari` + `sampai` | `tahunAjaranId` (bawaan: bulan ini). Lihat [12.1](#121-perhitungan-persentase-kehadiran).
 ```json
-{
-  "periode": { "dari": "2026-11-01", "sampai": "2026-11-30" },
-  "ringkasan": { "hadir": 42, "terlambat": 1, "izin": 0, "sakit": 0, "alpa": 0, "total": 43, "dinilai": 43, "persen": 100 },
-  "perhatian": [], "ambangKehadiran": 75, "minSesiPersen": 5,
-  "perMapel": [{ "mapelId": 26, "mapel": "Bahasa Indonesia", "hadir": 8, "terlambat": 0, "izin": 0, "sakit": 0, "alpa": 0, "total": 8, "dinilai": 8, "persen": 100 }]
-}
+{ "periode": { "dari": "2026-12-01", "sampai": "2026-12-03" },
+  "ringkasan": { "hadir": 40, "terlambat": 1, "izin": 0, "sakit": 0, "alpa": 7, "total": 48, "dinilai": 48, "persen": 85.4 },
+  "perhatian": [ "SERING_TERLAMBAT" ], "ambangKehadiran": 75, "minSesiPersen": 5,
+  "perMapel": [ { "mapelId": 3, "mapel": "Matematika", "hadir": 10, "...": 0 } ] }
 ```
-Arti kolom ringkasan: lihat [bagian 14](#14-aturan-bisnis-yang-perlu-diketahui-frontend).
 
 ---
 
-## 7. Pengajuan izin / sakit
+## 6. Pengajuan izin dan sakit
 
-Siswa mengajukan **hanya untuk hari ini**; wali kelas (atau admin) menyetujui/menolak. Status: `MENUNGGU → DISETUJUI | DITOLAK | DIBATALKAN`.
+Akses: `SISWA` (milik sendiri), `GURU` (kelas yang ia walikan), `ADMIN` (semua). KEPSEK tidak punya akses. Pengaju dan pemroses saja yang bisa melihat lampiran; pengajuan orang lain menjawab 404.
 
-### `POST /pengajuan`  — SISWA, **`multipart/form-data`**
+### `POST /pengajuan` (SISWA) — `multipart/form-data`
 
-| Field | Isi |
+| Field | Keterangan |
 |---|---|
 | `jenis` | `IZIN` atau `SAKIT` |
-| `alasan` | teks, maks 1000 karakter |
-| `lampiran` | 0–3 berkas (field yang sama diulang), JPG/PNG/PDF, maks 2 MB per berkas |
+| `alasan` | teks, maksimal 1000 karakter |
+| `lampiran` | 0–3 berkas (JPG/PNG/PDF, maks 2 MB masing-masing; tipe diperiksa dari **isi** berkas). Wajib bila `lampiranSakitWajib` / `lampiranIzinWajib` aktif |
 
-Tanggal **tidak perlu dikirim** (otomatis hari ini). Jika `tanggalMulai`/`tanggalSelesai` dikirim dan bukan hari ini → 400. Lampiran wajib untuk SAKIT (bawaan) dan opsional untuk IZIN; keduanya diatur admin di Pengaturan. Tipe berkas diperiksa dari **isi** berkas, bukan ekstensinya.
-
-> Jangan set header `Content-Type` secara manual saat memakai `FormData`; biarkan browser mengisi boundary-nya.
+Pengajuan **hanya untuk hari ini** (zona waktu sekolah); tanggal tidak perlu dikirim (bila dikirim harus hari ini). 409 bila sudah ada pengajuan menunggu/disetujui hari ini.
 
 **201**
 ```json
-{
-  "id": 47, "jenis": "SAKIT",
-  "tanggalMulai": "2026-11-23T00:00:00.000Z", "tanggalSelesai": "2026-11-23T00:00:00.000Z",
-  "alasan": "Demam tinggi", "status": "MENUNGGU", "catatanProses": null, "diprosesPada": null, "diprosesOleh": null,
-  "createdAt": "2026-11-23T02:28:21.417Z",
-  "siswa": { "id": 129, "nis": "demo-s105", "nama": "Andi Syahputra", "kelas": { "id": 13, "nama": "DEMO X-A" } },
-  "lampiran": [{ "id": 18, "namaFile": "surat.png", "tipe": "image/png", "ukuran": 70 }]
-}
+{ "id": 7, "jenis": "SAKIT", "tanggalMulai": "2026-12-03", "tanggalSelesai": "2026-12-03", "alasan": "Demam", "status": "MENUNGGU",
+  "catatanProses": null, "diprosesPada": null, "diprosesOleh": null, "createdAt": "...",
+  "siswa": { "id": 1095, "nis": "demo-s106", "nama": "Putri Saputra", "kelas": { "id": 5, "nama": "DEMO X-A" } },
+  "lampiran": [ { "id": 3, "namaFile": "surat.jpg", "tipe": "image/jpeg", "ukuran": 120344 } ] }
 ```
-Error: 400 `Lampiran wajib untuk pengajuan sakit` · 400 `Lampiran harus berupa JPG, PNG, atau PDF yang valid` · 400 `Ukuran lampiran maksimal 2 MB` · 400 `Pengajuan izin/sakit hanya dapat dibuat untuk hari ini` · **409** `Anda sudah punya pengajuan (menunggu/disetujui) untuk hari ini`.
 
 ### `GET /pengajuan`
-SISWA: milik sendiri · GURU: kelas perwaliannya · ADMIN: semua. Filter: `?status=&jenis=&kelasId=&q=` (cari nama/NIS) `&page=&limit=`. Respons: `{ data: [ <objek pengajuan seperti di atas> ], meta }`. Dengan `status=MENUNGGU` yang terlama di atas; selain itu terbaru dulu.
+Query: `status` (`MENUNGGU|DISETUJUI|DITOLAK|DIBATALKAN`), `jenis`, `kelasId`, `q` (nama/NIS; guru/admin), `page`, `limit`. Status `MENUNGGU` diurutkan dari yang terlama.
 
-### `GET /pengajuan/{id}`
-Satu pengajuan (objek di atas). **404** bila bukan milik/wewenang Anda.
+### `GET /pengajuan/:id`
+Detail (bentuk objek di atas).
 
-### `POST /pengajuan/{id}/batal`  — SISWA pemilik
-Tanpa body. Hanya selama `MENUNGGU`; **409** `Pengajuan sudah diproses dan tidak dapat dibatalkan`.
+### `POST /pengajuan/:id/batal` (SISWA)
+Membatalkan selama masih `MENUNGGU` (409 bila sudah diproses).
 
-### `POST /pengajuan/{id}/setujui` dan `/tolak`  — wali kelas siswa itu, atau ADMIN
+### `POST /pengajuan/:id/setujui` · `POST /pengajuan/:id/tolak` (GURU wali kelas / ADMIN)
 ```json
 { "catatan": "Semoga lekas sembuh" }
 ```
-`catatan` opsional (maks 500). **200** → objek pengajuan + hasil penerapan ke absensi:
+`catatan` opsional, maksimal 500 karakter. Respons = pengajuan + `kehadiran`:
 ```json
-{ "id": 47, "status": "DISETUJUI", "catatanProses": "Semoga lekas sembuh", "diprosesOleh": "Hj. Sitti Nurhaliza, S.Pd.", "diprosesPada": "…",
-  "…": "…", "kehadiran": { "dibuat": 0, "dikoreksi": 1 } }
+{ "...": "...", "kehadiran": { "dibuat": 3, "dikoreksi": 1 } }
 ```
-`kehadiran` (hanya pada setujui): jumlah catatan IZIN/SAKIT yang dibuat, dan jumlah `ALPA` otomatis hari itu yang dikoreksi. Sesi yang belum dibuka akan terisi otomatis saat dibuka. `HADIR`/`TERLAMBAT` dan koreksi manual guru **tidak** ditimpa. **409** `Pengajuan sudah diproses atau dibatalkan siswa`. **403** `Hanya wali kelas siswa atau admin yang dapat memproses pengajuan`.
+Saat **disetujui**: sesi hari itu yang sudah ada diberi catatan `IZIN/SAKIT` (sumber `PENGAJUAN`); `ALPA` otomatis sistem dikoreksi; `HADIR/TERLAMBAT` dan tanda manual **tidak diubah**. Sesi yang dibuka kemudian terisi otomatis. 409 bila sudah diproses atau dibatalkan.
 
-### `GET /pengajuan/{id}/lampiran/{lampiranId}`  — pemilik, wali kelas, admin
-Mengembalikan **berkas** (`Content-Type` sesuai berkas). Karena butuh header `Authorization`, **jangan** pakai `<img src>` / `<a href>` langsung. Ambil dengan `fetch`, ubah ke blob, tampilkan:
-
-```js
-const r = await fetch(`${API}/pengajuan/${id}/lampiran/${lid}`, { headers: { Authorization: `Bearer ${token}` } });
-const url = URL.createObjectURL(await r.blob());   // lalu <img src={url}> atau window.open(url)
-```
+### `GET /pengajuan/:id/lampiran/:lampiranId`
+Mengirim berkas (`Content-Type` asli, `Cache-Control: private, no-store`). Ambil dengan header `Authorization`, lalu tampilkan sebagai blob (tidak ada URL publik).
 
 ---
 
-## 8. Rekap & ekspor
+## 7. Rekap dan ekspor
 
-Role: ADMIN, KEPSEK, GURU (lingkup lihat [bagian 2](#2-siapa-boleh-apa)). Hanya sesi **tertutup** yang dihitung.
+Akses: `ADMIN`, `KEPSEK` (seluruh sekolah), `GURU` (kelas perwalian: semua mapel; kelas yang diajar: hanya mapel miliknya, ditandai `hanyaMapelSaya: true`). Hanya **sesi yang sudah DITUTUP** yang dihitung.
 
-**Parameter periode** (berlaku untuk semua endpoint rekap, pilih salah satu): `?bulan=YYYY-MM` · `?dari=YYYY-MM-DD&sampai=YYYY-MM-DD` · `?tahunAjaranId=`. Tanpa parameter: awal bulan ini sampai hari ini. Maksimal 366 hari.
+**Parameter periode (dipakai bersama)**: `tahunAjaranId` | `bulan=YYYY-MM` | `dari` + `sampai` (`YYYY-MM-DD`). Tanpa parameter: awal bulan ini sampai hari ini. Rentang maksimal 366 hari.
 
 ### `GET /rekap/kelas-saya`
-Daftar kelas yang boleh dipilih di halaman rekap dan dashboard menurut peran. ADMIN dan KEPSEK: semua kelas tahun ajaran aktif. GURU: kelas perwalian ditambah kelas yang ia ajar; `wali: true` menandai kelas perwalian.
-
-**200**
+Kelas yang boleh dipilih menurut peran.
 ```json
-{ "data": [ { "id": 13, "nama": "DEMO X-A", "wali": true }, { "id": 14, "nama": "DEMO X-B", "wali": false } ] }
+{ "data": [ { "id": 5, "nama": "DEMO X-A", "wali": true } ] }
+```
+`wali` = pemakai adalah wali kelas itu (ADMIN/KEPSEK selalu `true`).
+
+### `GET /rekap/kelas`
+Query: `kelasId` (**wajib**), `mapelId`, periode. Rekap per siswa.
+```json
+{ "periode": { "dari": "...", "sampai": "..." },
+  "kelas": { "id": 5, "nama": "DEMO X-A", "tingkat": "X", "jurusan": "...", "wali": { "id": 2, "nama": "..." } }, "mapel": null, "hanyaMapelSaya": false,
+  "ambang": { "kehadiran": 75, "terlambat": 3, "alpa": 3 }, "totalSesi": 12,
+  "ringkasan": { "hadir": 0, "terlambat": 0, "izin": 0, "sakit": 0, "alpa": 0, "total": 0, "dinilai": 0, "persen": null },
+  "siswa": [ { "id": 1089, "nis": "demo-s101", "nama": "Ahmad Fauzi", "jk": "L", "aktif": true, "hadir": 10, "terlambat": 0, "izin": 1, "sakit": 0, "alpa": 1, "total": 12, "dinilai": 11, "persen": 90.9, "perhatian": [] } ] }
+```
+`perhatian` berisi `PERSEN_RENDAH`, `SERING_TERLAMBAT`, `ALPA_BERULANG`.
+
+### `GET /rekap/kelas-harian`
+Tabel per hari satu kelas (baris siswa, kolom tanggal, isi kotak status per mapel). Query: `kelasId` (**wajib**), `mapelId`, periode (**maksimal 62 hari**).
+```json
+{ "periode": {}, "kelas": { "id": 5, "nama": "DEMO X-A" }, "hanyaMapelSaya": false, "tanggal": ["2026-12-01", "2026-12-02"],
+  "siswa": [ { "id": 1089, "nis": "...", "nama": "...", "aktif": true, "hari": { "2026-12-01": { } } } ] }
 ```
 
-### `GET /rekap/kelas?kelasId=`  (`kelasId` wajib; `mapelId` opsional)
-**200**
+### `GET /rekap/siswa/:id`
+Detail satu siswa. Query: periode, `page`, `limit` (bawaan 30).
 ```json
-{
-  "periode": { "dari": "2026-11-01", "sampai": "2026-11-30" },
-  "kelas": { "id": 13, "nama": "DEMO X-A" }, "mapel": null, "hanyaMapelSaya": false,
-  "ambang": { "kehadiran": 75, "terlambat": 3, "alpa": 3 },
-  "totalSesi": 43,
-  "ringkasan": { "hadir": 351, "terlambat": 40, "izin": 0, "sakit": 5, "alpa": 35, "total": 431, "dinilai": 426, "persen": 91.8 },
-  "siswa": [{
-    "id": 125, "nis": "demo-s101", "nama": "Ahmad Fauzi", "jk": "L", "aktif": true, "kelasId": 13,
-    "hadir": 42, "terlambat": 1, "izin": 0, "sakit": 0, "alpa": 0, "total": 43, "dinilai": 43, "persen": 100,
-    "perhatian": []
-  }]
-}
+{ "periode": {}, "siswa": { "id": 1089, "nis": "...", "nama": "...", "jk": "L", "kelas": { "id": 5, "nama": "DEMO X-A" }, "perangkatTerikat": false, "bolehResetPerangkat": true },
+  "ringkasan": {}, "riwayat": [ { "id": 9001, "sesiId": 41, "tanggal": "...", "mapel": "...", "guru": "...", "jamMulai": "07:00", "status": "HADIR", "waktuAbsen": "...", "waktuAbsenLokal": "03/12/2026 07:02:11", "sumber": "QR", "catatan": null } ],
+  "meta": {} }
 ```
-`perhatian` berisi alasan: `PERSEN_RENDAH`, `SERING_TERLAMBAT`, `ALPA_BERULANG`. `hanyaMapelSaya: true` berarti guru ini hanya pengampu (bukan wali) kelas tersebut, sehingga angkanya hanya mapel miliknya. `persen` = `null` bila belum ada sesi yang dinilai. **403** `Anda tidak punya akses ke kelas ini`.
 
-### `GET /rekap/siswa/{id}`
-Ringkasan + riwayat per sesi. Paginasi `?page=&limit=` (bawaan 30).
+### `GET /rekap/siswa/:id/harian`
+Tampilan per hari satu siswa (maks 62 hari): `{ periode, siswa, hari: [ { tanggal, ... } ] }`.
 
-**200**
+### `POST /rekap/siswa/:id/reset-perangkat`
+Melepas ikatan HP siswa (mode `perangkatTunggal`). **Hanya admin atau wali kelas siswa itu.** **200** `{ "perangkatTerikat": false }`.
+
+### `GET /rekap/perbandingan`
+Perbandingan semua kelas pada periode. Query: `mapelId`, periode.
 ```json
-{
-  "periode": { "dari": "2026-11-01", "sampai": "2026-11-30" },
-  "siswa": { "id": 128, "nis": "demo-s104", "nama": "Nurul Rizky", "jk": "P", "kelas": { "id": 13, "nama": "DEMO X-A" } },
-  "ringkasan": { "hadir": 41, "terlambat": 1, "izin": 0, "sakit": 0, "alpa": 1, "total": 43, "dinilai": 43, "persen": 97.7 },
-  "riwayat": [{ "id": 5045, "sesiId": 505, "tanggal": "2026-11-23T00:00:00.000Z", "mapel": "Matematika", "guru": "Hj. Sitti Nurhaliza, S.Pd.", "jamMulai": "07:00",
-                "status": "ALPA", "waktuAbsen": null, "waktuAbsenLokal": null, "sumber": "SISTEM", "catatan": "Tidak absen saat sesi ditutup" }],
-  "meta": { "page": 1, "limit": 2, "total": 43, "totalPages": 22 }
-}
+{ "periode": {}, "ambang": {}, "ringkasan": {}, "kelas": [ { "id": 5, "nama": "DEMO X-A", "tingkat": "X", "jurusan": "...", "wali": "...", "hanyaMapelSaya": false, "jumlahSiswa": 31, "totalSesi": 40, "hadir": 0, "terlambat": 0, "izin": 0, "sakit": 0, "alpa": 0, "total": 0, "dinilai": 0, "persen": 91.2, "perhatian": 3 } ] }
 ```
-`sesiId` dipakai untuk koreksi lewat `PUT /sesi/{sesiId}/siswa/{siswaId}`. `waktuAbsenLokal` sudah berformat `DD/MM/YYYY HH:mm:ss` di zona sekolah.
+Kelas yang tahun ajarannya beririsan dengan periode ikut (maks 60 kelas).
+
+### `GET /rekap/tren`
+Tren per tanggal. Query: `kelasId` (opsional), `mapelId`, periode.
+```json
+{ "periode": {}, "kelas": null, "ambang": {}, "ringkasan": {}, "hari": [ { "tanggal": "2026-12-01", "sesi": 9, "hadir": 0, "terlambat": 0, "izin": 0, "sakit": 0, "alpa": 0, "total": 0, "dinilai": 0, "persen": 90 } ] }
+```
 
 ### `GET /rekap/ekspor`
-**Berkas Excel (.xlsx)** — unduh dengan `fetch` + blob (butuh header `Authorization`). Parameter: `mode=ringkasan` (bawaan, satu baris per siswa) | `harian` (kolom per tanggal) | `detail` (satu baris per sesi) · `kelasId` (opsional; tanpa ini: semua kelas yang boleh dilihat, maks 60) · `mapelId` · periode. **404** `Tidak ada data kelas untuk diekspor pada periode ini`. Ekspor tercatat di log audit.
+Berkas Excel (`.xlsx`). Query: `mode` = `ringkasan` (bawaan) | `harian` (kolom per tanggal) | `detail` (satu baris per sesi), `kelasId` (opsional; tanpa ini semua kelas yang punya data, maks 60), `mapelId`, periode. 404 bila tidak ada data. Tercatat `EKSPOR` di log audit.
 
 ---
 
-## 9. Dashboard
+## 8. Dashboard
 
-Role: ADMIN, KEPSEK (semua kelas), GURU (hanya kelas yang ia walikan). `?kelasId=` mempersempit (403 bila di luar lingkup). Angka historis hanya dari sesi yang sudah ditutup.
+Akses: `ADMIN`, `KEPSEK`, `GURU`. Angka historis hanya dari sesi yang sudah ditutup.
+
+**Cakupan data**
+- ADMIN/KEPSEK: seluruh sekolah.
+- GURU, bawaan: **kelas perwalian** saja (dipakai Beranda guru).
+- GURU, `?cakup=ajar`: ditambah kelas yang ia ajar. Pada kelas non-wali hanya jadwal guru itu sendiri yang dihitung; kelas tersebut ditandai `terbatas: true`.
+- `?kelasId=` mempersempit ke satu kelas (403 bila di luar cakupan).
 
 ### `GET /dashboard/hari-ini`
-Kondisi hari ini per kelas dan per sesi mapel.
-
-**200** (dipangkas)
+Kondisi hari ini per kelas dan per sesi mapel. Query: `kelasId`, `cakup`.
 ```json
 {
-  "tanggal": "2026-11-23", "hariLibur": null,
-  "ringkasan": { "hadir": 0, "terlambat": 1, "izin": 0, "sakit": 2, "alpa": 8, "total": 11, "dinilai": 9, "persen": 11.1, "belum": 0 },
-  "sesiAktif": 0, "sesiTidakDibuka": 2, "pengajuanTertunda": null,
-  "kelas": [{
-    "id": 13, "nama": "DEMO X-A", "jumlahSiswa": 11,
-    "ringkasan": { "hadir": 0, "terlambat": 1, "izin": 0, "sakit": 2, "alpa": 8, "total": 11, "dinilai": 9, "persen": 11.1, "belum": 0 },
-    "sesi": [{ "jadwalId": 181, "mapel": "Matematika", "guru": "Hj. Sitti Nurhaliza, S.Pd.", "jamMulai": "07:00", "jamSelesai": "08:30", "ruang": "R.101",
-               "keadaan": "DITUTUP", "sesiId": 505, "hadir": 0, "terlambat": 1, "izin": 0, "sakit": 2, "alpa": 8, "belum": 0 }]
-  }]
+  "tanggal": "2026-12-03", "hariLibur": null,
+  "liburBerikutnya": { "tanggal": "2026-12-25", "keterangan": "Hari Natal", "hariLagi": 22 },
+  "ringkasan": { "hadir": 0, "terlambat": 0, "izin": 0, "sakit": 0, "alpa": 0, "total": 0, "dinilai": 0, "persen": null, "belum": 0 },
+  "sesiAktif": 1, "sesiTidakDibuka": 2, "pengajuanTertunda": 3,
+  "kelas": [ {
+    "id": 5, "nama": "DEMO X-A", "terbatas": false, "jumlahSiswa": 31,
+    "ringkasan": { "hadir": 0, "...": 0, "belum": 0, "persen": 95.2 },
+    "sesi": [ { "jadwalId": 1599, "mapel": "Matematika", "guru": "...", "jamMulai": "07:00", "jamSelesai": "08:30", "ruang": "R.101",
+      "keadaan": "DIBUKA", "sesiId": 41, "hadir": 20, "terlambat": 1, "izin": 0, "sakit": 1, "alpa": 0, "belum": 9 } ] } ]
 }
 ```
-- `keadaan` per sesi: `BELUM_DIBUKA` · `DIBUKA` · `DITUTUP` · `TIDAK_DIBUKA` (jam sudah lewat tetapi guru tidak pernah membuka sesi).
-- Sesi yang belum dibuka punya `hadir…belum` bernilai `null` (bukan 0).
-- `belum` = siswa yang belum absen pada sesi yang **sedang dibuka**; ikut sebagai pembagi persen sementara.
-- `pengajuanTertunda` adalah `null` untuk KEPSEK (tidak punya akses pengajuan).
-- Hari libur / Minggu: `ringkasan` nol, `kelas: []`.
-- Siapa yang belum absen → `GET /sesi/{sesiId}`.
+- `keadaan`: `BELUM_DIBUKA` (jam belum lewat), `TIDAK_DIBUKA` (jam sudah lewat tanpa sesi), `DIBUKA`, `DITUTUP`.
+- `persen` di dashboard memasukkan siswa yang **belum absen** pada sesi yang sedang dibuka sebagai pembagi.
+- `pengajuanTertunda`: hanya pengajuan di kelas yang diwalikan (guru) atau semua (admin); `0` untuk KEPSEK.
 
 ### `GET /dashboard/tren`
-`?per=hari|minggu|bulan` (bawaan `hari`) `&kelasId= &mapelId=` + periode. Bawaan periode: 14 hari (hari), 8 minggu (minggu), 12 bulan (bulan).
+Query: `per` = `hari` (bawaan, 14 hari terakhir) | `minggu` (8 minggu) | `bulan` (12 bulan), `kelasId`, `mapelId`, `cakup`, periode.
 ```json
-{ "periode": { "dari": "2026-11-10", "sampai": "2026-11-23" }, "per": "hari", "kelasId": null,
-  "seri": [{ "label": "2026-11-10", "hadir": 68, "terlambat": 7, "izin": 0, "sakit": 9, "alpa": 6, "total": 90, "dinilai": 81, "persen": 92.6 }] }
+{ "periode": {}, "per": "hari", "ambang": 75, "kelasId": null, "seri": [ { "label": "2026-12-01", "hadir": 0, "terlambat": 0, "izin": 0, "sakit": 0, "alpa": 0, "total": 0, "dinilai": 0, "persen": 90 } ] }
 ```
-`label`: tanggal (hari), tanggal Senin (minggu), atau `YYYY-MM` (bulan). Hanya periode yang punya data muncul di `seri`.
+`label`: tanggal, tanggal Senin untuk `minggu`, atau `YYYY-MM` untuk `bulan`.
 
 ### `GET /dashboard/perbandingan`
-Perbandingan antar kelas; periode bawaan bulan ini.
+Perbandingan antar kelas (bawaan bulan ini). Query: `cakup`, periode.
 ```json
-{ "periode": { "dari": "2026-11-01", "sampai": "2026-11-30" }, "ambang": 75,
-  "kelas": [{ "id": 13, "nama": "DEMO X-A", "hadir": 351, "terlambat": 40, "izin": 0, "sakit": 5, "alpa": 35, "total": 431, "dinilai": 426, "persen": 91.8, "dibawahAmbang": false }] }
+{ "periode": {}, "ambang": 75, "kelas": [ { "id": 5, "nama": "DEMO X-A", "hadir": 0, "persen": 70, "dibawahAmbang": true } ] }
 ```
+
+### `GET /dashboard/pekan`
+Kehadiran 7 hari terakhir dibanding 7 hari sebelumnya. Query: `kelasId`, `cakup`.
+```json
+{ "ini": { "dari": "...", "sampai": "...", "persen": 91 }, "lalu": { "dari": "...", "sampai": "...", "persen": 88 }, "selisih": 3, "ambang": 75 }
+```
+(`ini` dan `lalu` juga memuat `hadir`, `terlambat`, `izin`, `sakit`, `alpa`, `total`, `dinilai`.)
 
 ### `GET /dashboard/perlu-perhatian`
-`?hari=30` (1–366) `&limit=50` (maks 200) `&kelasId=`. Siswa aktif yang memenuhi minimal satu alasan, paling bermasalah di atas.
+Siswa yang perlu perhatian dalam N hari terakhir. Query: `hari` (bawaan 30, maks 366), `limit` (bawaan 50, maks 200), `kelasId`, `cakup`.
 ```json
-{ "periode": { "dari": "2026-10-25", "sampai": "2026-11-23" }, "hari": 30,
-  "ambang": { "kehadiran": 75, "terlambat": 3, "alpa": 3 },
-  "siswa": [{ "id": 152, "nis": "demo-s308", "nama": "Nadia Saputra", "kelas": { "id": 15, "nama": "DEMO XI-A" },
-              "hadir": 20, "terlambat": 3, "izin": 0, "sakit": 0, "alpa": 19, "total": 42, "dinilai": 42, "persen": 54.8,
-              "alasan": ["PERSEN_RENDAH", "SERING_TERLAMBAT", "ALPA_BERULANG"] }] }
+{ "periode": {}, "hari": 30, "ambang": { "kehadiran": 75, "terlambat": 3, "alpa": 3 }, "jumlah": { "kritis": 2, "waspada": 5 },
+  "siswa": [ { "id": 1089, "nis": "...", "nama": "...", "kelas": { "id": 5, "nama": "DEMO X-A" }, "hadir": 0, "terlambat": 0, "izin": 0, "sakit": 0, "alpa": 4, "total": 10, "dinilai": 10, "persen": 60, "alasan": ["PERSEN_RENDAH", "ALPA_BERULANG"], "tingkat": "KRITIS" } ] }
+```
+`tingkat` = `KRITIS` bila persen di bawah ambang atau alpa ≥ 2× ambang alpa, selain itu `WASPADA`.
+
+### `GET /dashboard/kesehatan` (khusus ADMIN)
+Data master yang perlu dibereskan (tahun ajaran aktif).
+```json
+{ "tahunAjaran": { "id": 1, "nama": "2026/2027", "semester": "GANJIL", "selesai": "2026-12-19", "sisaHari": 16 },
+  "kelasTanpaWali": 0, "kelasKosong": 1, "kelasTanpaJadwal": 0, "siswaBelumDitempatkan": 0, "guruTanpaJadwal": 2 }
 ```
 
 ---
 
-## 10. Data master (CRUD)
+## 9. Data master
 
-Sumber daya: `siswa`, `guru`, `kelas`, `mapel`, `jadwal`, `tahun-ajaran`, `hari-libur`. Semuanya memakai pola yang sama:
+Semua di bawah `/api`. **Baca** (`GET`): `ADMIN`, `KEPSEK`, `GURU`. **Tulis** (`POST/PUT/DELETE`): hanya `ADMIN`. Semua perubahan masuk log audit. Untuk GURU, `nip`, `email`, `userId` disembunyikan dari respons, dan daftar/detail siswa dibatasi pada kelas perwalian/ajarnya.
 
-| Method & path | Fungsi | Role |
+### Pola CRUD
+
+| Method | Path | Keterangan |
 |---|---|---|
-| `GET /{sumber}?q=&page=&limit=` | daftar (cari `q` pada kolom teks) | ADMIN, KEPSEK, GURU |
-| `GET /{sumber}/{id}` | satu data | ADMIN, KEPSEK, GURU |
-| `POST /{sumber}` | tambah → **201** | ADMIN |
-| `PUT /{sumber}/{id}` | ubah (boleh sebagian field) | ADMIN |
-| `DELETE /{sumber}/{id}` | hapus → **204** | ADMIN |
+| GET | `/<sumber>` | Daftar berpaginasi; `?q=` mencari pada kolom pencarian |
+| GET | `/<sumber>/:id` | Detail (404 bila tidak ada) |
+| POST | `/<sumber>` | Buat → **201** |
+| PUT | `/<sumber>/:id` | Ubah sebagian (hanya bidang yang dikirim); hasil akhir divalidasi |
+| DELETE | `/<sumber>/:id` | Hapus → **204** |
 
-Semua perubahan masuk log audit. Hanya field di tabel yang diterima; field lain diabaikan. `?` = opsional.
+### Sumber data
 
-| Sumber | Field | Catatan |
+| Sumber (`/<sumber>`) | Bidang tulis | Pencarian `q` |
 |---|---|---|
-| `siswa` | `nis`, `nama`, `jk` (`L`/`P`), `kelasId?`, `aktif?` | cari: nis, nama. Akun login dibuat otomatis (lihat bawah) |
-| `guru` | `nip`, `nama`, `email?`, `aktif?` | cari: nip, nama, email. Akun login dibuat otomatis |
-| `kelas` | `nama`, `tingkat` (`X`/`XI`/`XII`), `waliGuruId?`, `tahunAjaranId` | nama unik per tahun ajaran. Respons memuat `waliGuru`, `tahunAjaran` |
-| `mapel` | `kode`, `nama`, `jamPerMinggu` | kode unik |
-| `jadwal` | `kelasId`, `mapelId`, `guruId`, `hari` (`SENIN`…`SABTU`), `jamMulai`, `jamSelesai` (`HH:mm`), `ruang?` | `jamSelesai` harus setelah `jamMulai`. Tidak ada pengecekan bentrok guru/ruang |
-| `tahun-ajaran` | `nama`, `semester` (`GANJIL`/`GENAP`), `mulai`, `selesai` (`YYYY-MM-DD`), `aktif?` | |
-| `hari-libur` | `tanggal` (`YYYY-MM-DD`), `keterangan` | `tanggal` unik; urut tanggal naik |
+| `siswa` | `nis` s (3–30 karakter huruf/angka/`.`/`_`/`-`, unik), `nama` s, `jk` `L\|P`, `kelasId` i?, `aktif` b? | nis, nama |
+| `guru` | `nip` s (aturan sama dengan NIS, unik), `nama` s, `email` s?, `aktif` b? | nip, nama, email |
+| `kelas` | `nama` s, `tingkat` `X\|XI\|XII`, `jurusan` s?, `waliGuruId` i?, `tahunAjaranId` i | nama |
+| `mapel` | `kode` s, `nama` s, `jamPerMinggu` i, `kelompok` `UMUM\|KEJURUAN`? | kode, nama |
+| `jadwal` | `kelasId` i, `mapelId` i, `guruId` i, `hari` `SENIN..SABTU`, `jamMulai` t, `jamSelesai` t, `ruang` s? | – |
+| `tahun-ajaran` | `nama` s (`2026/2027`), `semester` `GANJIL\|GENAP`, `mulai` d, `selesai` d, `aktif` b? | nama |
+| `hari-libur` | `tanggal` d, `keterangan` s, `jenis` `NASIONAL\|CUTI_BERSAMA\|SEKOLAH`? (bawaan `NASIONAL`) | keterangan |
 
-**Akun otomatis siswa/guru.** Saat `POST /siswa` atau `POST /guru`, server membuat akun login (`username` = NIS/NIP) dengan **password awal acak** seperti `ppfjp-dbzf5`. Password awal **hanya ada di respons POST itu** (`passwordAwal`), tidak bisa dilihat lagi, dan tidak masuk log. Tampilkan ke admin untuk dicetak/diberikan ke pengguna; pengguna wajib menggantinya saat login pertama.
+### Aturan khusus
 
-```json
-// POST /siswa  {"nis":"demo-s999","nama":"Contoh Baru","jk":"L","kelasId":13}  → 201
-{ "id": 156, "nis": "demo-s999", "nama": "Contoh Baru", "jk": "L", "aktif": true, "kelasId": 13, "userId": 192,
-  "kelas": { "id": 13, "nama": "DEMO X-A", "tingkat": "X", "waliGuruId": 25, "tahunAjaranId": 1 },
-  "passwordAwal": "ppfjp-dbzf5" }
-```
-
-Sinkronisasi otomatis: mengubah NIS/NIP/nama/status aktif ikut mengubah akun; menonaktifkan siswa atau memindahkan kelas mencabut token loginnya; mengganti wali kelas mencabut token guru terkait. Menghapus siswa/guru menghapus akunnya (bila akun punya riwayat di log audit, akun hanya dinonaktifkan dan username-nya dilepas agar NIS/NIP bisa didaftarkan lagi).
-
-Contoh error: `POST /siswa` dengan NIS yang sudah ada → **409** `Data sudah ada (duplikat)`; dengan body kosong → **400**
-```json
-{ "message": "Data tidak valid", "errors": { "nis": "wajib diisi", "nama": "wajib diisi", "jk": "tidak valid" } }
-```
-
-### Pengaturan kehadiran
-
-`GET /pengaturan` — ADMIN, KEPSEK, GURU. `PUT /pengaturan` — ADMIN (boleh sebagian field).
-
-```json
-{ "id": 1, "toleransiMenit": 10, "durasiSesiMenit": 15, "lampiranSakitWajib": true, "lampiranIzinWajib": false,
-  "batasHariMundur": 7, "zonaWaktu": "Asia/Jakarta", "ambangKehadiran": 75, "ambangTerlambat": 3, "ambangAlpa": 3 }
-```
-
-| Field | Arti | Rentang |
-|---|---|---|
-| `toleransiMenit` | batas telat: absen setelah jam mulai + toleransi = `TERLAMBAT` | 0–120 |
-| `durasiSesiMenit` | lama sesi terbuka sebelum ditutup otomatis | 1–240 |
-| `lampiranSakitWajib` / `lampiranIzinWajib` | lampiran wajib pada pengajuan | true/false |
-| `zonaWaktu` | `Asia/Jakarta` \| `Asia/Makassar` \| `Asia/Jayapura` | |
-| `ambangKehadiran` | persen di bawah ini = "perlu perhatian" | 0–100 |
-| `ambangTerlambat` / `ambangAlpa` | jumlah terlambat/alpa yang memicu "perlu perhatian" | 1–100 |
-
-`batasHariMundur` tersisa di database tetapi sudah tidak dipakai (pengajuan kini hanya untuk hari ini) dan tidak bisa diubah. Nilai di luar rentang → 400 dengan `errors`.
-
----
-
-## 11. Impor siswa dari Excel
-
-Khusus ADMIN. Kelas dicocokkan dengan **nama kelas pada tahun ajaran aktif** (kolom Kelas boleh kosong). NIS: 3–20 huruf/angka, unik. JK: `L`/`P`. Maks 500 baris, berkas `.xlsx` maks 2 MB.
-
-- `GET /siswa/impor/template` → berkas `template-impor-siswa.xlsx` (kolom: NIS, Nama, JK, Kelas).
-- `POST /siswa/impor?mode=pratinjau` — *multipart*, field `file`. Hanya memvalidasi, **tidak menyimpan** (mode bawaan).
+- **Akun otomatis (siswa/guru)**: `POST /siswa` dan `POST /guru` membuat akun login (username = NIS/NIP) dengan **password awal acak** yang dikirim **sekali** di respons sebagai `passwordAwal`. Wajib diganti saat login pertama. Password awal tidak pernah masuk log.
   ```json
-  { "mode": "pratinjau", "total": 30, "valid": 28, "gagal": 2,
-    "baris": [{ "baris": 2, "nis": "1001", "nama": "…", "jk": "L", "kelas": "X-A", "ok": true, "galat": [] }] }
+  { "id": 1100, "nis": "2026001", "nama": "Budi", "jk": "L", "kelasId": 5, "aktif": true, "userId": 220, "passwordAwal": "k7Hq-93xP" }
   ```
-- `POST /siswa/impor?mode=simpan` — menyimpan baris yang valid, melaporkan yang gagal. **201**
-  ```json
-  { "mode": "simpan", "total": 30, "berhasil": 28, "gagal": 2,
-    "baris_gagal": [{ "baris": 5, "nis": "1004", "nama": "…", "jk": "L", "kelas": "X-Z", "ok": false, "galat": ["Kelas \"X-Z\" tidak ditemukan pada tahun ajaran aktif"] }],
-    "akun_baru": [{ "nis": "1001", "nama": "…", "kelas": "X-A", "passwordAwal": "k3mpn-x7t2q" }] }
-  ```
-  `akun_baru` (dengan password awal acak) **hanya tampil sekali**. Tambahkan `&format=xlsx` agar daftar akun diterima sebagai berkas Excel siap cetak (header `X-Jumlah-Berhasil`, `X-Jumlah-Gagal`).
+- **Sinkron akun**: mengubah NIS/NIP/nama/status siswa atau guru ikut mengubah akunnya. Menonaktifkan atau memindahkan kelas siswa **mencabut token** login lamanya.
+- **Hapus siswa** ditolak (409) bila punya riwayat kehadiran/pengajuan (nonaktifkan saja). **Hapus guru** ditolak bila masih wali kelas atau punya jadwal. **Hapus kelas** ditolak bila masih punya siswa (termasuk nonaktif) atau jadwal. Akun yang punya jejak di log audit tidak dihapus, hanya dinonaktifkan dan username-nya dilepas.
+- **Kelas**: nama unik per tahun ajaran; satu guru hanya menjadi wali satu kelas per tahun ajaran; wali harus guru aktif.
+- **Jadwal**: `jamSelesai` harus setelah `jamMulai`; **bentrok ditolak (400)** bila kelas, guru, atau ruang yang sama tumpang tindih pada hari dan jam yang sama dalam satu tahun ajaran (`errors` menyebut kelas/guru/ruang yang bentrok).
+- **Tahun ajaran**: periode tidak boleh tumpang tindih; hanya satu yang `aktif` (mengaktifkan satu otomatis menonaktifkan yang lain); `selesai` setelah `mulai`.
+
+### `GET /tahun-ajaran/ringkasan` (ADMIN)
+Ringkasan isi tiap tahun ajaran: nama kelas, jumlah siswa aktif, jumlah jadwal.
+
+### `POST /tahun-ajaran/:id/salin-kelas` (ADMIN)
+Menyalin kelas dari periode lain ke periode `:id`.
+```json
+{ "dariId": 1, "pindahSiswa": true, "salinJadwal": true }
+```
+**200** `{ "kelasDibuat": 12, "kelasDilewati": 0, "siswaDipindah": 360, "jadwalDisalin": 540 }`. Kelas dengan nama sama di periode tujuan dilewati. Siswa yang dipindah harus login ulang.
 
 ---
 
-## 12. Pengguna (admin/kepsek)
+## 10. Aksi massal dan impor (admin)
 
-Khusus ADMIN. Untuk akun **ADMIN dan KEPSEK**. Akun SISWA/GURU dikelola lewat Data Siswa / Data Guru (menu itu juga yang mengubah username/nama mereka).
+### Aksi massal siswa — `POST /siswa/...`
+Semua hanya `ADMIN`; masuk log audit; siswa yang dipindah/dinonaktifkan harus login ulang.
 
-| Endpoint | Fungsi |
+| Endpoint | Body | Respons |
+|---|---|---|
+| `POST /siswa/pindah-kelas` | `{ "siswaIds": [1,2], "kelasId": 5 }` | `{ dipindah, dilewati, tidakDitemukan, kelas, tahunAjaran }` |
+| `POST /siswa/naik-kelas` | `{ "pemetaan": [ { "dariKelasId": 3, "keKelasId": 8 }, { "dariKelasId": 4, "keKelasId": null } ] }` (`keKelasId: null` = lulus, siswa dinonaktifkan; maks 200 kelas) | `{ dipindah, diluluskan }` |
+| `POST /siswa/status` | `{ "siswaIds": [1,2], "aktif": false }` | `{ diubah }` |
+| `POST /siswa/reset-massal` | `{ "siswaIds": [1,2] }` (maks 200) | `{ jumlah, tanpaAkun, akun: [ { id, nis, nama, kelas, passwordAwal } ] }` — password awal hanya tampil sekali (`Cache-Control: no-store`) |
+| `POST /siswa/ekspor` | `{ "siswaIds": [1,2] }` | berkas `daftar-siswa.xlsx` |
+
+`siswaIds`: maksimal 2000 per permintaan (200 untuk reset).
+
+### Impor dari Excel/CSV
+Template, pratinjau, lalu simpan. Semua `multipart/form-data` dengan field `file` (maks 2 MB), hanya `ADMIN`.
+
+| Sumber | Template | Impor | Kolom |
+|---|---|---|---|
+| Siswa | `GET /siswa/impor/template` | `POST /siswa/impor` | NIS, Nama, L/P, Kelas (nama pada tahun ajaran aktif) |
+| Guru | `GET /guru/impor/template` | `POST /guru/impor` (maks 200 baris; .xlsx atau CSV) | NIP, Nama, Email |
+| Mapel | `GET /mapel/impor/template` | `POST /mapel/impor` | Kode, Nama, Jam per Minggu, Kelompok |
+| Kelas | `GET /kelas/impor/template` | `POST /kelas/impor` | Nama Kelas, Tingkat, Jurusan, NIP Wali Kelas |
+
+Query `mode`:
+- `pratinjau` (bawaan): hanya validasi, tidak menyimpan.
+  ```json
+  { "mode": "pratinjau", "total": 30, "valid": 28, "gagal": 2, "baris": [ { "baris": 2, "nis": "2026001", "nama": "Budi", "jk": "L", "kelas": "X-A", "ok": true, "galat": [] } ] }
+  ```
+- `simpan`: menyimpan baris yang valid, melaporkan yang gagal.
+  ```json
+  { "mode": "simpan", "total": 30, "berhasil": 28, "gagal": 2, "baris_gagal": [ ], "akun_baru": [ { "nis": "2026001", "nama": "Budi", "kelas": "X-A", "passwordAwal": "k7Hq-93xP" } ] }
+  ```
+  `akun_baru` (siswa dan guru) hanya tampil sekali. Siswa mendukung `&format=xlsx` untuk menerima daftar akun sebagai berkas Excel (header `X-Jumlah-Berhasil`, `X-Jumlah-Gagal`). Impor kelas memakai tahun ajaran aktif dan mengembalikan `tahunAjaran` pada pratinjau.
+
+---
+
+## 11. Pengguna, pengaturan, audit, dan foto
+
+### Pengguna (`/pengguna`, khusus ADMIN)
+Mengelola akun **ADMIN** dan **KEPSEK**. Akun siswa/guru dikelola lewat Data Siswa/Data Guru (username = NIS/NIP).
+
+| Method | Path | Keterangan |
+|---|---|---|
+| GET | `/pengguna` | Query `q`, `role`, `page`, `limit` |
+| GET | `/pengguna/:id` | Detail |
+| POST | `/pengguna` | `{ "username", "nama", "role": "ADMIN\|KEPSEK", "password": "min 8" }` → 201; wajib ganti password saat login pertama |
+| PUT | `/pengguna/:id` | `username`, `nama`, `role`, `aktif`. Untuk akun siswa/guru hanya `aktif` yang boleh diubah |
+| POST | `/pengguna/:id/reset-password` | Akun siswa/guru tanpa body → password awal acak (`passwordAwal` sekali tampil); admin/kepsek wajib `{ "passwordBaru" }` |
+| DELETE | `/pengguna/:id` | 204; ditolak untuk akun siswa/guru, akun sendiri, dan akun yang sudah punya riwayat (nonaktifkan saja) |
+
+Bentuk akun: `{ id, username, nama, role, aktif, mustChangePassword, createdAt, lastLoginAt }`. Admin tidak dapat menonaktifkan, menghapus, atau mengubah peran akunnya sendiri.
+
+### Pengaturan kehadiran (`/pengaturan`)
+- `GET /pengaturan` — ADMIN, KEPSEK, GURU.
+- `GET /pengaturan/terakhir` — ADMIN: `{ "waktu": "...", "oleh": { id, nama } }` atau `null`.
+- `PUT /pengaturan` — ADMIN, boleh sebagian. Tercatat di log audit.
+
+| Bidang | Tipe | Rentang / nilai | Bawaan | Fungsi |
+|---|---|---|---|---|
+| `toleransiMenit` | i | 0–120 | 10 | Batas terlambat setelah jam mulai (mapel pertama) |
+| `durasiSesiMenit` | i | 1–240 | 15 | Lama sesi menerima absen |
+| `lampiranSakitWajib` | b | | true | Lampiran wajib untuk sakit |
+| `lampiranIzinWajib` | b | | false | Lampiran wajib untuk izin |
+| `zonaWaktu` | enum | `Asia/Jakarta\|Asia/Makassar\|Asia/Jayapura` | Asia/Jakarta | Zona waktu sekolah |
+| `ambangKehadiran` | i | 0–100 | 75 | Persentase minimum |
+| `ambangTerlambat` | i | 1–100 | 3 | Jumlah terlambat yang ditandai |
+| `ambangAlpa` | i | 1–100 | 3 | Jumlah alpa yang ditandai |
+| `lokasiWajib` | b | butuh `sekolahLat` dan `sekolahLng` | false | Absen QR wajib dalam radius |
+| `sekolahLat`, `sekolahLng` | n? | −90..90, −180..180 | null | Titik lokasi sekolah |
+| `radiusMeter` | i | 20–2000 | 150 | Radius absen |
+| `perangkatTunggal` | b | | false | Satu akun satu HP |
+
+### Log audit (`/audit`, khusus ADMIN, hanya baca)
+`GET /audit` — query: `aksi`, `entitas`, `userId`, `dari`, `sampai` (tanggal menurut zona waktu sekolah), `page`, `limit` (bawaan 25).
+```json
+{ "data": [ { "id": 501, "waktu": "...", "pelaku": { "id": 1, "username": "admin", "nama": "Admin Sekolah", "role": "ADMIN" },
+  "aksi": "UPDATE", "entitas": "Pengaturan", "entitasId": 1, "sebelum": { }, "sesudah": { } } ], "meta": { } }
+```
+`GET /audit/pilihan` → `{ "aksi": [], "entitas": [], "pelaku": [ { id, username, nama, role } ] }` untuk isi dropdown filter.
+
+Nilai `aksi` yang dicatat: `CREATE`, `UPDATE`, `DELETE`, `LOGIN`, `LOGOUT`, `LOGIN_GAGAL`, `GANTI_PASSWORD`, `RESET_PASSWORD`, `RESET_PASSWORD_MASSAL`, `SESI_BATAL`, `TANDAI_MANUAL`, `KOREKSI`, `SETUJUI`, `TOLAK`, `BATAL`, `PINDAH_KELAS`, `NAIK_KELAS`, `AKTIFKAN_MASSAL`, `NONAKTIFKAN_MASSAL`, `IMPORT`, `EKSPOR`. Password tidak pernah dicatat. `LOGIN_GAGAL` berisi username (dipotong), alasan, dan IP; `pelaku` bisa `null` bila username tidak dikenal. Login/logout siswa tidak dicatat.
+
+### Foto profil (`/foto`)
+Semua peran, untuk foto sendiri. Berkas tidak dilayani publik: ambil dengan token lalu tampilkan sebagai blob.
+
+| Method | Path | Keterangan |
+|---|---|---|
+| GET | `/foto/saya` | Foto sendiri; **204** bila belum ada |
+| GET | `/foto/siswa/:id` | Foto siswa untuk ADMIN/KEPSEK/GURU (GURU hanya kelas perwalian/ajarnya); 204 bila belum ada |
+| POST | `/foto` | `multipart/form-data`, field `foto` (JPG/PNG/WebP, maks 2 MB); mengganti foto lama |
+| DELETE | `/foto` | Menghapus foto sendiri |
+
+---
+
+## 12. Lampiran
+
+### 12.1 Perhitungan persentase kehadiran
+
+```
+persen = (HADIR + TERLAMBAT) / (HADIR + TERLAMBAT + ALPA) × 100
+```
+
+- **Izin dan Sakit tidak dihitung dalam pembagi** (bukan hadir, tetapi tidak menurunkan persentase); hanya Alpa yang menurunkan.
+- `total` = semua catatan; `dinilai` = pembagi persentase; `persen` = `null` bila `dinilai = 0`.
+- Siswa ditandai **perlu perhatian** bila: `PERSEN_RENDAH` (persen < `ambangKehadiran`, dan sudah minimal 5 sesi dinilai), `SERING_TERLAMBAT` (terlambat ≥ `ambangTerlambat`), atau `ALPA_BERULANG` (alpa ≥ `ambangAlpa`).
+- Rekap hanya menghitung sesi berstatus `DITUTUP` (semua siswa sudah punya catatan). Dashboard "hari ini" menghitung siswa yang belum absen pada sesi yang sedang dibuka sebagai pembagi.
+
+### 12.2 Enum
+
+| Enum | Nilai |
 |---|---|
-| `GET /pengguna?role=&q=&page=&limit=` | daftar semua akun (`role`: `ADMIN|KEPSEK|GURU|SISWA`) |
-| `GET /pengguna/{id}` | satu akun |
-| `POST /pengguna` | buat akun ADMIN/KEPSEK |
-| `PUT /pengguna/{id}` | ubah `username`, `nama`, `role` (ADMIN/KEPSEK), `aktif` |
-| `POST /pengguna/{id}/reset-password` | reset password |
-| `DELETE /pengguna/{id}` | hapus → 204 |
+| Peran | `ADMIN`, `KEPSEK`, `GURU`, `SISWA` |
+| Status kehadiran | `HADIR`, `TERLAMBAT`, `IZIN`, `SAKIT`, `ALPA` |
+| Sumber kehadiran | `QR`, `MANUAL`, `PENGAJUAN`, `SISTEM` |
+| Status sesi | `DIJADWALKAN`, `DIBUKA`, `DITUTUP` |
+| Jenis/Status pengajuan | `IZIN`/`SAKIT`; `MENUNGGU`, `DISETUJUI`, `DITOLAK`, `DIBATALKAN` |
+| Hari | `SENIN`, `SELASA`, `RABU`, `KAMIS`, `JUMAT`, `SABTU` |
+| Semester | `GANJIL`, `GENAP` |
+| Tingkat | `X`, `XI`, `XII` |
+| Kelompok mapel | `UMUM`, `KEJURUAN` |
+| Jenis libur | `NASIONAL`, `CUTI_BERSAMA`, `SEKOLAH` |
 
-`POST /pengguna`
-```json
-{ "username": "demo-admin2", "nama": "Admin Cadangan", "role": "ADMIN", "password": "RahasiaBaru1" }
+Sumber `SISTEM` = dibuat otomatis saat sesi ditutup (Alpa).
+
+### 12.3 Variabel lingkungan (`.env`)
+
+| Variabel | Fungsi |
+|---|---|
+| `DATABASE_URL` | Koneksi MySQL/MariaDB |
+| `JWT_SECRET` | **Wajib**, minimal 32 karakter |
+| `JWT_EXPIRES` | Masa berlaku token (bawaan `8h`) |
+| `PORT` | Port server (bawaan 3000) |
+| `CORS_ORIGIN` | Asal yang diizinkan, dipisah koma |
+| `APP_URL` / `ABSEN_URL` | Alamat halaman tujuan QR (`ABSEN_URL` lebih diutamakan; bawaan `APP_URL` + `/absen`) |
+| `QR_PERIODE_DETIK` | Periode pergantian QR (bawaan 30, minimum 10) |
+| `UPLOAD_DIR` | Folder unggahan lampiran dan foto (di luar folder publik) |
+| `TRUST_PROXY` | Pengaturan proxy untuk pembatas laju (bila di belakang proxy/reverse proxy) |
+
+### 12.4 Contoh cepat (curl)
+
+```bash
+# Login
+TOKEN=$(curl -s localhost:3000/api/auth/login -H 'Content-Type: application/json' \
+  -d '{"username":"demo-g1","password":"..."}' | jq -r .token)
+
+# Jadwal hari ini dan buka sesi
+curl -s localhost:3000/api/sesi/hari-ini -H "Authorization: Bearer $TOKEN"
+curl -s -X POST localhost:3000/api/sesi/buka -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d '{"jadwalId":1599}'
+
+# Tampilkan QR (png berupa data URL)
+curl -s localhost:3000/api/sesi/41/qr -H "Authorization: Bearer $TOKEN"
+
+# Siswa absen
+curl -s -X POST localhost:3000/api/absen -H "Authorization: Bearer $TOKEN_SISWA" \
+  -H 'Content-Type: application/json' -d '{"sesiId":41,"kode":"A1B2C3D4"}'
 ```
-**201** → `{ "id": 194, "username": "demo-admin2", "nama": "Admin Cadangan", "role": "ADMIN", "aktif": true, "mustChangePassword": true, "createdAt": "…" }` (field `tokenVersion` ikut terkirim; abaikan saja). Akun baru wajib ganti password saat login pertama.
-
-`POST /pengguna/{id}/reset-password`
-- Akun **SISWA/GURU**, body kosong `{}` → server membuat password awal acak baru dan mengirimnya sekali:
-  `{ "message": "Password direset. Pengguna wajib menggantinya saat login berikutnya.", "passwordAwal": "3x5aj-epv37" }`
-- Akun **ADMIN/KEPSEK** → wajib `{ "passwordBaru": "LebihBaru123" }` (min 8); respons tanpa `passwordAwal`.
-
-Token pengguna tersebut dicabut dan ia wajib mengganti password pada login berikutnya.
-
-Aturan: tidak bisa menonaktifkan/mengubah peran/menghapus akun sendiri (400); akun siswa/guru tidak bisa diubah atau dihapus dari sini (400); akun yang sudah punya riwayat di log audit tidak bisa dihapus, hanya dinonaktifkan (409).
-
----
-
-## 13. Log audit
-
-Khusus ADMIN, hanya baca. Mencatat pembuatan/ubah/hapus data master, ganti & reset password, koreksi kehadiran, proses pengajuan, impor, dan ekspor.
-
-### `GET /audit`
-`?aksi=&entitas=&userId=&dari=YYYY-MM-DD&sampai=YYYY-MM-DD&page=&limit=` (bawaan 25; tanggal menurut zona sekolah).
-```json
-{ "data": [{ "id": 3, "waktu": "2026-11-23T02:28:21.558Z",
-             "pelaku": { "id": 154, "username": "demo-g1", "nama": "Hj. Sitti Nurhaliza, S.Pd.", "role": "GURU" },
-             "aksi": "EKSPOR", "entitas": "Rekap", "entitasId": null, "sebelum": null,
-             "sesudah": { "mode": "ringkasan", "kelas": ["DEMO X-A"], "dari": "2026-11-01", "sampai": "2026-11-30", "mapelId": null } }],
-  "meta": { "page": 1, "limit": 2, "total": 3, "totalPages": 2 } }
-```
-`sebelum`/`sesudah` berisi keadaan data sebelum dan sesudah perubahan (objek JSON). Password dan hash tidak pernah dicatat.
-
-### `GET /audit/pilihan`
-Untuk isi dropdown filter: `{ "aksi": ["EKSPOR","SETUJUI","TANDAI_MANUAL"], "entitas": ["Kehadiran","Pengajuan","Rekap"] }`.
-
----
-
-## 14. Aturan bisnis yang perlu diketahui frontend
-
-**Status kehadiran:** `HADIR`, `TERLAMBAT`, `IZIN`, `SAKIT`, `ALPA`. **Sumber:** `QR` (siswa memindai), `PENGAJUAN` (izin/sakit disetujui), `MANUAL` (koreksi guru), `SISTEM` (Alpa otomatis saat sesi ditutup).
-
-**Rumus persentase kehadiran** (di semua rekap & dashboard):
-
-```
-persen = (hadir + terlambat) / (hadir + terlambat + alpa) × 100
-```
-
-- Izin dan Sakit dihitung sebagai **tidak hadir** (muncul di kolomnya sendiri), tetapi **tidak ikut** dalam persentase; hanya Alpa yang menurunkannya.
-- `dinilai` = pembagi persentase (`hadir + terlambat + alpa`). `total` = semua catatan termasuk izin/sakit.
-- `persen` bernilai `null` jika `dinilai` = 0. Tampilkan sebagai "–", bukan 0%.
-- Hanya sesi berstatus **ditutup** yang dihitung di rekap/tren/perbandingan. Sesi yang masih berjalan hanya muncul di `/dashboard/hari-ini`.
-
-**"Perlu perhatian"** (`perhatian` / `alasan`): `PERSEN_RENDAH` (persen < `ambangKehadiran`, hanya jika sudah ada minimal 5 sesi dinilai), `SERING_TERLAMBAT` (terlambat ≥ `ambangTerlambat`), `ALPA_BERULANG` (alpa ≥ `ambangAlpa`).
-
-**Pengajuan:** hanya untuk hari ini; satu pengajuan aktif (menunggu/disetujui) per siswa per hari; lampiran hanya bisa diunduh lewat endpoint berizin.
-
-**Password awal:** untuk siswa/guru berbentuk acak `xxxxx-xxxxx`, hanya tampil sekali saat dibuat/direset, dan wajib diganti pada login pertama. Karena itu: tampilkan `passwordAwal` di antarmuka admin dengan jelas ("catat sekarang, tidak akan ditampilkan lagi").
-
-**Akun demo** (dari `npm run db:seed-demo`; password semua `Demo12345`): `demo-kepsek`, `demo-g1`…`demo-g6` (g1–g3 wali kelas; g4–g6 pengampu), siswa `demo-s101`, `demo-s201`, `demo-s301` (rajin), `demo-s107` (sering terlambat), `demo-s108` (sering alpa), `demo-baru` (belum ganti password, untuk menguji `GANTI_PASSWORD`). Admin dari `npm run db:seed` (`admin` + `SEED_ADMIN_PASSWORD`).

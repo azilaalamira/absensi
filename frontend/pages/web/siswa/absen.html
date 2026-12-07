@@ -8,14 +8,32 @@
 .ab-empty{grid-column:1/-1;background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:42px 24px;text-align:center;box-shadow:0 2px 12px -4px rgba(15,23,42,.08)}
 .ab-empty-ic{width:64px;height:64px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;background:#f0fdf4;color:#15803d}
 .ab-empty-ic.libur{background:#fef3c7;color:#b45309}
+.ab-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+@media(max-width:900px){.ab-sum{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.ab-sc{background:#fff;border-radius:16px;padding:10px 12px 8px;box-shadow:0 4px 18px -8px rgba(15,23,42,.18);border-bottom:4px solid var(--w);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ab-sc .lb{font-size:10px;font-weight:800;letter-spacing:.05em;color:#64748b;text-transform:uppercase}.ab-sc .n{font-size:24px;font-weight:800;line-height:1.1;margin-top:2px;color:#0f172a}.ab-sc .sb{font-size:11px;color:#94a3b8}
+.ab-sc .ik{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--w);flex:none;overflow:hidden}.ab-sc .ik .ms{font-size:20px}
+.ab-cap{font-size:12px;font-weight:700;color:#64748b;margin:0 2px 8px}
+.ab-prog{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.ab-prog .r{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}.ab-prog b{font-size:14px;color:#0f172a}.ab-prog small{font-size:12px;color:#64748b}
+.ab-seg{display:flex;gap:4px}.ab-seg i{flex:1;height:8px;border-radius:999px;background:#e2e8f0}.ab-seg i.h{background:#16a34a}.ab-seg i.t{background:#f97316}.ab-seg i.iz{background:#f59e0b}.ab-seg i.sk{background:#8b5cf6}.ab-seg i.a{background:#ef4444}.ab-seg i.on{background:#fbbf24;animation:abp 1.2s ease-in-out infinite}
+@keyframes abp{50%{opacity:.45}}
+.ab-rw{background:#fff;border:1px solid #e2e8f0;border-radius:18px;overflow:hidden;margin-top:18px}
+.ab-rw-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:#f8fafc;border-bottom:1px solid #f1f5f9}.ab-rw-h b{font-size:15px;color:#0f172a}.ab-rw-h a{font-size:13px;font-weight:800;color:#15803d}
+.ss-k{display:flex;align-items:center;gap:11px;padding:9px 16px;border-top:1px solid #f1f5f9}.ss-k:first-of-type{border-top:0}
+.ss-k .d{flex:none;width:42px;text-align:center;background:#f1f5f9;border-radius:10px;padding:4px 0}.ss-k .d b{display:block;font-size:17px;line-height:1.05;color:#0f172a}.ss-k .d small{display:block;font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase}
+.ss-k .i{flex:1;min-width:0}.ss-k .i b{display:block;font-size:14px;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ss-k .i p{font-size:11.5px;color:#64748b;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ss-k .s{flex:none}
 .hasil-mini{display:flex;align-items:center;gap:10px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:14px;padding:9px 12px 9px 14px;font-size:14px;font-weight:700;color:#166534}.hasil-mini.t{background:#FFF7ED;border-color:#FED7AA;color:#9A3412}.hasil-mini .ms{font-size:20px}.hasil-mini .i{flex:1;min-width:0;overflow-wrap:anywhere}.hasil-mini button{border:0;background:none;color:inherit;cursor:pointer;padding:2px;border-radius:8px;display:inline-flex;opacity:.7}.hasil-mini button:hover{opacity:1;background:rgba(0,0,0,.06)}</style></head>
-<body><div id="page" data-roles="SISWA" data-title="Jadwal &amp; Absen Mapel" data-desc="Absen dilakukan di setiap mata pelajaran. Saat guru membuka sesi, pindai QR di layar kelas dengan kamera HP."><div id="hasil" class="mb-4"></div>
+<body><div id="page" data-roles="SISWA" data-title="Jadwal &amp; Absen Mapel" data-desc="Pindai QR di kelas saat guru membuka sesi."><div id="hasil" class="mb-4"></div>
 <div class="ab-top">
   <div class="ab-tgl"><span class="ms text-green-700" style="font-size:19px">calendar_today</span><span id="tgl">Memuat tanggal...</span></div>
 </div>
 <div id="libur" class="hidden"></div>
+<p class="ab-cap" id="cap-bln"></p><div id="ab-sum" class="ab-sum"></div>
+<div id="ab-prog" class="ab-prog hidden"></div>
 <div id="jd" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"><div class="spin mx-auto my-10 col-span-full"></div></div>
-<p class="text-xs text-gray-500 mt-6">Daftar diperbarui otomatis setiap 10 detik. Status dan batas terlambat ditentukan oleh server berdasarkan jadwal dan waktu sekolah, bukan jam HP Anda.</p></div>
+<section class="ab-rw hidden" id="ab-rw"><div class="ab-rw-h"><b>Riwayat Terbaru</b><a href="riwayat.html">Lihat semua &rarr;</a></div><div id="ab-rw-l"></div></section>
+<p class="text-xs text-gray-400 mt-5 text-center">Diperbarui otomatis. Status ditentukan oleh server, bukan jam HP Anda.</p></div>
 <script src="../assets/js/api.js"></script>
 <script src="../assets/js/ui.js"></script>
 <script src="../assets/js/absensi.js"></script>
@@ -80,20 +98,44 @@
       const st = j.status !== 'BELUM_DIBUKA' ? j.status : fase === 'BERJALAN' ? 'MENUNGGU_GURU' : fase === 'LEWAT' ? 'TIDAK_DIBUKA' : 'BELUM_DIBUKA';
       const ada = ['HADIR', 'TERLAMBAT', 'IZIN', 'SAKIT', 'ALPA'].includes(j.status);
       const kelas = j.bisaAbsen ? 'aktif' : j.status === 'HADIR' ? 'ok' : '';
-      const info = j.bisaAbsen ? `<p class="text-sm font-semibold text-orange-700">Sesi sedang dibuka. Pindai QR di layar kelas dengan kamera HP.</p>
+      const info = j.bisaAbsen ? `<p class="text-sm font-semibold text-orange-700">Sesi dibuka. Pindai QR di layar kelas.</p>
           <form class="flex gap-2" data-sesi="${j.sesiId}"><input class="inp" name="kode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="Atau ketik kode di bawah QR" aria-label="Kode QR"><button class="btn btn-p">Absen</button></form>`
         : ada ? `<p class="text-sm text-gray-500">${j.waktuAbsen ? 'Tercatat pukul ' + fmtJam(j.waktuAbsen) : 'Dicatat oleh sistem/guru'}</p>`
         : j.status === 'DITUTUP' ? '<p class="text-sm text-gray-500">Sesi sudah ditutup.</p>'
-        : st === 'TIDAK_DIBUKA' ? '<p class="text-sm text-gray-500">Guru tidak membuka sesi pada jam ini. Jika Anda hadir, hubungi wali kelas.</p>'
+        : st === 'TIDAK_DIBUKA' ? '<p class="text-sm text-gray-500">Sesi tidak dibuka guru. Hubungi wali kelas bila Anda hadir.</p>'
         : st === 'MENUNGGU_GURU' ? '<p class="text-sm text-gray-500">Menunggu guru membuka sesi.</p>' : '<p class="text-sm text-gray-500">Sesi belum dibuka.</p>';
       return `<div class="jd ${kelas}" style="border-radius:18px"><div class="flex items-start justify-between gap-2"><div><span class="inline-block text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 mb-1.5">${esc(j.jamMulai)} &ndash; ${esc(j.jamSelesai)}</span><p class="font-extrabold text-gray-900">${esc(j.mapel)}</p>
         <p class="text-xs text-gray-500 mt-0.5">${esc(j.guru)}${j.ruang ? ' &middot; ' + esc(j.ruang) : ''}</p></div>${st === 'TIDAK_DIBUKA' ? '<span class="st" style="background:#FFEDD5;color:#C2410C">Tidak dibuka</span>' : lencana(st)}</div>${info}</div>`;
     }).join('') : kosongHtml;
   }
+  /* ---- Ringkasan bulan ini, progres hari ini, riwayat terbaru ---- */
+  const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const BLN_PANJANG = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  function progres(r) {
+    const el = $('ab-prog'), d = r.hariLibur ? [] : r.data;
+    el.classList.toggle('hidden', !d.length);
+    if (!d.length) return;
+    const kls = j => j.bisaAbsen ? 'on' : { HADIR: 'h', TERLAMBAT: 't', IZIN: 'iz', SAKIT: 'sk', ALPA: 'a' }[j.status] || '';
+    const hadir = d.filter(j => j.status === 'HADIR' || j.status === 'TERLAMBAT').length, izin = d.filter(j => j.status === 'IZIN' || j.status === 'SAKIT').length;
+    el.innerHTML = `<div class="r"><b>${hadir} dari ${d.length} sesi sudah absen</b><small>${izin ? izin + ' izin/sakit' : 'Hari ini'}</small></div><div class="ab-seg" role="img" aria-label="${hadir} dari ${d.length} sesi hari ini sudah absen">${d.map(j => `<i class="${kls(j)}" title="${esc(j.mapel)}"></i>`).join('')}</div>`;
+  }
+  async function ringkasan(r) {
+    const tgl = r.tanggal || '', bln = tgl.slice(0, 7);
+    if (!bln) return;
+    $('cap-bln').textContent = `Rekap bulan ini \u00b7 ${BLN_PANJANG[+bln.slice(5, 7) - 1]} ${bln.slice(0, 4)}`;
+    try {
+      const [rk, rw] = await Promise.all([api('/saya/rekap?bulan=' + bln), api('/saya/riwayat?limit=5')]);
+      const s = rk.ringkasan, hadir = s.hadir + s.terlambat;
+      $('ab-sum').innerHTML = [['Kehadiran', hadir, 'check_circle', '#16A34A', s.terlambat ? 'termasuk ' + s.terlambat + ' telat' : 'sesi mapel'], ['Izin', s.izin, 'event_busy', '#F59E0B', 'sesi mapel'], ['Sakit', s.sakit, 'medical_services', '#8B5CF6', 'sesi mapel'], ['Tidak hadir', s.alpa, 'person_off', '#EF4444', 'alpa / bolos']]
+        .map(([l, n, ik, w, sb]) => `<div class="ab-sc" style="--w:${w}"><div><div class="lb">${esc(l)}</div><div class="n">${n}</div><div class="sb">${esc(sb)}</div></div><span class="ik"><span class="ms">${ik}</span></span></div>`).join('');
+      $('ab-rw').classList.toggle('hidden', !rw.data.length);
+      $('ab-rw-l').innerHTML = rw.data.map(k => { const t = String(k.tanggal).slice(0, 10); return `<div class="ss-k"><div class="d"><b>${+t.slice(8, 10)}</b><small>${BLN[+t.slice(5, 7) - 1] || ''}</small></div><div class="i"><b>${esc(k.mapel)}</b><p>${esc(k.jamMulai)} &middot; ${k.waktuAbsen ? 'absen ' + fmtJam(k.waktuAbsen) : 'belum absen'}</p></div><div class="s">${lencana(k.status)}</div></div>`; }).join('');
+    } catch (e) { /* ringkasan tambahan: abaikan galat, jadwal tetap tampil */ }
+  }
   async function muat(paksa) {
     try {
       const r = await api('/saya/jadwal-hari-ini'), t = JSON.stringify(r);
-      if (paksa || t !== tanda) { tanda = t; gambar(r); }
+      if (paksa || t !== tanda) { tanda = t; gambar(r); progres(r); ringkasan(r); }
     } catch (e) { $('jd').innerHTML = `<p class="text-red-600 col-span-full">${esc(errText(e))}</p>`; }
   }
   $('jd').addEventListener('submit', e => {

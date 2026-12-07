@@ -11,7 +11,7 @@ function mulaiJadwal({ url, kolom, penanda }) {
 
   api(url).then(r => {
     const per = {}; HARI.forEach(h => { per[h] = []; }); r.data.forEach(j => per[j.hari] && per[j.hari].push(j));
-    const total = r.data.length;
+    const total = r.data.length, r_data = r.data;
     if (!total) { root.innerHTML = '<div class="d-kosong">Belum ada jadwal pada tahun ajaran aktif.</div>'; return; }
     const pakai = HARI.filter(h => per[h].length || h !== 'SABTU');
 
@@ -52,6 +52,41 @@ function mulaiJadwal({ url, kolom, penanda }) {
       return kotak('today', `<b>Hari ini Anda mengajar ${hari.length} sesi di ${kelas.map(esc).join(', ')}</b><div class="text-xs text-green-800 mt-0.5">${bagian}${nanti ? ` &middot; Berikutnya: <b>${esc(nanti.mapel)}</b> (${esc(nanti.kelas)}) pukul ${esc(nanti.jamMulai)}` : ''}</div>`);
     };
 
+    /* Tampilan agenda mingguan (layar lebar): satu baris per hari, sesi berjajar di kanan. Hari tanpa jadwal ditulis jelas, tidak ada kotak kosong. */
+    if (!document.getElementById('jw-css')) document.head.insertAdjacentHTML('beforeend', `<style id="jw-css">
+      .jw-ag{display:none}
+      @media (min-width:900px){.jw-ag{display:grid;gap:12px}.jw-kartu{display:none!important}}
+      .jw-r{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:stretch;background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:12px;box-shadow:0 2px 14px -8px rgba(15,23,42,.18)}
+      .jw-r.ini{border:2px solid #16a34a;padding:11px;box-shadow:0 10px 26px -14px rgba(22,163,74,.45)}
+      .jw-d{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:10px 16px;border-radius:14px;background:#f1f5f9;color:#0f172a}
+      .jw-d b{font-size:17px}.jw-d small{font-size:12px;font-weight:700;color:#64748b}
+      .jw-r.ini .jw-d{background:linear-gradient(135deg,#15803d,#22c55e);color:#fff}.jw-r.ini .jw-d small{color:rgba(255,255,255,.85)}
+      .jw-r.sepi .jw-d{background:#f8fafc;color:#94a3b8}
+      .jw-s{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px;align-items:stretch}
+      .jw-c{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:12px 14px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #86efac}
+      .jw-t{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:92px;font-size:13px;font-weight:800;line-height:1.25;color:#334155;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px 10px;text-align:center}
+      .jw-t small{font-size:11px;font-weight:600;color:#94a3b8}
+      .jw-i{display:grid;gap:4px;min-width:0}
+      .jw-i b{font-size:15px;line-height:1.25;color:#0f172a}
+      .jw-m{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12.5px;color:#64748b}
+      .jw-m span{display:inline-flex;align-items:center;gap:4px;min-width:0}
+      .jw-m .ms{flex:none}
+      .jw-c.now{background:#f0fdf4;border-color:#22c55e;border-left-color:#16a34a}.jw-c.now .jw-t{color:#15803d;border-color:#86efac}
+      .jw-c.next{background:#eff6ff;border-color:#93c5fd;border-left-color:#2563eb}.jw-c.next .jw-t{color:#1d4ed8;border-color:#bfdbfe}
+      .jw-c.done{opacity:.55}
+      .jw-i i{font-style:normal;font-size:10.5px;font-weight:800;border-radius:99px;padding:2px 9px;width:fit-content;background:#16a34a;color:#fff}
+      .jw-c.next .jw-i i{background:#2563eb}
+      .jw-k{display:flex;align-items:center;gap:8px;padding:0 6px;color:#94a3b8;font-size:14px;font-weight:600}
+    </style>`);
+    const tabelMinggu = (hariIni, menit) => `<div class="jw-ag">${pakai.map(h => {
+      const isi = per[h].slice().sort((x, y) => keMenit(x.jamMulai) - keMenit(y.jamMulai)), aktif = h === hariIni;
+      return `<div class="jw-r${aktif ? ' ini' : ''}${isi.length ? '' : ' sepi'}"><div class="jw-d"><b>${NAMA[h]}</b><small>${aktif ? 'Hari ini &middot; ' : ''}${isi.length ? isi.length + ' sesi' : 'kosong'}</small></div>
+        ${isi.length ? `<div class="jw-s">${isi.map(j => {
+          const jalan = aktif && menit >= keMenit(j.jamMulai) && menit < keMenit(j.jamSelesai), selesai = penanda && aktif && menit >= keMenit(j.jamSelesai), berikut = penanda && aktif && j === (per[h].find(x => menit < keMenit(x.jamMulai)) || null);
+          return `<div class="jw-c ${jalan ? 'now' : berikut ? 'next' : selesai ? 'done' : ''}"><div class="jw-t">${esc(j.jamMulai)}<small>s/d ${esc(j.jamSelesai)}</small></div><div class="jw-i"><b>${esc(j.mapel)}</b><div class="jw-m"><span><span class="ms" style="font-size:15px">${kolom === 'guru' ? 'person' : 'groups'}</span>${esc(j[kolom] || '-')}</span>${j.ruang ? `<span><span class="ms" style="font-size:15px">meeting_room</span>${esc(j.ruang)}</span>` : ''}</div>${jalan ? '<i>Sedang berlangsung</i>' : berikut ? '<i>Berikutnya</i>' : ''}</div></div>`;
+        }).join('')}</div>` : `<div class="jw-k"><span class="ms">event_busy</span>Tidak ada jadwal ${kolom === 'kelas' ? 'mengajar' : 'pelajaran'}</div>`}</div>`;
+    }).join('')}</div>`;
+
     const render = () => {
       const now = new Date(), hariIni = HARI[now.getDay() - 1] || '', menit = now.getHours() * 60 + now.getMinutes();
       const daftar = pilih === 'SEMUA' ? pakai : [pilih];
@@ -61,9 +96,10 @@ function mulaiJadwal({ url, kolom, penanda }) {
           ${ringkasan(hariIni, menit)}
           <div class="d-pills">${opsi.map(([k, lbl]) => `<button type="button" class="d-pill${pilih === k ? ' on' : ''}" data-h="${k}">${lbl}</button>`).join('')}</div>
         </div>
-        <div class="d-grid2" style="grid-template-columns:${daftar.length === 1 ? 'minmax(0,680px)' : 'repeat(auto-fill,minmax(min(100%,310px),1fr))'}">
+        <div class="d-grid2 ${daftar.length === 1 ? '' : 'jw-kartu'}" style="grid-template-columns:${daftar.length === 1 ? 'minmax(0,680px)' : 'repeat(auto-fill,minmax(min(100%,310px),1fr))'}">
           ${daftar.map(h => kartuHari(h, hariIni, menit)).join('')}
-        </div>`;
+        </div>
+        ${daftar.length === 1 ? '' : tabelMinggu(hariIni, menit)}`;
     };
 
     render();
