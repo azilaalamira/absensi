@@ -173,7 +173,7 @@
             <div class="aksi-grid">
               <a class="aksi-mn p" href="sesi.html"><div class="chip"><span class="ms">qr_code_2</span></div><div><b>Buka Sesi Absensi</b><small>Tampilkan QR untuk kelas</small></div></a>
               <a class="aksi-mn" href="pengajuan.html"><div class="chip c-biru"><span class="ms">medical_services</span></div><div><b>Izin &amp; Sakit</b><small id="mp">Pengajuan siswa kelas perwalian</small></div></a>
-              <a class="aksi-mn" href="dashboard-kelas.html"><div class="chip c-hijau"><span class="ms">dashboard</span></div><div><b>Dashboard Kelas</b><small>Kehadiran kelas perwalian</small></div></a>
+              <a class="aksi-mn" href="dashboard-kelas.html"><div class="chip c-hijau"><span class="ms">dashboard</span></div><div><b>Dashboard Kelas</b><small id="dkt">Kehadiran kelas perwalian</small></div></a>
               <a class="aksi-mn" href="rekap-kelas.html"><div class="chip c-ungu"><span class="ms">table_chart</span></div><div><b>Rekap &amp; Ekspor</b><small>Unduh rekap ke Excel</small></div></a>
             </div>
           </div>
@@ -373,6 +373,11 @@
             api("/dashboard/perlu-perhatian?hari=30&limit=3").catch(() => null),
           ]);
           const wali = kls.data.filter((k) => k.wali);
+          if (!wali.length) { // bukan wali kelas: tile izin/sakit tidak relevan, ganti jadwal mengajar
+            const t = $("mp").closest("a"); t.href = "jadwal.html";
+            $("dkt").textContent = "Kehadiran kelas yang saya ajar";
+            t.innerHTML = '<div class="chip c-biru"><span class="ms">calendar_month</span></div><div><b>Jadwal Mengajar</b><small>Jadwal mingguan saya</small></div>';
+          }
           if (wali.length && hr && hr.ringkasan) {
             const r = hr.ringkasan, seg = [["Hadir", r.hadir, "#16a34a"], ["Terlambat", r.terlambat, "#f97316"], ["Izin", r.izin, "#3b82f6"], ["Sakit", r.sakit, "#8b5cf6"], ["Alpa", r.alpa, "#ef4444"]];
             const tot = seg.reduce((a, x) => a + x[1], 0);
@@ -408,7 +413,7 @@
                 }).join("")}</div>`;
             }
           }
-          if (!wali.length && !sw.length && $("aj").style.display === "none") $("bt").classList.add("satu"); // tanpa kolom kanan: kolom kiri melebar penuh
+          if (!wali.length && !sw.length) $("bt").classList.add("satu"); // tanpa kolom kanan: kolom kiri melebar penuh
         }
 
         await muat();

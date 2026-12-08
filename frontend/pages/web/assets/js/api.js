@@ -1,6 +1,21 @@
 /* Penghubung ke backend + penyimpanan sesi login.
-   Alamat API mengikuti alamat halaman (host sama, port 3000); ubah window.API_URL bila berbeda. */
-const API = window.API_URL || `${location.protocol.startsWith('http') ? location.protocol : 'http:'}//${location.hostname || 'localhost'}:3000/api`;
+   Alamat API mengikuti alamat halaman (lokal: host sama port 3000; domain/tunnel: alamat yang sama jalur /api); ubah window.API_URL bila berbeda.
+   Untuk uji lewat tunnel HTTPS: buka halaman dengan ?api=https://alamat-backend/api (disimpan di browser itu); ?api=reset untuk menghapus. */
+const API = (() => {
+  try {
+    const q = new URLSearchParams(location.search).get('api');
+    if (q === 'reset') localStorage.removeItem('API_URL_UJI');
+    else if (q && /^https?:\/\//i.test(q)) localStorage.setItem('API_URL_UJI', q.replace(/\/$/, ''));
+    const simpan = localStorage.getItem('API_URL_UJI');
+    if (!window.API_URL && simpan) return simpan;
+  } catch (e) { /* penyimpanan browser tidak tersedia: pakai alamat bawaan */ }
+  if (window.API_URL) return window.API_URL;
+  // Halaman dilayani dari lingkungan pengembangan (Live Server di localhost/IP lokal, port selain 3000): API ada di host yang sama port 3000.
+  // Selain itu (domain/tunnel, atau halaman dibuka dari backend sendiri): API ada di alamat yang sama, jalur /api.
+  const lokal = /^(localhost|127\.0\.0\.1|\[::1\]|(10|192\.168)\.\d+\.\d+(\.\d+)?|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname);
+  if (location.protocol.startsWith('http') && !(lokal && location.port !== '3000')) return location.origin + '/api';
+  return `${location.protocol.startsWith('http') ? location.protocol : 'http:'}//${location.hostname || 'localhost'}:3000/api`;
+})();
 const BASE = document.currentScript && document.currentScript.src ? new URL('../../', document.currentScript.src).href : ''; // folder web/
 window.toast = window.toast || (() => {}); // cadangan; diganti notifikasi asli oleh layout.js
 window.pergi = window.pergi || (u => { location.href = u; });

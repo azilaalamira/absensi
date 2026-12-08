@@ -59,14 +59,21 @@
   const ringkas = k => `<div>${lencana(k.status)}</div><p class="text-sm text-gray-600"><b>${esc(k.mapel)}</b> &middot; mulai ${esc(k.jamMulai)}</p><p class="text-sm text-gray-500">Tercatat pukul ${fmtJam(k.waktuAbsen)}${k.sumber && k.sumber !== 'QR' ? ' &middot; ' + esc(SUMBER_LABEL[k.sumber] || '') : ''}</p>`;
 
   // Posisi saat absen (untuk aturan radius sekolah). Null bila ditolak/gagal; server yang memutuskan apakah lokasi wajib.
-  const ambilLokasi = () => new Promise(res => {
-    if (!navigator.geolocation) return res(null);
-    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, akurasi: p.coords.accuracy }), () => res(null), { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+  // Pertama GPS akurat; bila gagal bukan karena ditolak (sinyal lemah/habis waktu, umum pada permintaan pertama), ulangi otomatis
+  // dengan posisi perkiraan supaya siswa tidak perlu memindai dua kali.
+  const satuPosisi = (akurat, batas, usia) => new Promise(res => {
+    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, akurasi: p.coords.accuracy }), e => res({ galat: e.code }), { enableHighAccuracy: akurat, timeout: batas, maximumAge: usia });
   });
+  const ambilLokasi = async () => {
+    if (!navigator.geolocation) return null;
+    let r = await satuPosisi(true, 15000, 0);
+    if (r.galat && r.galat !== 1) r = await satuPosisi(false, 15000, 60000); // 1 = izin ditolak: tidak diulang
+    return r.galat ? null : r;
+  };
 
   async function absen(sesiId, kode) {
     if (sibuk) return; sibuk = true; clearTimeout(tMini);
-    $('hasil').innerHTML = '<div class="hasil"><div class="spin"></div><p class="text-gray-500">Memeriksa lokasi dan mencatat kehadiran...</p></div>';
+    $('hasil').innerHTML = '<div class="hasil"><div class="spin"></div><p class="text-gray-500">Memeriksa lokasi dan mencatat kehadiran...</p><p class="text-sm text-gray-400">Bila diminta, pilih <b>Izinkan</b> akses lokasi. Absen otomatis tercatat setelah itu.</p></div>';
     try {
       const lok = await ambilLokasi();
       const k = await api('/absen', { method: 'POST', body: { sesiId, kode, perangkat: idPerangkat(), ...lok } });
