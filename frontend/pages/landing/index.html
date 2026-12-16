@@ -203,6 +203,7 @@
     #kontak-l li span { color: rgba(255,255,255,.92) !important; } #kontak-l li b { color: #fff !important; } #kontak-l .material-symbols-outlined { color: #86EFAC !important; }
     #kontak .kt-btn { margin-top: 18px; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; background: #fff; color: #15803D; font-size: 13px; font-weight: 800; box-shadow: 0 6px 14px -6px rgba(0,0,0,.35); }
     #kontak .kt-btn .material-symbols-outlined { font-size: 18px; }
+    #kontak .kmap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     #kontak .kmap { position: relative; display: block; height: 150px; overflow: hidden; background: #CFE8D8; margin: 0 8px 8px; border-radius: 18px; }
     #kontak .kmap-t { position: absolute; width: 768px; height: 768px; }
     #kontak .kmap-t img { position: absolute; display: block; width: 256px; height: 256px; }
@@ -321,7 +322,7 @@
 <h2 class="sm:mt-5 text-[28px] sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-[1.2]">Absensi Digital untuk <span class="text-[#4ADE80]">SMK Negeri 7 Makassar</span></h2>
 <p class="mt-3 sm:mt-5 text-sm sm:text-base text-slate-200 leading-relaxed max-w-md mx-auto sm:mx-0">Catat kehadiran siswa tiap pelajaran lewat QR.</p>
 <div class="mt-7 sm:mt-9 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-6 max-w-sm sm:max-w-2xl mx-auto sm:mx-0">
-<div><p class="text-2xl sm:text-3xl font-bold text-white leading-none" data-h="siswa">900+</p><p class="mt-1.5 text-[11px] sm:text-xs text-slate-300">Siswa/i</p></div>
+<div><p class="text-2xl sm:text-3xl font-bold text-white leading-none" data-h="siswa">900+</p><p class="mt-1.5 text-[11px] sm:text-xs text-slate-300">Siswa/Siswi</p></div>
 <div hidden id="h-guru"><p class="text-2xl sm:text-3xl font-bold text-white leading-none" data-h="guru"></p><p class="mt-1.5 text-[11px] sm:text-xs text-slate-300">Guru</p></div>
 <div hidden id="h-kelas"><p class="text-2xl sm:text-3xl font-bold text-white leading-none" data-h="kelas"></p><p class="mt-1.5 text-[11px] sm:text-xs text-slate-300">Kelas</p></div>
 <div><p class="text-2xl sm:text-3xl font-bold text-white leading-none">30 dtk</p><p class="mt-1.5 text-[11px] sm:text-xs text-slate-300">QR berganti otomatis</p></div>
@@ -451,7 +452,7 @@
     <!-- Azila Al Amira -->
     <div class="group relative h-[340px] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm hover:shadow-xl transition-all duration-300">
 
-      <img src="../web/assets/images/azila.png"
+      <img src="../web/assets/images/azila.jpeg"
      alt="Azila Al Amira"
      class="relative z-0 w-full h-full object-cover object-center transition-all duration-500 group-hover:scale-105 group-hover:blur-sm group-hover:brightness-75">
 
@@ -502,7 +503,7 @@
     <!-- Fina Astuti Sara -->
     <div class="group relative h-[340px] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm hover:shadow-xl transition-all duration-300">
 
-<img src="../web/assets/images/azila.png"
+<img src="../web/assets/images/fina.jpeg"
      alt="Fina Astuti Sara"
      class="relative z-0 w-full h-full object-cover object-center transition-all duration-500 group-hover:scale-105 group-hover:blur-sm group-hover:brightness-75">
 
@@ -589,14 +590,9 @@
 <h4>Butuh Bantuan Langsung?</h4>
 <p>Orang tua, wali murid, dan siswa dapat menemui staf admin di Pos Piket SMK Negeri 7 Makassar.</p>
 <ul id="kontak-l" class="mt-4 space-y-3"></ul>
-<a href="https://www.google.com/maps?q=-5.138448,119.409391" target="_blank" rel="noopener" class="kt-btn"><span class="material-symbols-outlined">directions</span>Buka di Google Maps</a>
+<a id="kt-gmaps" href="https://www.google.com/maps?q=-5.138448,119.409391" target="_blank" rel="noopener" class="kt-btn"><span class="material-symbols-outlined">directions</span>Buka di Google Maps</a>
 </div>
-<a class="kmap" href="https://www.google.com/maps?q=-5.138448,119.409391" target="_blank" rel="noopener" aria-label="Buka lokasi SMK Negeri 7 Makassar di Google Maps">
-<div class="kmap-t" style="left:calc(50% - 417.9px);top:calc(50% - 349.4px)"><img src="https://tile.openstreetmap.org/17/109010/67408.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:0px;top:0px"><img src="https://tile.openstreetmap.org/17/109011/67408.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:256px;top:0px"><img src="https://tile.openstreetmap.org/17/109012/67408.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:512px;top:0px"><img src="https://tile.openstreetmap.org/17/109010/67409.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:0px;top:256px"><img src="https://tile.openstreetmap.org/17/109011/67409.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:256px;top:256px"><img src="https://tile.openstreetmap.org/17/109012/67409.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:512px;top:256px"><img src="https://tile.openstreetmap.org/17/109010/67410.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:0px;top:512px"><img src="https://tile.openstreetmap.org/17/109011/67410.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:256px;top:512px"><img src="https://tile.openstreetmap.org/17/109012/67410.png" alt="" width="256" height="256" loading="lazy" decoding="async" style="left:512px;top:512px"></div>
-<span class="kmap-pin material-symbols-outlined">location_on</span>
-<span class="kmap-lb">Ketuk untuk membuka peta</span>
-<span class="kmap-at">&copy; OpenStreetMap</span>
-</a>
+<div id="kmap" class="kmap"></div>
 </div>
 </section>
 <div id="tim-modal" hidden role="dialog" aria-modal="true" aria-labelledby="tm-nama">
@@ -621,6 +617,15 @@
     document.querySelectorAll('#cara-tabs .at').forEach(x => x.classList.toggle('on', x === b));
     document.querySelectorAll('#cara .cp').forEach(p => p.hidden = p.dataset.r !== b.dataset.r);
   }));
+  // Peta lokasi sekolah (Google Maps, bisa digeser/zoom). Ubah 'cari' dengan nama + alamat sekolah persis seperti yang diketik di Google Maps,
+  // atau isi koordinat, mis. cari: '-5.138448,119.409391'
+  (function () {
+    const LOKASI = { cari: 'SMK Negeri 7 Makassar, Jl. Ince Nurdin No. 35, Makassar', zoom: 17 };
+    const q = encodeURIComponent(LOKASI.cari), box = document.getElementById('kmap');
+    if (box) { const f = document.createElement('iframe'); f.title = 'Peta lokasi SMK Negeri 7 Makassar'; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer-when-downgrade'; f.allowFullscreen = true;
+      f.src = 'https://maps.google.com/maps?q=' + q + '&z=' + LOKASI.zoom + '&hl=id&output=embed'; box.appendChild(f); }
+    const a = document.getElementById('kt-gmaps'); if (a) a.href = 'https://www.google.com/maps/search/?api=1&query=' + q;
+  })();
   // Kontak sekolah: isi nilai di bawah; baris yang kosong disembunyikan
   (function () {
     const KONTAK = { alamat: 'Jl. Ince Nurdin No. 35, Makassar, Sulawesi Selatan', piket: 'Senin sampai Jumat, pada jam sekolah', telepon: '', email: '' };
